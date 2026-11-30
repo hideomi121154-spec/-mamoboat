@@ -6,8 +6,6 @@
   const STATE_KEY = "mamoboat_v40_personal";
   const MAX_EVENTS = 10000;
   const SESSION_ID = (window.crypto?.randomUUID?.() || `s-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  const TELEBOAT_PC = "https://ib.mbrace.or.jp/";
-  const TELEBOAT_SP = "https://spweb.brtb.jp/";
   let activeStartedAt = document.hidden ? null : Date.now();
   let lastContextKey = "";
 
@@ -266,9 +264,9 @@
         <span>直近のREAL移行までの操作</span>
         ${x.realSequences.length
           ? x.realSequences.reverse().map((seq) => `<p>${seq.length ? seq.map(esc).join(" → ") : "直前操作データなし"}</p>`).join("")
-          : "<p>REAL投票導線を開くと、直前30分の操作順をここに残します。</p>"}
+          : "<p>過去のREAL移行履歴がある場合に表示します。</p>"}
       </div>
-      <small class="ai-phase1-caution">REAL投票ボタンは「公式投票サイトを開いた」事実だけを記録します。実際の舟券購入は確認・断定しません。</small>`;
+      <small class="ai-phase1-caution">過去のREAL移行履歴は購入完了を示すものではありません。</small>`;
   }
 
   function injectStyles() {
@@ -276,7 +274,7 @@
     const style = document.createElement("style");
     style.id = "mamoAiPhase1Style";
     style.textContent = `
-      .mamo-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding:10px;background:#f4f8f8;border:1px solid var(--soft-line,#dbe4e5)}
+      .mamo-decision-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;padding:10px;background:#f4f8f8;border:1px solid var(--soft-line,#dbe4e5)}
       .mamo-decision-actions a{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:1000;border-radius:4px}
       .mamo-live-btn{background:#fff;color:var(--navy,#071b2b);border:2px solid var(--teal,#00a8a0)}
       .mamo-real-btn{background:var(--navy,#071b2b);color:#fff;border:2px solid var(--navy,#071b2b)}
@@ -285,7 +283,7 @@
       .ai-phase1-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.ai-phase1-head span{font-size:9px;font-weight:1000;letter-spacing:.1em;color:var(--teal-dark,#007c78)}.ai-phase1-head h3{margin:3px 0;font-size:19px}.ai-phase1-head small{font-weight:900;color:var(--muted,#697a80)}
       .ai-phase1-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ai-phase1-grid div{padding:9px;background:#f4f8f8;border:1px solid var(--soft-line,#dbe4e5)}.ai-phase1-grid span{display:block;font-size:9px;color:var(--muted,#697a80);font-weight:900}.ai-phase1-grid b{display:block;margin-top:3px;font-size:16px}
       .ai-phase1-notes{margin-top:10px;padding:10px;border-left:4px solid var(--gold,#ffc83d);background:#fffaf0}.ai-phase1-notes p{margin:5px 0;font-size:11px;line-height:1.6}.ai-phase1-seq{margin-top:10px}.ai-phase1-seq>span{font-size:9px;font-weight:1000;color:var(--teal-dark,#007c78)}.ai-phase1-seq p{margin:5px 0;padding:7px 9px;background:#f4f8f8;font-size:10px;line-height:1.5}.ai-phase1-caution{display:block;margin-top:10px;color:var(--muted,#697a80);line-height:1.5}
-      @media(max-width:620px){.ai-phase1-grid{grid-template-columns:repeat(2,1fr)}.mamo-decision-actions{grid-template-columns:1fr 1fr}.ai-phase1-grid b{font-size:15px}}
+      @media(max-width:620px){.ai-phase1-grid{grid-template-columns:repeat(2,1fr)}.mamo-decision-actions{grid-template-columns:1fr}.ai-phase1-grid b{font-size:15px}}
     `;
     document.head.appendChild(style);
   }
@@ -297,13 +295,11 @@
     if (!menu || raceView.querySelector(".mamo-decision-actions")) return;
     const liveLink = [...menu.querySelectorAll("a")].find((a) => /映像|LIVE/.test(a.textContent || ""));
     const liveUrl = liveLink?.href || "https://race.boatcast.jp/";
-    const realUrl = matchMedia("(max-width:744px)").matches ? TELEBOAT_SP : TELEBOAT_PC;
     const holder = document.createElement("div");
     holder.className = "mamo-decision-actions";
     holder.innerHTML = `
       <a class="mamo-live-btn" data-ai-action="live" href="${esc(liveUrl)}" target="_blank" rel="noopener noreferrer">▶ ライブ映像</a>
-      <a class="mamo-real-btn" data-ai-action="real" href="${esc(realUrl)}" target="_blank" rel="noopener noreferrer">REAL投票 ↗</a>
-      <small>LIVEとREALを別々に記録します。REALは公式投票サイトへの移動を記録するだけで、購入完了とは扱いません。</small>`;
+      <small>ライブ映像を開いた履歴を記録します。</small>`;
     menu.insertAdjacentElement("afterend", holder);
   }
 
