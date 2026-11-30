@@ -15,7 +15,8 @@
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
     "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
     "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
+    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
   },
   "venues": [
     {
@@ -39021,7 +39022,7 @@
               "exhibitionTime": 6.86
             }
           ],
-          "result": null,
+          "result": {},
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -39481,7 +39482,7 @@
               "boat3Rate": 49.24
             }
           ],
-          "result": null,
+          "result": {},
           "environment": {
             "airTemperature": 13.0,
             "waterTemperature": 14.0,
@@ -39496,8 +39497,8 @@
             "raceCardFetchedAt": "2026-11-30T21:01:48.690767+09:00",
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
-            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261130&jcd=19&rno=10",
-            "previewFetchedAt": "2026-11-30T21:04:20.573676+09:00"
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261201&jcd=19&rno=10",
+            "previewFetchedAt": "2026-12-01T06:18:01.299877+09:00"
           }
         },
         {
@@ -39650,7 +39651,7 @@
               "boat3Rate": 59.68
             }
           ],
-          "result": null,
+          "result": {},
           "environment": {
             "airTemperature": 13.0,
             "waterTemperature": 14.0,
@@ -39665,8 +39666,8 @@
             "raceCardFetchedAt": "2026-11-30T21:01:59.052000+09:00",
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
-            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261130&jcd=19&rno=11",
-            "previewFetchedAt": "2026-11-30T21:15:51.164651+09:00"
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261201&jcd=19&rno=11",
+            "previewFetchedAt": "2026-12-01T06:18:02.305787+09:00"
           }
         },
         {
@@ -39819,13 +39820,17 @@
               "boat3Rate": 42.11
             }
           ],
-          "result": null,
+          "result": {},
           "environment": {},
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20261130&jcd=19&rno=12",
-            "raceCardFetchedAt": "2026-11-30T21:02:54.232129+09:00"
+            "raceCardFetchedAt": "2026-11-30T21:02:54.232129+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261201&jcd=19&rno=12",
+            "previewFetchedAt": "2026-12-01T06:18:02.332156+09:00"
           }
         }
       ],
@@ -47857,5 +47862,6 @@
     "oddsDebug": "cached=7 candidates=1 fetched=1 recent=0 requests=5 stored=8 entries=1696",
     "fastResultDebug": "cached=0 candidates=8 fetched=8 pending=0 requests=8 selection=venue-round-robin storedWeb=8 total=140"
   },
-  "raceCarteEnrichedAt": "2026-11-30T21:13:27.581498+09:00"
+  "raceCarteEnrichedAt": "2026-11-30T21:13:27.581498+09:00",
+  "raceCarteHistoryBackfilledAt": "2026-12-01T06:17:51.832642+09:00"
 }
