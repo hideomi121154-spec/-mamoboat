@@ -1,5 +1,5 @@
 // Legacy CI compatibility marker: mamoboat-v401-central-pilot-1
-const CACHE = "mamoboat-v437-no-real-bet";
+const CACHE = "mamoboat-v438-success-isolation";
 const SHELL = [
   "./","./index.html","./styles.css","./brand-theme.css?v=20260827-2","./core.js","./pilot-config.js","./app.js",
   "./decision-event-schema.js","./decision-event-collector.js","./decision-event-api-compat.js",
@@ -30,7 +30,7 @@ self.addEventListener("fetch",event=>{
   if(url.origin!==location.origin) return;
   // GENBA MEMORY is an isolated POC. Do not let MAMO BOAT's root service worker
   // cache or rewrite its navigations.
-  if(url.pathname.startsWith("/genba-memory-poc/") || url.pathname.startsWith("/dev/")) return;
+  if(url.pathname.startsWith("/genba-memory-poc/") || url.pathname.startsWith("/dev/") || url.pathname==="/success" || url.pathname.startsWith("/success/")) return;
 
   if(url.pathname.includes("/data/")&&url.pathname.endsWith(".json")){
     const canonical=new Request(url.origin+url.pathname,{method:"GET"});
