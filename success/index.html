@@ -40,8 +40,8 @@ function createRaceModel(player,lane,tune,rng=Math.random){
  const ability=(x)=>bound(Number.isFinite(x)?x:45,0,100);
  const boats=Array.from({length:6},(_,i)=>{
   const own=i===lane;
-  const st=own?ability(player.start):42+rng()*35,turn=own?ability(player.turn):42+rng()*35,motor=own?ability(player.motor):42+rng()*35,hp=own?ability(player.hp):82+rng()*18;
-  return {i,p:0,v:0,st,turn,motor,hp,tune:own?bound(tune||0,-1,1):0,delay:bound(.34-st*.0024+(rng()-.5)*.12,.05,.40),form:.96+rng()*.08,finish:null};
+  const st=own?ability(player.start):35+rng()*36,turn=own?ability(player.turn):35+rng()*36,motor=own?ability(player.motor):35+rng()*36,hp=own?ability(player.hp):82+rng()*18;
+  return {i,p:0,v:0,st,turn,motor,hp,tune:own?bound(tune||0,-1,1):0,delay:bound(.34-st*.0024+(rng()-.5)*.12,.05,.40),form:.87+rng()*.26,finish:null};
  });
  return {boats,lane,time:0,finish:[]};
 }
@@ -52,7 +52,7 @@ function stepRaceModel(model,dt){
   const g=raceGeometry(b.p,b.i);
   const condition=.88+.0012*b.hp;
   let target=(.113+b.motor*.00066+b.tune*.004)*condition*b.form;
-  if(g.turn)target*= (.66+b.turn*.0032-b.tune*.025)*Math.pow(114.5/g.r,.45);
+  if(g.turn)target*= (.66+b.turn*.0032-b.tune*.025)*Math.pow(114.5/g.r,.22);
   // Small wake effect only when following a nearby boat.
   const wake=boats.some(o=>o.i!==b.i&&o.finish===null&&Math.abs(o.i-b.i)===1&&prev[o.i]-prev[b.i]>.008&&prev[o.i]-prev[b.i]<.043);
   if(wake)target*=.97;
@@ -80,7 +80,7 @@ function draw(p,model=null){
  function point(t,i){const q=raceGeometry(t,i);return [q.x,q.y,q.angle]}
  const own=Number(document.getElementById('raceScreen').dataset.lane||0);
  for(let i=0;i<6;i++){if(p[i]<=0)continue;const v=model?model.boats[i].v:.13;if(v<=0)continue;const step=Math.max(.0004,v*.011);g.beginPath();for(let j=0;j<=Math.min(52,Math.floor(p[i]/step));j++){let q=point(p[i]-j*step,i);if(j===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1])}g.strokeStyle='#e3fcff32';g.lineWidth=9;g.stroke();g.strokeStyle='#f0ffffa0';g.lineWidth=2;g.stroke()}
- for(let i=0;i<6;i++){let [x,y,angle]=point(p[i],i);g.save();g.translate(x,y);g.rotate(angle);g.scale(.82,.68);
+ for(let i=0;i<6;i++){let [x,y,angle]=point(p[i],i);g.save();g.translate(x,y);g.rotate(angle);g.scale(.82,.43);
  g.fillStyle='#00192d66';g.beginPath();g.ellipse(-2,4,23,10,0,0,7);g.fill();
  g.fillStyle='#f4f8fa';g.beginPath();g.moveTo(26,0);g.quadraticCurveTo(12,-10,-18,-10);g.lineTo(-24,-7);g.lineTo(-24,7);g.lineTo(-18,10);g.quadraticCurveTo(12,10,26,0);g.fill();
  g.fillStyle=colors[i];g.beginPath();g.moveTo(22,0);g.lineTo(5,-7);g.lineTo(-15,-7);g.lineTo(-15,7);g.lineTo(5,7);g.closePath();g.fill();
@@ -88,7 +88,7 @@ function draw(p,model=null){
  // Helmet, visor and life jacket (schematic top-down representation).
  g.fillStyle='#f39b35';g.beginPath();g.ellipse(0,0,6,5,0,0,7);g.fill();g.fillStyle=i===0?'#fff':colors[i];g.beginPath();g.arc(5,0,5,0,7);g.fill();g.fillStyle='#a5e3f6';g.fillRect(6,-3,3,6);g.restore();
  if(i===own){g.strokeStyle='#ffe076';g.lineWidth=2;g.beginPath();g.arc(x,y,25,0,7);g.stroke()}
- g.fillStyle='#08283eea';g.fillRect(x-10,y-26,20,16);g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';g.fillText(i+1,x,y-14)}
+ g.fillStyle='#08283eea';const labelX=x+([0,24,-24][i%3]);g.fillRect(labelX-10,y-26,20,16);g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';g.fillText(i+1,labelX,y-14)}
  g.textAlign='start';
 }
 draw([0,0,0,0,0,0]);
