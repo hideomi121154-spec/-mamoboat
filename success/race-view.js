@@ -5,7 +5,7 @@ const W=960,H=440, palette=['#edf5f9','#29323c','#e4464b','#368fe3','#f3cc35','#
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 function camera(eye,at,focal){
- const dx=at[0]-eye[0],dy=at[1]-eye[1],dz=at[2]-eye[2],n=Math.hypot(dx,dy,dz),f=[dx/n,dy/n,dz/n],r=Math.hypot(f[0],f[2]),right=[-f[2]/r,0,f[0]/r],up=[-f[1]*right[2],f[2]*right[0]-f[0]*right[2],f[1]*right[0]];
+ const dx=at[0]-eye[0],dy=at[1]-eye[1],dz=at[2]-eye[2],n=Math.hypot(dx,dy,dz),f=[dx/n,dy/n,dz/n],r=Math.hypot(f[0],f[2]),right=[-f[2]/r,0,f[0]/r],up=[-f[1]*right[2],f[0]*right[2]-f[2]*right[0],f[1]*right[0]];
  // Cross-product gives the camera up vector; screen y increases downward.
  return {eye,f,right,up,focal};
 }
