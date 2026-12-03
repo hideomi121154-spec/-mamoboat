@@ -1,0 +1,10 @@
+# P4 — Ver.1.9b3 reservation and predictive avoidance
+2026-12-03. Experimental, not approved replacement.
+Predicted hull positions at .25,.5,.75,1,1.25,1.5,2 seconds based on route, current speed, steering/command lag and approximate heading. SAT separating-axis margin 1.6m (not continuous collision detection or exact Euclidean distance). Reservation distance 24m, distance cost corner 2.4, straight 1.8. All boats use same rule. Physical integrator unchanged. Initial prediction-only and hybrid variants rejected due to pose error or higher contact. Tuning seeds 181–188. Holdout seeds 201–230, 3 grades, ability all50, same wave/collision ON, input .5/.72/.93. 4 modes ×90 =360 runs, each 90/90 complete, all zero violations/reverse/gate/pose errors. Player wins zero in every mode on this holdout. 
+|mode|PERFECT finish|GOOD|MISS|PERFECT rank|GOOD rank|MISS rank|pair ticks|episodes|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|baseline 1.9b|76.7235|76.2119|76.3382|3.8667|3.9667|3.9667|110|16|
+|distance 1.9b2|73.9350|74.5821|75.1381|3.7333|4.2333|4.6667|1016|123|
+|predict+reserve|74.6171|74.8144|75.2833|3.3667|4.3000|4.6333|793|74|
+|reserve only|74.6031|75.0225|75.1916|3.3000|4.4667|4.5667|766|77|
+Prediction+reserve reduces pair time by 21.95% relative distance (16.9333→13.2167s), episodes by 39.84%. Removing predictive check gives 12.7667s, 24.61% reduction relative distance; 3.4% less than predict+reserve, but three more episodes. No demonstrated independent benefit of predictive veto for this metric. Reserve-only used as experimental UI default; baseline remains safest (1.8333 pair seconds) but fails average grade monotonicity. Neither new mode passes all targets; no 300-seed acceptance rerun. Need investigate contact episodes after completed lane changes and during same-lane following; record pre-contact longitudinal gap, relative velocities, command/target, hull yaw, impulse. Next test targeted controller changes on training seeds and independent holdout. No forced rank boosts. Device performance, actual visual review, formal rules not verified.
