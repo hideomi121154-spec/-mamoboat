@@ -1,0 +1,151 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MAMO BOAT | TURN LAB 1.0</title><style>
+*{box-sizing:border-box}body{margin:0;background:#071a2c;color:#f2f7fb;font:14px system-ui,-apple-system,sans-serif}main{max-width:1200px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:20px;margin:0;font-style:italic}small,.muted{color:#a5c6da}a{color:#a4ddff}button,select,input{font:inherit;color:#fff;background:#193d58;border:1px solid #537b94;border-radius:7px;padding:8px 12px;touch-action:manipulation}button[aria-pressed=true]{background:#e5b743;color:#122438;border-color:#ffe9ad;font-weight:800}button:disabled{opacity:.5}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}.controls label{font-size:12px;color:#b5d4e8}input{width:84px}.views{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}.pane{border:1px solid #37617b;border-radius:10px;overflow:hidden;position:relative;background:#0d2c42}.pane h2{margin:0;padding:7px 10px;font-size:12px;background:#112d44;color:#c6e6f8}.view{height:clamp(230px,43vh,460px);position:relative}.view canvas{width:100%;height:100%;display:block}#three{height:100%;width:100%}#load3d{position:absolute;top:8px;left:8px;pointer-events:none;padding:6px;color:#e3f5fc;background:#09273ddd;font-size:11px;border-radius:5px}.tele{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.metric{padding:8px;border-radius:8px;border:1px solid #355775;background:#102c44}.metric small{display:block;font-size:11px}.metric strong{font-size:clamp(14px,2.7vw,25px);font-variant-numeric:tabular-nums}.phase{color:#ffdc74}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;padding:6px 10px}.gold{color:#ffda67}.cyan{color:#80e8ff}.gray{color:#c0cbd2}.chart{height:116px}#speedChart{width:100%;height:100%}.note{font-size:12px;line-height:1.6;color:#b6cfe0;margin:8px 0}.result{font-variant-numeric:tabular-nums;font-size:12px;min-height:1.6em;color:#ffde8b}@media(max-width:700px) and (orientation:portrait){.views{grid-template-columns:1fr}.view{height:240px}.tele{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:17px}main{padding:8px}}@media(max-height:450px) and (orientation:landscape){.view{height:240px}.controls{margin:6px 0}button{padding:5px 9px}}
+</style></head><body><main><header><div><h1>MAMO BOAT TURN LAB / 1.0</h1><small>1艇の左旋回・独立運動モデル</small></div><a href="./race-intervention.html">旧レース Ver.0.9</a></header>
+<div class="controls"><button id="play">再生</button><button id="restart">最初から</button><button class="grade" data-grade="PERFECT">PERFECT</button><button class="grade" data-grade="GOOD" aria-pressed="true">GOOD</button><button class="grade" data-grade="MISS">MISS</button><label>速度 <select id="rate"><option value=".5">0.5倍</option><option selected value="1">1倍</option><option value="2">2倍</option></select></label><label>Seed <input id="seed" type="number" min="1" max="2147483647" value="701"></label><button id="camera" aria-pressed="false">カメラ：俯瞰</button><button id="csv">計測CSV</button></div>
+<div class="views"><section class="pane"><h2>3D / 新旋回モデル</h2><div class="view"><div id="three"></div><div id="load3d">3D読み込み中（右の解析図は単独動作）</div></div></section><section class="pane"><h2>軌跡比較 / 上空解析</h2><div class="view"><canvas id="map"></canvas></div><div class="legend"><span class="gold">━━ 船首方向・新軌跡</span><span class="cyan">━━ 実際の進行方向</span><span class="gray">┄┄ 旧円弧・比較艇</span></div></section></div>
+<div class="tele"><div class="metric"><small>旋回段階</small><strong class="phase" id="phase">進入</strong></div><div class="metric"><small>速度 km/h</small><strong id="speed">0</strong></div><div class="metric"><small>横滑り角</small><strong id="slip">0°</strong></div><div class="metric"><small>船首方向</small><strong id="yaw">0°</strong></div><div class="metric"><small>経過秒</small><strong id="time">0.00</strong></div></div>
+<section class="pane"><h2>速度の推移 / 新方式と旧方式（比較用の簡易モデル）</h2><div class="chart"><canvas id="speedChart"></canvas></div></section><p class="result" id="result"></p><p class="note">青い4号艇は位置・船首・速度方向を独立計算。灰色は固定円弧方式の比較モデルです。判定は実験条件を直接切り替えるもので、タイミング操作ではありません。係数は開発用の暫定値で実艇の計測値ではありません。</p></main><script>
+const DT=1/60,R=24,ENTRY=75,ARC=Math.PI*R,EXIT=65,END=ENTRY+ARC+EXIT;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x)),lerp=(a,b,k)=>a+(b-a)*k;
+const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const GRADES={PERFECT:{turn:17.2,response:.25,slip:.23,recovery:1.7},GOOD:{turn:15.8,response:.32,slip:.32,recovery:1.35},MISS:{turn:13.7,response:.44,slip:.45,recovery:.96}};
+function route(s){if(s<ENTRY)return{x:s-ENTRY,z:R,h:0};if(s<ENTRY+ARC){let a=(s-ENTRY)/R;return{x:R*Math.sin(a),z:R*Math.cos(a),h:-a};}return{x:-(s-ENTRY-ARC),z:-R,h:-Math.PI};}
+function project(x,z){const a=clamp(Math.atan2(x,z),0,Math.PI);const candidates=[clamp(x+ENTRY,0,ENTRY),ENTRY+a*R,ENTRY+ARC+clamp(-x,0,EXIT+25)];return candidates.map(s=>{const q=route(s);return {s,error:Math.hypot(x-q.x,z-q.z)}}).sort((a,b)=>a.error-b.error)[0];}
+function seedRandom(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function init(grade='GOOD',seed=1){let rnd=seedRandom(seed),z=R+(rnd()-.5)*1.2,v=24+(rnd()-.5)*.6;return{grade,x:-ENTRY,z,yaw:0,course:0,yawRate:0,v,vx:v,vz:0,roll:0,pitch:0,t:0,s:0,phase:'APPROACH',done:false,maxSlip:0,minRadius:Infinity,maxError:0,minSpeed:v,exitSpeed:0,reverse:0,violations:0};}
+function step(b,dt=DT){if(b.done)return;const cfg=GRADES[b.grade],p=project(b.x,b.z),s=p.s;let curve=smooth(ENTRY-14,ENTRY+9,s)*(1-smooth(ENTRY+ARC-9,ENTRY+ARC+16,s));let braking=smooth(ENTRY-33,ENTRY-3,s)*(1-smooth(ENTRY+ARC-6,ENTRY+ARC+29,s));let desiredV=24-(24-cfg.turn)*braking;const oldV=b.v;b.v+=clamp((desiredV-b.v)*(desiredV>b.v?cfg.recovery:2.15),-8,5)*dt;
+let look=route(s+clamp(b.v*.54,7,13));let desired=Math.atan2(look.z-b.z,look.x-b.x);let yawTarget=wrap(desired-.09*curve);let desiredRate=clamp(wrap(yawTarget-b.yaw)/cfg.response,-1.65,1.65);b.yawRate=lerp(b.yawRate,desiredRate,1-Math.exp(-dt*9));b.yaw=wrap(b.yaw+b.yawRate*dt);
+b.course=wrap(b.course+clamp(wrap(b.yaw-b.course)/cfg.slip,-1.9,1.9)*dt);b.vx=b.v*Math.cos(b.course);b.vz=b.v*Math.sin(b.course);b.x+=b.vx*dt;b.z+=b.vz*dt;b.t+=dt;
+const pp=project(b.x,b.z);if(pp.s+0.04<b.s)b.reverse++;b.s=pp.s;b.maxError=Math.max(b.maxError,pp.error);let slip=wrap(b.yaw-b.course);b.maxSlip=Math.max(b.maxSlip,Math.abs(slip));b.minSpeed=Math.min(b.minSpeed,b.v);
+if(b.x>=0)b.minRadius=Math.min(b.minRadius,Math.hypot(b.x,b.z));if(b.x>48||b.x< -100||Math.abs(b.z)>45||Math.hypot(b.x,b.z)<6)b.violations++;
+b.roll=lerp(b.roll,clamp(-b.yawRate*.28,-.35,.35),1-Math.exp(-dt*6));b.pitch=lerp(b.pitch,clamp((b.v-oldV)/dt*.008,-.09,.09),1-Math.exp(-dt*5));
+b.phase=b.s<ENTRY-12?'APPROACH':b.s<ENTRY+ARC*.18?'INIT':b.s<ENTRY+ARC*.80?'APEX':b.s<ENTRY+ARC+22?'EXIT':'STRAIGHT';
+if(b.s>=END&&b.x<=-EXIT&&b.z<0){b.done=true;b.exitSpeed=b.v;}if(b.t>25){b.done=true;b.timeout=true;}
+}
+function baseline(t){let s=0,remaining=t;let first=Math.min(remaining,ENTRY/24);s+=first*24;remaining-=first;let turn=Math.min(remaining,ARC/20);s+=turn*20;remaining-=turn;s+=Math.min(remaining*24,EXIT);const p=route(s);return {...p,s,v:s<ENTRY?24:s<ENTRY+ARC?20:24,done:s>=END};}
+
+const $=id=>document.getElementById(id);const phases={APPROACH:'進入',INIT:'旋回開始',APEX:'横滑り',EXIT:'姿勢回復',STRAIGHT:'再加速'};
+let grade='GOOD',boat=init(grade,701),playing=false,rate=1,acc=0,last=performance.now(),trace=[],oldTrace=[],lastSample=-1,viewChase=false,render3d=null;
+function sample(){trace.push({t:boat.t,x:boat.x,z:boat.z,yaw:boat.yaw,course:boat.course,v:boat.v,slip:wrap(boat.yaw-boat.course),phase:boat.phase});const old=baseline(boat.t);oldTrace.push({x:old.x,z:old.z,v:old.v,t:boat.t});lastSample=boat.t;}
+function reset(auto=false){const seed=clamp(Math.floor(Number($('seed').value)||701),1,2147483647);$('seed').value=seed;boat=init(grade,seed);trace=[];oldTrace=[];lastSample=-1;acc=0;playing=auto;sample();$('play').textContent=playing?'一時停止':'再生';$('result').textContent='';}
+$('play').onclick=()=>{if(boat.done)reset(true);else{playing=!playing;$('play').textContent=playing?'一時停止':'再生';}last=performance.now();};
+$('restart').onclick=()=>reset(true);$('seed').onchange=()=>reset(false);$('rate').onchange=e=>rate=Number(e.target.value);
+for(const btn of document.querySelectorAll('.grade'))btn.onclick=()=>{grade=btn.dataset.grade;for(const b of document.querySelectorAll('.grade'))b.setAttribute('aria-pressed',String(b===btn));reset(true);};
+$('camera').onclick=()=>{viewChase=!viewChase;$('camera').setAttribute('aria-pressed',String(viewChase));$('camera').textContent='カメラ：'+(viewChase?'追従':'俯瞰');};
+$('csv').onclick=()=>{const rows=['time_s,x_m,z_m,yaw_deg,course_deg,speed_mps,slip_deg,phase',...trace.map(p=>[p.t,p.x,p.z,p.yaw*180/Math.PI,p.course*180/Math.PI,p.v,p.slip*180/Math.PI,p.phase].join(','))];const blob=new Blob([rows.join('\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mamo-turn-'+grade+'-'+$('seed').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function fitCanvas(c){let w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}let ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h};}
+function drawMap(){let {ctx:c,w,h}=fitCanvas($('map'));if(!w||!h)return;let sc=Math.min((w-28)/136,(h-28)/96),ox=(w-136*sc)/2+85*sc,oz=h/2,X=x=>ox+x*sc,Y=z=>oz+z*sc;
+ c.fillStyle='#23607a';c.fillRect(0,0,w,h);c.strokeStyle='#ffffff13';c.lineWidth=1;for(let i=-80;i<=40;i+=10){c.beginPath();c.moveTo(X(i),0);c.lineTo(X(i),h);c.stroke();}for(let j=-40;j<=40;j+=10){c.beginPath();c.moveTo(0,Y(j));c.lineTo(w,Y(j));c.stroke();}
+ function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
+ let ref=[];for(let s=0;s<=END;s+=1)ref.push(route(s));stroke(ref,'#c6d5dd',1.5,[5,5]);stroke(oldTrace,'#b8c8d199',2,[3,3]);stroke(trace,'#ffdf70',2.4);
+ c.beginPath();c.arc(X(0),Y(0),Math.max(5,2.4*sc),0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke();
+ function ship(x,z,h,col){c.save();c.translate(X(x),Y(z));c.rotate(h);c.beginPath();c.moveTo(12,0);c.quadraticCurveTo(6,-6,-10,-5);c.lineTo(-10,5);c.quadraticCurveTo(6,6,12,0);c.fillStyle=col;c.fill();c.strokeStyle='#eff9ff';c.lineWidth=1;c.stroke();c.restore();}
+ const old=baseline(boat.t);ship(old.x,old.z,old.h,'#8e9ca6');ship(boat.x,boat.z,boat.yaw,'#2b91f5');
+ function arrow(a,col,len){let x=X(boat.x),y=Y(boat.z);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);c.stroke();c.save();c.translate(x+Math.cos(a)*len,y+Math.sin(a)*len);c.rotate(a);c.beginPath();c.moveTo(0,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.fill();c.restore();}
+ arrow(boat.yaw,'#ffdf70',36);arrow(boat.course,'#7ae6ff',29);
+ c.fillStyle='#f0f8ff';c.font='11px system-ui';c.fillText('第1ターン（左旋回）',8,16);
+}
+function drawChart(){let {ctx:c,w,h}=fitCanvas($('speedChart'));if(!w||!h)return;c.fillStyle='#0d2c42';c.fillRect(0,0,w,h);let X=t=>32+t/14*(w-44),Y=v=>h-19-v/100*(h-26);c.font='10px system-ui';for(const n of [0,30,60,90]){c.strokeStyle='#8ca6bc35';c.beginPath();c.moveTo(32,Y(n));c.lineTo(w-7,Y(n));c.stroke();c.fillStyle='#a9c8dc';c.fillText(n,5,Y(n)+3);}function draw(a,color){c.strokeStyle=color;c.lineWidth=2;c.beginPath();a.forEach((p,i)=>i?c.lineTo(X(p.t),Y(p.v*3.6)):c.moveTo(X(p.t),Y(p.v*3.6)));c.stroke();}draw(oldTrace,'#a1b1bd');draw(trace,'#ffda67');for(const t of [0,4,8,12]){c.fillStyle='#b9d0df';c.fillText(t+'s',X(t),h-4);}}
+function display(){const deg=a=>(a*180/Math.PI).toFixed(1)+'°';$('phase').textContent=boat.done?'完了':phases[boat.phase];$('speed').textContent=(boat.v*3.6).toFixed(1);$('slip').textContent=deg(wrap(boat.yaw-boat.course));$('yaw').textContent=deg(boat.yaw);$('time').textContent=boat.t.toFixed(2);if(boat.done)$('result').textContent=(boat.timeout?'時間超過':'旋回完了')+' ｜ 最大横滑り '+(boat.maxSlip*180/Math.PI).toFixed(1)+'° ｜ 最低速度 '+(boat.minSpeed*3.6).toFixed(1)+' km/h ｜ 経路誤差 '+boat.maxError.toFixed(2)+'m ｜ 逸脱 '+boat.violations+' / 逆走 '+boat.reverse;drawMap();drawChart();if(render3d)render3d();}
+function tick(now){requestAnimationFrame(tick);let dt=clamp((now-last)/1000,0,.15);last=now;if(playing){acc+=dt*rate;while(acc>=DT&&!boat.done){step(boat);acc-=DT;if(boat.t-lastSample>=.05||boat.done)sample();}if(boat.done){playing=false;$('play').textContent='もう一度';}}display();}
+reset(false);requestAnimationFrame(tick);
+async function setup3d(){try{const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9e2);scene.fog=new THREE.Fog(0x9dc9e2,110,350);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;$('three').appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(52,1,.1,450);scene.add(new THREE.HemisphereLight(0xe8f6ff,0x496b7e,2.4));let sun=new THREE.DirectionalLight(0xfff2d4,2);sun.position.set(-50,80,30);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65}),white=mat(0xf1f1ee),dark=mat(0x233744),gray=mat(0x667b8c),colors=[0xf3f5f5,0x24272d,0xed3844,0x2679ef,0xffce27,0x35bd70];function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
+// Original procedural hydroplane model: +X is forward; Y is up.
+const hullPaint=new THREE.MeshStandardMaterial({color:0xf5f4e9,roughness:.38});
+const underside=new THREE.MeshStandardMaterial({color:0xa49a85,roughness:.55});
+const rubber=mat(0x15212b),metal=new THREE.MeshStandardMaterial({color:0x8996a1,roughness:.38,metalness:.65});
+const motorCover=new THREE.MeshStandardMaterial({color:0x414d58,roughness:.32,metalness:.22});
+const visor=new THREE.MeshStandardMaterial({color:0x142b3b,roughness:.17,metalness:.38});
+const vest=mat(0x303e4b);
+const sphereGeo=new THREE.SphereGeometry(1,16,10);
+const limbGeo=new THREE.CapsuleGeometry(1,1,4,8);
+function oval(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(sphereGeo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
+function rod(parent,m,a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(limbGeo,m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());o.scale.set(r,Math.max(.01,d.length()/3),r);parent.add(o);return o}
+function hydroHull(parent){
+ const rows=[[-1.94,.72,.39,.14],[-1.45,.79,.46,.12],[-.5,.82,.48,.10],[.52,.79,.46,.12],[1.25,.63,.45,.17],[1.88,.35,.42,.26],[2.17,.035,.37,.34]];
+ let p=[],idx=[];
+ for(const [x,w,top,bot] of rows)p.push(x,top,-w,x,bot,-w*.78,x,bot+.015,w*.78,x,top,w);
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<4;j++){let a=i*4+j,b=(i+1)*4+j,c=(i+1)*4+(j+1)%4,d=i*4+(j+1)%4;idx.push(a,b,c,a,c,d)}
+ let n=(rows.length-1)*4;idx.push(0,1,2,0,2,3,n,n+2,n+1,n,n+3,n+2);
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(idx);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,hullPaint);parent.add(mesh);
+ // Low planing rails, exposed transom and two thin protective strips.
+ for(const z of [-.58,.58]){box(2.75,.075,.18,underside,-.48,.11,z,parent);box(2.7,.055,.055,rubber,-.58,.39,z*1.25,parent)}
+}
+function deckPatch(parent,m,points,y){const shape=new THREE.Shape();shape.moveTo(...points[0]);for(let i=1;i<points.length;i++)shape.lineTo(...points[i]);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),m);mesh.rotation.x=-Math.PI/2;mesh.position.y=y;parent.add(mesh);return mesh}
+function numberMaterial(i){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#f4f6f2';ctx.fillRect(0,0,128,128);ctx.fillStyle='#131e28';ctx.font='bold 104px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),64,69);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});}
+function numberPlate(parent,m,x,y,z,angle,w=.45,h=.36){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=angle;parent.add(o);}
+function makeHull(i){
+ const g=new THREE.Group();g.rotation.order='YXZ';const col=new THREE.MeshStandardMaterial({color:colors[i],roughness:.42});const num=numberMaterial(i);
+ hydroHull(g);
+ // Broad flat nose, colored side panels and dark recessed-looking cockpit.
+ for(const side of [-1,1]){
+   deckPatch(g,col,[[-1.78,side*.66],[-.40,side*.77],[.65,side*.71],[1.69,side*.37],[.85,side*.27],[-.78,side*.39],[-1.78,side*.45]],.491);
+   box(1.62,.13,.105,col,-.65,.51,side*.65,g);
+   numberPlate(g,num,-.72,.48,side*.79,side>0?0:Math.PI,.45,.32);
+ }
+ deckPatch(g,col,[[.38,-.28],[1.77,-.29],[2.09,0],[1.77,.29],[.38,.28]],.491);
+ box(1.62,.055,.76,rubber,-.52,.49,0,g);
+ box(.17,.17,.70,col,.43,.56,0,g);box(.18,.15,.75,col,-1.43,.54,0,g);
+ // Outboard: sculpted cowling, lower gear case, mounting clamp and propeller.
+ const motor=new THREE.Group();motor.position.set(-1.99,.24,0);g.add(motor);
+ box(.19,.49,.56,metal,.12,.24,0,motor);
+ oval(motor,motorCover,-.20,.60,0,.32,.36,.32);
+ box(.43,.40,.49,motorCover,-.18,.52,0,motor);
+ box(.48,.08,.52,metal,-.17,.32,0,motor);
+ box(.17,.47,.18,metal,-.22,.08,0,motor);
+ oval(motor,motorCover,-.29,-.12,0,.23,.12,.11);
+ box(.43,.05,.40,metal,-.23,.05,0,motor);
+ const prop=new THREE.Group();prop.position.set(-.48,-.10,0);motor.add(prop);
+ for(let k=0;k<3;k++){const blade=box(.04,.15,.07,metal,0,0,0,prop);const theta=k*Math.PI*2/3;blade.position.set(0,Math.cos(theta)*.115,Math.sin(theta)*.115);blade.rotation.x=theta;}
+ for(let k=0;k<3;k++)box(.012,.035,.32,rubber,-.505,.58+k*.075,0,motor);
+ // Kneeling pilot, with limbs and forward-reaching arms instead of a seated capsule.
+ const rider=new THREE.Group();rider.position.set(-.34,.50,0);g.add(rider);
+ oval(rider,col,-.22,.25,0,.27,.24,.30);
+ for(const side of [-1,1]){
+   const z=side*.23;
+   rod(rider,col,[-.25,.24,z],[.15,.12,z],.135);
+   rod(rider,col,[.15,.12,z],[-.43,.08,z],.105);
+   oval(rider,rubber,-.51,.075,z,.18,.075,.10);
+ }
+ const torso=oval(rider,col,.08,.50,0,.35,.39,.29);torso.rotation.z=-.68;
+ const jacket=oval(rider,vest,-.025,.59,0,.24,.31,.30);jacket.rotation.z=-.68;
+ const stripe=oval(rider,col,-.065,.62,0,.25,.21,.31);stripe.rotation.z=-.68;
+ for(const side of [-1,1]){
+   const z=side*.28;oval(rider,col,.22,.66,z,.18,.17,.15);
+   rod(rider,col,[.24,.62,z],[.49,.43,z],.105);
+   rod(rider,col,[.49,.43,z],[.79,.46,side*.15],.085);
+   oval(rider,rubber,.81,.45,side*.15,.10,.075,.08);
+ }
+ // Full-face helmet with dark visor, chin guard and suit number on the back.
+ oval(rider,col,.47,.85,0,.29,.30,.27);
+ oval(rider,visor,.65,.87,0,.15,.14,.25);
+ oval(rider,col,.64,.71,0,.18,.10,.21);
+ numberPlate(rider,num,-.29,.62,0,-Math.PI/2,.32,.29);
+ // Steering bar is fixed to the hull, independent of rider lean.
+ rod(g,metal,[.51,.55,0],[.51,.92,0],.035);
+ rod(g,rubber,[.51,.94,-.22],[.51,.94,.22],.055);
+ scene.add(g);
+ let wake=null,spray=null;
+ return {g,rider,motor,prop,wake,spray,i,p:0,lane:i*2.4,base:26+i*.15,cross:.1,done:false,finish:0,visualCross:.1,speed:18,actualCross:null,bank:0};
+}
+
+const model=boatModel();function boatModel(){return (function(){return makeHull(3);})();}
+// The local boat factory is renamed below to avoid shadowing simulation state.
+const waterMat=new THREE.ShaderMaterial({uniforms:{time:{value:0}},vertexShader:'varying vec3 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'varying vec3 p;uniform float time;void main(){float n=sin(p.x*.8+p.z*1.3-time*2.)*.5+sin(p.x*2.6-p.z*1.5+time*3.)*.2;gl_FragColor=vec4(.10+n*.04,.37+n*.075,.48+n*.09,1.);}'});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),waterMat);water.rotation.x=-Math.PI/2;scene.add(water);
+for(let i=0;i<4;i++){let b=new THREE.Mesh(new THREE.CylinderGeometry(1.9-i*.48,2.3-i*.48,.48,24),i%2?white:mat(0xe54a44));b.position.set(0,.24+i*.48,0);scene.add(b);}
+for(const z of [-48,48]){box(200,1,6,gray,-35,.5,z);box(200,.8,.35,white,-35,1.3,z-Math.sign(z)*3);}
+const lineGeo=new THREE.BufferGeometry(),positions=new Float32Array(1800*3);lineGeo.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));const wake=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xf6fbff,transparent:true,opacity:.85}));wake.frustumCulled=false;scene.add(wake);
+const oldLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:220},(_,i)=>{let p=route(i*END/219);return new THREE.Vector3(p.x,.045,p.z);})),new THREE.LineBasicMaterial({color:0x8fb9c7,transparent:true,opacity:.4}));scene.add(oldLine);
+let lastW=0,lastH=0;render3d=()=>{let w=$('three').clientWidth,h=$('three').clientHeight;if(!w||!h)return;if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();lastW=w;lastH=h;}
+model.g.position.set(boat.x,.04,boat.z);model.g.rotation.set(boat.roll,-boat.yaw,boat.pitch,'YXZ');model.rider.rotation.x=boat.roll*.8;model.motor.rotation.y=clamp(-boat.yawRate*.18,-.3,.3);model.prop.rotation.x=boat.t*36;
+let n=Math.min(1800,trace.length);for(let i=0;i<n;i++){const p=trace[trace.length-n+i];positions[i*3]=p.x;positions[i*3+1]=.06;positions[i*3+2]=p.z;}lineGeo.attributes.position.needsUpdate=true;lineGeo.setDrawRange(0,n);
+if(viewChase){camera.position.set(boat.x-Math.cos(boat.course)*12,5.7,boat.z-Math.sin(boat.course)*12);camera.lookAt(boat.x+Math.cos(boat.course)*12,.6,boat.z+Math.sin(boat.course)*12);}else{camera.position.set(-38,78,98);camera.lookAt(-24,0,0);}
+waterMat.uniforms.time.value=boat.t;renderer.render(scene,camera);};$('load3d').hidden=true;
+}catch(e){console.warn(e);$('load3d').textContent='3Dを利用できません。右側の解析図は動作します。';}}
+setup3d();
+</script></body></html>
