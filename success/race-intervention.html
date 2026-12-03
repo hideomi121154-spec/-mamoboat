@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>MAMO BOAT | RACE LAB 0.8</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>MAMO BOAT | RACE LAB 0.9</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#082234;color:white;font-family:system-ui,-apple-system,sans-serif}#scene{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:0;pointer-events:none;padding:clamp(8px,2vw,22px);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#05172c80,transparent 27%,transparent 67%,#06162bbb)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.plate{background:#092d50dd;border:1px solid #77d8ff88;border-left:4px solid #62d5ff;padding:6px 12px;border-radius:5px;box-shadow:0 3px 12px #06152555}.logo{font-weight:1000;font-style:italic;font-size:clamp(15px,3vw,28px);letter-spacing:.03em}.logo small{font-size:10px;display:block;color:#91dcfa;font-style:normal}.rank{font-size:clamp(20px,5vw,44px);font-weight:900;color:#ffdb57;line-height:1}.rank small{font-size:.48em;color:white}.order{margin-top:5px;display:grid;gap:3px;font-size:clamp(9px,1.5vw,13px)}.order div{background:#06213bcc;padding:2px 6px;border-left:5px solid var(--c);border-radius:2px}.order .me{outline:1px solid #ffda5b;background:#275e82}.middle{text-align:center;min-width:0}.clock{font-size:clamp(16px,3.5vw,36px);font-weight:900;color:#ffe16c}.right{text-align:right}.speed{font-size:clamp(20px,4vw,38px);font-weight:900}.speed small{font-size:12px}.bottom{align-self:center;width:min(76%,720px);text-align:center;margin-bottom:env(safe-area-inset-bottom)}.hint{font-weight:900;font-size:clamp(13px,2.5vw,23px);text-shadow:0 2px 5px #000;background:#082746cf;padding:4px 10px;border-radius:4px;margin-bottom:6px}.meter{position:relative;height:clamp(24px,6vh,46px);border:2px solid #d5f5ff;border-radius:30px;background:linear-gradient(90deg,#23354d 0 19%,#1c8ad1 19% 41%,#ffcd39 41% 59%,#1c8ad1 59% 81%,#23354d 81%);box-shadow:0 0 12px #35c6ff80;overflow:visible}.labels{display:flex;height:100%;align-items:center;justify-content:center;gap:12%;font-size:clamp(10px,2vw,18px);font-weight:900;font-style:italic;text-shadow:0 1px 3px #000}.labels b{color:#fff9d5}.needle{position:absolute;left:0%;top:-5px;bottom:-5px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 12px 4px #5cdbff;transform:translateX(-50%)}button{pointer-events:auto;touch-action:manipulation;font:inherit;cursor:pointer;color:white;border:1px solid #fff8;border-radius:9px;background:#15466b;padding:9px 16px;font-weight:800}#hit{margin:7px auto 0;display:block;min-width:46%;background:linear-gradient(#ffce40,#ff7a08 48%,#ed3a0a);border:2px solid #fff2b3;box-shadow:0 0 18px #ff9e18aa;font-size:clamp(20px,5vh,36px);padding:3px 22px;font-weight:1000;text-shadow:0 2px 2px #b1330c}#hit:disabled{opacity:.5;cursor:default;box-shadow:none}.message{font-weight:900;text-shadow:0 2px 5px #000;color:#ffdf68;min-height:1.3em;font-size:clamp(12px,2.4vw,24px)}.hidden{visibility:hidden}.center{position:absolute;inset:0;display:grid;place-items:center;background:#051929c9;z-index:3;padding:20px}.panel{max-width:480px;text-align:center;background:#0b2943f5;border:1px solid #6ac6ed;border-radius:16px;padding:20px;box-shadow:0 10px 40px #0007}.panel h1{font-size:26px;margin:0 0 8px}.panel p{font-size:14px;color:#d2e7f4;margin:8px 0 15px}.panel button{background:#ef790b;border:2px solid #ffe3a4;font-size:19px;padding:10px 26px}.panel .secondary{display:block;margin:10px auto 0;background:#15466b;font-size:13px;border:1px solid #81c7ec}.corner{position:absolute;right:10px;bottom:10px;font-size:10px;color:#c9ecff}.off{display:none!important}@media(orientation:portrait){.hud{padding:8px}.bottom{width:94%;margin-bottom:8vh}.order{display:none}.panel p{font-size:13px}}
- .message.perfect{color:#fff3a5;text-shadow:0 0 14px #ffad00,0 2px 4px #000;font-style:italic}.message.miss{color:#ff9c94}.message.good{color:#b1e9ff}.order div{font-variant-numeric:tabular-nums}.hint{letter-spacing:.02em} .broadcast{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(12px,4vh,35px);width:min(66%,640px);padding:8px 13px;background:linear-gradient(110deg,#082943ee,#143d5add);border:1px solid #8bdcff66;border-left:4px solid #ffcc44;border-radius:5px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px #0004}.broadcast[hidden]{display:none}.broadcast b{white-space:nowrap;color:#ffdb69;font-size:10px;letter-spacing:.1em}.broadcast span{font-size:clamp(11px,2.1vw,18px);font-weight:750;line-height:1.4}.cam-label{display:block;font-size:10px;color:#afecff;font-weight:700;margin-top:3px;letter-spacing:.05em}#camToggle{font-size:10px;padding:6px 8px;display:block;margin:4px 0 0 auto}.camTag{font-size:10px;color:#ffe383;margin-top:4px;text-align:right}.flash{animation:raceFlash .32s ease-out}@keyframes raceFlash{0%{box-shadow:inset 0 0 50px 5px #ffdd7877}100%{box-shadow:inset 0 0 0 0 transparent}}@media(orientation:portrait){.broadcast{width:92%;bottom:8vh}.broadcast span{font-size:13px}}@media(max-height:360px){.broadcast{padding:5px 9px}.camTag{font-size:9px}} .cutin{position:absolute;right:clamp(10px,4vw,44px);top:50%;transform:translateY(-50%);width:min(45vw,500px);height:clamp(104px,36vh,225px);display:flex;align-items:center;pointer-events:none;z-index:2;isolation:isolate;filter:drop-shadow(0 5px 14px #00182c80);--cut:#ffdc66}.cutin[hidden]{display:none!important}.cutin[data-grade=GOOD]{--cut:#8be1ff}.cutin[data-grade=MISS]{--cut:#ff9d94}.cutin-bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#092c4ff5 12%,#1c5785f2 62%,#102b46f5);border-block:2px solid var(--cut);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);overflow:hidden}.cutin-bg:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,#ffffff13 23px 25px,transparent 26px 45px);opacity:.45}.cutin-art{height:100%;width:38%;flex:none;position:relative;overflow:hidden}.cutin-art img{height:100%;width:100%;object-fit:cover;object-position:center 18%;display:block;mask-image:linear-gradient(90deg,#000 80%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent)}.cutin-art img[hidden]{display:none}.cutin-fallback{position:absolute;inset:12% 5%;display:grid;place-items:center;font-size:clamp(32px,7vw,85px);font-weight:1000;font-style:italic;color:var(--cut);opacity:.65}.cutin-fallback[hidden]{display:none}.cutin-copy{flex:1;min-width:0;padding:6px 9% 6px 4px}.cutin-copy small{display:block;color:#dbf1ff;font-size:clamp(9px,1.4vw,13px);letter-spacing:.10em}.cutin-grade{font-weight:1000;font-style:italic;line-height:1.12;font-size:clamp(20px,4vw,44px);color:var(--cut);text-shadow:0 2px 6px #0008;white-space:nowrap}.cutin-name{font-weight:800;font-size:clamp(10px,1.7vw,16px);color:#d5edff}.cutin-line{font-weight:900;font-size:clamp(12px,2.4vw,24px);line-height:1.25;margin-top:5px;color:white;text-shadow:0 2px 4px #0009}.cutin-effect{font-size:clamp(9px,1.45vw,13px);color:var(--cut);margin-top:5px}.cutin.pop{animation:cutinIn .19s cubic-bezier(.16,1,.3,1) both}@keyframes cutinIn{from{opacity:0;transform:translate(30px,-50%) scale(.97)}to{opacity:1;transform:translate(0,-50%) scale(1)}}@media(orientation:portrait){.cutin{top:43%;right:5%;width:90%;height:140px}.cutin-grade{font-size:29px}.cutin-line{font-size:19px}}@media(prefers-reduced-motion:reduce){.cutin.pop,.flash{animation:none!important}} #soundToggle{font-size:10px;padding:6px 8px;display:block;margin:4px 0 0 auto;min-width:76px}#soundToggle[aria-pressed=false],#coverSound[aria-pressed=false]{opacity:.78}#coverSound{font-size:12px;min-width:110px}#soundState{font-size:10px;color:#b7d7ea;margin-top:7px;min-height:1.2em}@media(max-height:360px){#soundToggle{margin-top:2px;padding:4px 6px}}</style></head><body><div id="scene"></div><div class="hud"><div class="top"><div><div class="plate logo">MAMO BOAT<small>3D RACE LAB / 0.8</small></div><div class="plate"><div class="rank" id="rank">–<small> / 6位</small></div><div class="order" id="order"></div></div></div><div class="plate middle"><div id="phase">スタート待機</div><div class="clock" id="clock">4.5</div></div><div class="right"><div class="plate" id="lap">LAP – / 3</div><div class="plate speed"><span id="speed">0</span><small> km/h</small></div><button id="reset" style="margin-top:5px;font-size:11px">リセット</button><button id="camToggle" aria-pressed="false">カメラ：自動</button><div id="camLabel" class="camTag">追従カメラ</div><button id="soundToggle" type="button" aria-pressed="true">音：ON</button></div></div><div class="bottom"><div id="msg" class="message"></div><div id="challenge" class="hidden"><div class="hint" id="hint">タイミングを合わせろ！</div><div class="meter"><div class="labels"><span>GOOD</span><b>PERFECT</b><span>GOOD</span></div><div class="needle" id="needle"></div></div><button id="hit" disabled>ここだ！</button></div></div><div class="broadcast" id="broadcast" hidden><b>● LIVE</b><span id="commentary" aria-live="off"></span></div><aside id="raceCutin" class="cutin" hidden aria-hidden="true"><div class="cutin-bg"></div><div class="cutin-art"><div id="cutinFallback" class="cutin-fallback">04</div><img id="cutinPortrait" alt="" decoding="async" hidden></div><div class="cutin-copy"><small id="cutinPhase">START CHANCE</small><div id="cutinGrade" class="cutin-grade"></div><div class="cutin-name">天海 蓮 / 4号艇</div><div id="cutinLine" class="cutin-line"></div><div id="cutinEffect" class="cutin-effect"></div></div></aside><div class="corner">AUTO RACE • 開発試作</div></div>
+ .message.perfect{color:#fff3a5;text-shadow:0 0 14px #ffad00,0 2px 4px #000;font-style:italic}.message.miss{color:#ff9c94}.message.good{color:#b1e9ff}.order div{font-variant-numeric:tabular-nums}.hint{letter-spacing:.02em} .broadcast{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(12px,4vh,35px);width:min(66%,640px);padding:8px 13px;background:linear-gradient(110deg,#082943ee,#143d5add);border:1px solid #8bdcff66;border-left:4px solid #ffcc44;border-radius:5px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px #0004}.broadcast[hidden]{display:none}.broadcast b{white-space:nowrap;color:#ffdb69;font-size:10px;letter-spacing:.1em}.broadcast span{font-size:clamp(11px,2.1vw,18px);font-weight:750;line-height:1.4}.cam-label{display:block;font-size:10px;color:#afecff;font-weight:700;margin-top:3px;letter-spacing:.05em}#camToggle{font-size:10px;padding:6px 8px;display:block;margin:4px 0 0 auto}.camTag{font-size:10px;color:#ffe383;margin-top:4px;text-align:right}.flash{animation:raceFlash .32s ease-out}@keyframes raceFlash{0%{box-shadow:inset 0 0 50px 5px #ffdd7877}100%{box-shadow:inset 0 0 0 0 transparent}}@media(orientation:portrait){.broadcast{width:92%;bottom:8vh}.broadcast span{font-size:13px}}@media(max-height:360px){.broadcast{padding:5px 9px}.camTag{font-size:9px}} .cutin{position:absolute;right:clamp(10px,4vw,44px);top:50%;transform:translateY(-50%);width:min(45vw,500px);height:clamp(104px,36vh,225px);display:flex;align-items:center;pointer-events:none;z-index:2;isolation:isolate;filter:drop-shadow(0 5px 14px #00182c80);--cut:#ffdc66}.cutin[hidden]{display:none!important}.cutin[data-grade=GOOD]{--cut:#8be1ff}.cutin[data-grade=MISS]{--cut:#ff9d94}.cutin-bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,#092c4ff5 12%,#1c5785f2 62%,#102b46f5);border-block:2px solid var(--cut);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);overflow:hidden}.cutin-bg:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,#ffffff13 23px 25px,transparent 26px 45px);opacity:.45}.cutin-art{height:100%;width:38%;flex:none;position:relative;overflow:hidden}.cutin-art img{height:100%;width:100%;object-fit:cover;object-position:center 18%;display:block;mask-image:linear-gradient(90deg,#000 80%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent)}.cutin-art img[hidden]{display:none}.cutin-fallback{position:absolute;inset:12% 5%;display:grid;place-items:center;font-size:clamp(32px,7vw,85px);font-weight:1000;font-style:italic;color:var(--cut);opacity:.65}.cutin-fallback[hidden]{display:none}.cutin-copy{flex:1;min-width:0;padding:6px 9% 6px 4px}.cutin-copy small{display:block;color:#dbf1ff;font-size:clamp(9px,1.4vw,13px);letter-spacing:.10em}.cutin-grade{font-weight:1000;font-style:italic;line-height:1.12;font-size:clamp(20px,4vw,44px);color:var(--cut);text-shadow:0 2px 6px #0008;white-space:nowrap}.cutin-name{font-weight:800;font-size:clamp(10px,1.7vw,16px);color:#d5edff}.cutin-line{font-weight:900;font-size:clamp(12px,2.4vw,24px);line-height:1.25;margin-top:5px;color:white;text-shadow:0 2px 4px #0009}.cutin-effect{font-size:clamp(9px,1.45vw,13px);color:var(--cut);margin-top:5px}.cutin.pop{animation:cutinIn .19s cubic-bezier(.16,1,.3,1) both}@keyframes cutinIn{from{opacity:0;transform:translate(30px,-50%) scale(.97)}to{opacity:1;transform:translate(0,-50%) scale(1)}}@media(orientation:portrait){.cutin{top:43%;right:5%;width:90%;height:140px}.cutin-grade{font-size:29px}.cutin-line{font-size:19px}}@media(prefers-reduced-motion:reduce){.cutin.pop,.flash{animation:none!important}} #soundToggle{font-size:10px;padding:6px 8px;display:block;margin:4px 0 0 auto;min-width:76px}#soundToggle[aria-pressed=false],#coverSound[aria-pressed=false]{opacity:.78}#coverSound{font-size:12px;min-width:110px}#soundState{font-size:10px;color:#b7d7ea;margin-top:7px;min-height:1.2em}@media(max-height:360px){#soundToggle{margin-top:2px;padding:4px 6px}} .tacticTag{font-size:clamp(9px,1.4vw,12px);font-weight:800;line-height:1.3;color:#bcecff;max-width:140px;text-align:right;margin-top:4px}.order .tactic-mini{font-size:.82em;opacity:.8;white-space:nowrap;margin-left:4px}@media(max-height:380px){.tacticTag{font-size:9px}.order .tactic-mini{display:none}}</style></head><body><div id="scene"></div><div class="hud"><div class="top"><div><div class="plate logo">MAMO BOAT<small>3D RACE LAB / 0.9</small></div><div class="plate"><div class="rank" id="rank">–<small> / 6位</small></div><div class="order" id="order"></div></div></div><div class="plate middle"><div id="phase">スタート待機</div><div class="clock" id="clock">4.5</div></div><div class="right"><div class="plate" id="lap">LAP – / 3</div><div class="plate speed"><span id="speed">0</span><small> km/h</small></div><button id="reset" style="margin-top:5px;font-size:11px">リセット</button><button id="camToggle" aria-pressed="false">カメラ：自動</button><div id="camLabel" class="camTag">追従カメラ</div><div id="tacticHUD" class="tacticTag">作戦：待機</div><button id="soundToggle" type="button" aria-pressed="true">音：ON</button></div></div><div class="bottom"><div id="msg" class="message"></div><div id="challenge" class="hidden"><div class="hint" id="hint">タイミングを合わせろ！</div><div class="meter"><div class="labels"><span>GOOD</span><b>PERFECT</b><span>GOOD</span></div><div class="needle" id="needle"></div></div><button id="hit" disabled>ここだ！</button></div></div><div class="broadcast" id="broadcast" hidden><b>● LIVE</b><span id="commentary" aria-live="off"></span></div><aside id="raceCutin" class="cutin" hidden aria-hidden="true"><div class="cutin-bg"></div><div class="cutin-art"><div id="cutinFallback" class="cutin-fallback">04</div><img id="cutinPortrait" alt="" decoding="async" hidden></div><div class="cutin-copy"><small id="cutinPhase">START CHANCE</small><div id="cutinGrade" class="cutin-grade"></div><div class="cutin-name">天海 蓮 / 4号艇</div><div id="cutinLine" class="cutin-line"></div><div id="cutinEffect" class="cutin-effect"></div></div></aside><div class="corner">AUTO RACE • 開発試作</div></div>
 <div class="center" id="cover"><div class="panel"><h1 id="title">MAMO BOAT</h1><p id="desc">6艇オートレース。スタートと1周目の第1ターンだけ「ここだ！」で介入。横画面推奨。<br>3Dデータ読み込み中…</p><button id="play" disabled>レース開始</button><button id="coverSound" class="secondary" type="button" aria-pressed="true">サウンド：ON</button><div id="soundState" aria-live="polite"></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
@@ -194,7 +194,18 @@ function updateSpray(b,c){
 const N=24;
 function wakeMesh(){let p=new Float32Array((N+1)*6),uv=[],idx=[];for(let j=0;j<=N;j++){uv.push(0,j/N,1,j/N);if(j<N){let k=j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);let m=new THREE.Mesh(g,foam);m.frustumCulled=false;scene.add(m);return m;}
 const smooth=(a,b,x)=>{let v=clamp((x-a)/(b-a),0,1);return v*v*(3-2*v)};
-function laneAt(b,p){if(b.i!==3||!turnHit)return b.lane;let e=smooth(78,110,p)*(1-smooth(L+arc-8,L+arc+25,p));let shift=turnHit.j==='PERFECT'?-.72:turnHit.j==='GOOD'?-.32:turnHit.j==='MISS'?.72:0;return b.lane+shift*e;}
+// Tactical line samples are kept for wakes: the wake follows the actual past path.
+function laneAt(b,p){
+ const hist=b.lineHistory;if(!hist||!hist.length)return b.line??b.lane;
+ const last=hist[hist.length-1];if(p>=last.p)return b.line??b.lane;
+ if(p<=hist[0].p)return hist[0].line;
+ for(let j=hist.length-1;j>0;j--){if(hist[j-1].p<=p){const a=hist[j-1],z=hist[j];return a.line+(z.line-a.line)*clamp((p-a.p)/Math.max(.001,z.p-a.p),0,1);}}
+ return b.line??b.lane;
+}
+function recordLine(b){
+ const h=b.lineHistory,last=h[h.length-1];if(!last||b.p-last.p>=1.5){h.push({p:b.p,line:b.line});if(h.length>32)h.shift();}
+}
+
 function curveAt(p){let q=((p+L)%total+total)%total;return Math.max(smooth(2*L-9,2*L+8,q)*(1-smooth(2*L+arc-8,2*L+arc+9,q)),smooth(4*L+arc-9,4*L+arc+8,q)*(1-smooth(total-8,total,q)));}
 function wakeUpdate(b){for(let side=0;side<2;side++){let attr=b.wake[side].geometry.attributes.position;for(let j=0;j<=N;j++){let u=j/N,pp=b.p-1.5-u*22,sg=side?1:-1,wide=.35+u*1.3,offset=sg*(.48+u*1.8);for(let k=0;k<2;k++){let pt=path(pp,laneAt(b,pp)+offset+(k?1:-1)*wide*.5);attr.setXYZ(j*2+k,pt.x,.029+side*.002,pt.z)}}attr.needsUpdate=true;}}
 // Original procedural hydroplane model: +X is forward; Y is up.
@@ -277,6 +288,100 @@ function boat(i){
 }
 const boats=Array.from({length:6},(_,i)=>boat(i));let player=boats[3];
 let active=false,t=-4.5,last=performance.now(),startHit=null,turnHit=null,turnDone=false,turnEffect=0,notice='',noticeUntil=0,stage='',finished=false;
+// BEGIN_TACTICS_CORE: pure game model, also exercised by deterministic simulation tests.
+const TACTIC_NAMES={hold:'ライン維持',escape:'逃げ狙い',inside:'差し狙い',outside:'まくり狙い',cross:'まくり差し狙い',safe:'接触回避',recover:'立ち上がり',manual:'プレイヤー介入'};
+const TACTIC_MAX=13.2, SAFE_LATERAL=2.02;
+const modulo=(x,n)=>((x%n)+n)%n;
+function relativeProgress(a,b){return modulo(b-a+total/2,total)-total/2;}
+function cornerInfo(p){
+ const q=modulo(p+L,total),a=2*L,b=4*L+arc;
+ if(q>=a&&q<a+arc)return {phase:'turn',dist:0,progress:(q-a)/arc};
+ if(q>=b&&q<total)return {phase:'turn',dist:0,progress:(q-b)/arc};
+ const d=q<a?a-q:b-q;
+ if(d<67)return {phase:'approach',dist:d,progress:0};
+ const since=q>=a+arc?q-(a+arc):q;
+ return since<27?{phase:'exit',dist:d,progress:1}:{phase:'straight',dist:d,progress:0};
+}
+function resetTactics(b,random=Math.random){
+ b.line=b.lane;b.lineTarget=b.lane;b.lineHistory=[{p:b.p-30,line:b.lane},{p:b.p,line:b.lane}];b.tactic='hold';b.tacticBoost=0;b.trafficPenalty=0;
+ b.attack=0.30+random()*.65;b.cornerSkill=.26+random()*.65;b.preference=random();
+ // Inside lanes have a shorter route; outer boats get a modest straight-line speed allowance.
+ b.base=24.4+b.i*.48+random()*3.9;b.nextDecision=.8+random()*.17;b.avoidCount=0;b.moves=0;
+}
+function lineClear(me,other,line,horizon=.48){
+ if(other===me||other.done)return true;
+ const dp=relativeProgress(me.p,other.p);
+ const future=dp+(other.speed-me.speed)*horizon;
+ const near=Math.min(Math.abs(dp),Math.abs(future),dp*future<=0?0:Infinity);
+ if(near>=6.0)return true;
+ const lo=Math.min(me.line,line),hi=Math.max(me.line,line);
+ return other.line<lo-SAFE_LATERAL||other.line>hi+SAFE_LATERAL;
+}
+function chooseTactic(me,all,pilot,turnJudgment){
+ const info=cornerInfo(me.p);
+ const others=all.filter(o=>o!==me&&!o.done);
+ const nearAhead=others.filter(o=>{const d=relativeProgress(me.p,o.p);return d>0&&d<25;});
+ const nearest=nearAhead.sort((a,b)=>relativeProgress(me.p,a.p)-relativeProgress(me.p,b.p))[0];
+ const aheadSame=nearAhead.find(o=>Math.abs(o.line-me.line)<2.15);
+ const clear=line=>others.every(o=>lineClear(me,o,line));
+ // First corner keeps the player's explicit input in control of the preferred line.
+ if(me.i===pilot&&me.p< L+arc+27){
+  let shift=turnJudgment==='PERFECT'?-.72:turnJudgment==='GOOD'?-.32:turnJudgment==='MISS'?.72:0;
+  let e=smooth(78,110,me.p)*(1-smooth(L+arc-8,L+arc+25,me.p));
+  let target=clamp(me.lane+shift*e,0,TACTIC_MAX);
+  return {target:clear(target)?target:me.line,tag:turnJudgment?'manual':'hold',boost:0};
+ }
+ const cur=me.line;
+ let target=cur,tag='hold',boost=0;
+ const candidates=[cur,cur-1.25,cur-2.5,cur+1.25,cur+2.5].map(x=>clamp(x,0,TACTIC_MAX)).filter((x,i,a)=>a.indexOf(x)===i&&clear(x));
+ if(!candidates.length)return {target:cur,tag:'safe',boost:0};
+ let inner=candidates.filter(x=>x<cur-.25).sort((a,b)=>a-b)[0],outer=candidates.filter(x=>x>cur+.25).sort((a,b)=>b-a)[0];
+ if(info.phase==='approach'||info.phase==='turn'){
+  if(!nearest&&cur<2.0){tag='escape';boost=.5+me.cornerSkill*.5;}
+  else if(inner!==undefined&&(me.preference<.66||info.phase==='turn'||aheadSame)){
+   target=inner;tag=me.preference>.49&&cur>4?'cross':'inside';boost=.35+me.cornerSkill*.85;
+  }else if(nearest&&outer!==undefined&&(aheadSame||me.preference>.48)){
+   target=outer;tag='outside';boost=.6+me.attack*1.25;
+  }else if(nearest&&me.line>nearest.line+1.8){tag='outside';boost=.35+me.attack*.85;}
+  else {tag=cur<2.2?'escape':'hold';boost=me.cornerSkill*.45;}
+ }else if(info.phase==='exit'){tag='recover';boost=.4+me.attack*.7;
+  if(aheadSame&&outer!==undefined&&me.preference>.4)target=outer;
+ }else if(aheadSame){if(inner!==undefined){target=inner;tag='inside';}else if(outer!==undefined){target=outer;tag='outside';}else tag='safe';boost=tag==='safe'?0:me.attack*.8;
+ }else if(me.line>2.3&&inner!==undefined){target=inner;tag='hold';}
+ return {target,tag,boost};
+}
+function updateTactics(all,dt,clock,pilot,turnJudgment){
+ // Front-to-back ordering makes accepted lane movements visible to the next boat.
+ const order=all.filter(b=>!b.done).sort((a,b)=>b.p-a.p||a.i-b.i);
+ for(const b of order){
+  if(clock>=b.nextDecision){const decision=chooseTactic(b,order,pilot,turnJudgment);b.lineTarget=decision.target;b.tactic=decision.tag;b.tacticBoost=decision.boost;b.nextDecision=clock+.28+(b.i%3)*.055;}
+  const delta=clamp(b.lineTarget-b.line,-dt*1.7,dt*1.7);
+  const proposed=clamp(b.line+delta,0,TACTIC_MAX);
+  if(order.every(o=>lineClear(b,o,proposed,.38))){if(Math.abs(delta)>.001)b.moves++;b.line=proposed;}
+  else if(Math.abs(delta)>.001){b.lineTarget=b.line;b.avoidCount++;b.tactic='safe';}
+ }
+ // Reduce throttle behind a close boat on the same line; no hard teleporting or forced overtaking.
+ for(const b of order){
+  let penalty=0;
+  for(const o of order){if(o===b)continue;const gap=relativeProgress(b.p,o.p),lateral=Math.abs(b.line-o.line);
+   if(gap>0&&gap<13&&lateral<2.10){
+    const close=1-smooth(4.7,13,gap),same=1-smooth(1.3,2.10,lateral);
+    penalty=Math.max(penalty,close*same*(4.5+Math.max(0,b.speed-o.speed)));
+   }
+  }
+  b.trafficPenalty=penalty;
+ }
+}
+function tacticalStep(b,dt,pilot,effect){
+ const c=curveAt(b.p),bonus=b.i===pilot?smooth(85,105,b.p)*(1-smooth(L+arc,L+arc+24,b.p))*effect:0;
+ // Cornering skill, tactics and input influence speed; outer radius still costs travel distance.
+ let target=b.base-(4.8-b.cornerSkill*1.7)*c+bonus+b.tacticBoost-b.trafficPenalty;
+ target=clamp(target,9,34);b.speed+=(target-b.speed)*Math.min(1,dt*2.8);
+ const radius=R+b.line;
+ b.p+=b.speed*dt/(1+c*(radius/R-1));
+ recordLine(b);
+}
+// END_TACTICS_CORE
 // Broadcast events are generated from the actual simulation, not a scripted outcome.
 let camManual=false,camMode='chase',camPrev='chase',camHoldUntil=-99,camRequest='chase',cameraEvents=new Set(),previousRank=null,previousLeader=null,commentUntil=-99,commentPriority=0,passCandidate=null,passSince=0,lastPass=-99,lastLead=-99,finishAnnounced=false;
 const camPos=new THREE.Vector3(),camAim=new THREE.Vector3(),aimSmooth=new THREE.Vector3(),camFocus=new THREE.Vector3();
@@ -300,6 +405,7 @@ function updateBroadcast(ordered,rank){
   if(player.actualCross!==null)eventOnce('st',()=>{if(player.actualCross<0)announce('4号艇はフライング。参考走行を継続します。',4,3);else announce('4号艇、スタートタイミング '+player.actualCross.toFixed(2)+' 秒！',2,2.8)});
   if(player.p>=34&&player.p<97)eventOnce('approach1',()=>announce('最初の勝負どころ、第1マークが迫る！',3,2.6));
   if(player.p>=100)eventOnce('turn1',()=>{let q=turnHit?.j;announce(q==='PERFECT'?'4号艇、鋭い旋回で出口へ！':q==='MISS'?'4号艇、旋回ラインが外へ膨らむ！':'6艇、第1マークの攻防！',4,3.0);requestShot('turn',3.7)});
+  if(player.p>=105&&player.p<L+arc){const attacker=ordered.find(b=>b!==player&&!b.done&&Math.abs(b.p-player.p)<23&&['inside','outside','cross'].includes(b.tactic));if(attacker)eventOnce('firstAttack',()=>announce((attacker.i+1)+'号艇、'+TACTIC_NAMES[attacker.tactic]+'！',2,2.5));}
   if(player.p>=L+arc+15)eventOnce('exit1',()=>{announce('バックストレッチへ。ここからの伸びに注目！',2,3.0);requestShot('side',3.0)});
   if(!player.done&&player.p>190){
    // Require a rank change to persist to avoid false calls when two boats are neck-and-neck.
@@ -466,7 +572,7 @@ function updateRaceAudio(now){
  setAudioParam(rival.gain,running&&closest?Math.max(0,1-gap/45)*.045:0,ctx,.14);
  if(closest)setAudioParam(rivalOsc.frequency,69+clamp(closest.speed/29,0,1.3)*96,ctx,.14);
 }
-function reset(){stopRaceAudio();hideCutin();active=false;finished=false;t=-4.5;startHit=null;turnHit=null;turnDone=false;turnEffect=0;notice='';noticeUntil=0;stage='';resetBroadcast();boats.forEach(b=>{b.cross=b.i===3?.25:.07+Math.random()*.38;b.visualCross=b.cross;b.p=(-4.5-b.cross)*18;b.base=25.3+Math.random()*2;b.done=false;b.finish=0;b.actualCross=null;b.speed=18;b.bank=0;});$('cover').classList.remove('off');$('title').textContent='MAMO BOAT';$('desc').innerHTML='6艇オートレース。スタートと1周目の第1ターンだけ介入。<br>スタートは加速調整の合図。フライング時も練習を継続します。<br>横画面推奨。<br>Ver.0.8：エンジン音・水しぶき音・判定効果音';$('play').disabled=false;$('play').textContent='レース開始';$('challenge').classList.add('hidden');$('msg').textContent='';}
+function reset(){stopRaceAudio();hideCutin();active=false;finished=false;t=-4.5;startHit=null;turnHit=null;turnDone=false;turnEffect=0;notice='';noticeUntil=0;stage='';resetBroadcast();boats.forEach(b=>{b.cross=b.i===3?.25:.07+Math.random()*.38;b.visualCross=b.cross;b.p=(-4.5-b.cross)*18;b.done=false;b.finish=0;b.actualCross=null;b.speed=18;b.bank=0;resetTactics(b);});$('cover').classList.remove('off');$('title').textContent='MAMO BOAT';$('desc').innerHTML='6艇オートレース。スタートと1周目の第1ターンだけ介入。<br>スタートは加速調整の合図。フライング時も練習を継続します。<br>横画面推奨。<br>Ver.0.9：戦術AI・進路変更・接近回避';$('play').disabled=false;$('play').textContent='レース開始';$('challenge').classList.add('hidden');$('msg').textContent='';$('tacticHUD').textContent='作戦：待機';}
 function say(s){notice=s;noticeUntil=t+2.5;if(s.startsWith('PERFECT')){const hud=document.querySelector('.hud');hud.classList.remove('flash');void hud.offsetWidth;hud.classList.add('flash');}$('msg').className='message '+(s.startsWith('PERFECT')?'perfect':s.startsWith('GOOD')?'good':s.startsWith('MISS')||s.startsWith('F：')?'miss':'');}
 function begin(){reset();void unlockAudio();$('cover').classList.add('off');active=true;last=performance.now()}
 function judge(v){let e=Math.abs(v-.5);return e<=.09?'PERFECT':e<=.31?'GOOD':'MISS'}
@@ -478,11 +584,11 @@ b.bank+=(-c*(.20+extra)-b.bank)*Math.min(1,dt*8);g.position.set(p.x,.035+Math.si
 wakeUpdate(b);
 updateSpray(b,c);}
 function frame(now){requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.05);last=now;if(active)t+=dt;updateVenueClock();wm.uniforms.time.value=now/1000;foam.uniforms.time.value=now/1000;
-if(active){for(let b of boats){if(b.done)continue;let old=b.p;
-if(t<.8){b.visualCross+=(b.cross-b.visualCross)*Math.min(1,dt*10);b.p=Math.max(old,(t-b.visualCross)*18);b.speed=dt>0?(b.p-old)/dt:18;}
-else{let c=curveAt(b.p),effect=b===player?smooth(85,105,b.p)*(1-smooth(L+arc,L+arc+24,b.p))*turnEffect:0;let target=b.base-4*c+effect;b.speed+=(target-b.speed)*Math.min(1,dt*2.8);let radius=R+laneAt(b,b.p);b.p+=b.speed*dt/(1+c*(radius/R-1));}
+if(active){if(t>=.8)updateTactics(boats,dt,t,player.i,turnHit?.j);for(let b of boats){if(b.done)continue;let old=b.p;
+if(t<.8){b.visualCross+=(b.cross-b.visualCross)*Math.min(1,dt*10);b.p=Math.max(old,(t-b.visualCross)*18);b.speed=dt>0?(b.p-old)/dt:18;recordLine(b);}
+else tacticalStep(b,dt,player.i,turnEffect);
 if(old<0&&b.p>=0&&b.actualCross===null){b.actualCross=t-dt+dt*(-old)/(b.p-old);if(b===player)say(b.actualCross<0?'F：フライング（練習続行）':'ST +'+b.actualCross.toFixed(2)+'秒');}
-if(b.p>=3*total){b.p=3*total;b.done=true;b.finish=t;}
+if(b.p>=3*total){const advanced=b.p-old;b.finish=t-dt+dt*clamp((3*total-old)/Math.max(.001,advanced),0,1);b.p=3*total;b.done=true;}
 }
 if(t>=-.2&&startHit===null)startHit={j:'AUTO',v:.5};
 
@@ -490,7 +596,8 @@ if(player.p>=97&&!turnDone){turnDone=true;if(turnHit===null){turnHit={j:'AUTO',v
 stage=t>=-2.4&&t<-.2&&startHit===null?'start':player.p>=55&&player.p<97&&turnHit===null?'turn':'';
 let ordered=[...boats].sort((a,b)=>a.done&&b.done?a.finish-b.finish:b.p-a.p);let rank=ordered.indexOf(player)+1;
 $('rank').innerHTML=t<0?'–<small> / 6位</small>':player.actualCross!==null&&player.actualCross<0?'F<small> 練習</small>':rank+'<small> / 6位</small>';
-$('order').innerHTML=ordered.map(b=>'<div style="--c:'+cssColors[b.i]+'" class="'+(b===player?'me':'')+'">'+(b.i+1)+'号艇'+(b===player?' ★':'')+(b.actualCross!==null&&b.actualCross<0?' F':'')+'</div>').join('');
+$('order').innerHTML=ordered.map(b=>'<div style="--c:'+cssColors[b.i]+'" class="'+(b===player?'me':'')+'">'+(b.i+1)+'号艇'+(b===player?' ★':'')+(b.actualCross!==null&&b.actualCross<0?' F':'')+(t>=.8&&b.tactic!=='hold'&&!b.done?'<span class="tactic-mini">'+TACTIC_NAMES[b.tactic]+'</span>':'')+'</div>').join('');
+$('tacticHUD').textContent='作戦：'+(t<.8?'スタート調整':player.done?'完走':TACTIC_NAMES[player.tactic]);
 $('phase').textContent=t<0?'スタートまで':player.p<L?'第1マークへ':'レース進行中';$('clock').textContent=t<0?(-t).toFixed(2):t.toFixed(1)+'秒';$('lap').textContent='LAP '+(t<0?'–':Math.min(3,Math.floor(Math.max(0,player.p)/total)+1))+' / 3';
 $('speed').textContent=Math.round(Math.max(0,player.speed)*2.52);
 $('challenge').classList.toggle('hidden',!stage);$('hit').disabled=!stage;if(stage){$('hint').textContent=stage==='start'?'スタートチャンス！ 合図を合わせろ':'第1ターン！ タイミングよく押せ';$('needle').style.left=(100*clamp(stage==='start'?(t+2.4)/2.2:(player.p-55)/42,0,1))+'%';}
