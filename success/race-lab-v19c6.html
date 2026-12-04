@@ -271,8 +271,7 @@ function aerialSide(t){let k=Math.max(0,Math.floor((t+1.8)/1.8));return FIRE_SIT
 function aerialBounds(r){let side=aerialSide(r.t),points=[];for(let b of r.boats){if(b.done&&!r.done)continue;for(let dx of [-3,3])for(let dz of [-2,2])points.push({x:b.x+dx,y:2,z:b.z+dz});points.push({x:b.x,y:0,z:b.z});}if(!points.length)points.push({x:0,y:0,z:0});
 if(typeof fireEvents==='function')for(let e of fireEvents(r.t,r.seed)){if(e.z*side>=0)continue;let a=e.age-e.duration,y=a<0?3+e.height*(1-(1-clamp(e.age/e.duration,0,1))**2):3+e.height-1.45*a*a,rad=a<0?1:Math.min(19,(10+fxHash(e.id+732)*5)*(1-Math.exp(-Math.max(0,a)*1.45))*1.3+1);for(let dx of [-rad,rad])for(let dy of [-rad,rad])for(let dz of [-rad,rad])points.push({x:e.x+dx,y:Math.max(1,y+dy),z:e.z+dz});}
 return points;}
-function aerialProject(p,c,a,aspect,fov){let fx=a.x-c.x,fy=a.y-c.y,fz=a.z-c.z,len=Math.hypot(fx,fy,fz);fx/=len;fy/=len;fz/=len;let rl=Math.hypot(fx,fz),rx=-fz/rl,rz=fx/rl,ux=-fy*rz,uy=fz*rx-fx*rz,uz=fy*rx; // correct up via right cross forward
-ux=-ux;uy=-uy;uz=-uz;
+function aerialProject(p,c,a,aspect,fov){let fx=a.x-c.x,fy=a.y-c.y,fz=a.z-c.z,len=Math.hypot(fx,fy,fz);fx/=len;fy/=len;fz/=len;let rl=Math.hypot(fx,fz),rx=-fz/rl,rz=fx/rl,ux=-fy*rz,uy=rz*fx-rx*fz,uz=fy*rx; // right cross forward
 let dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z,depth=dx*fx+dy*fy+dz*fz,vertical=dx*ux+dy*uy+dz*uz,horiz=dx*rx+dz*rz,tan=Math.tan(fov*Math.PI/360);return{x:horiz/Math.max(.001,depth)/tan/aspect,y:vertical/Math.max(.001,depth)/tan,depth};}
 function aerialFrame(r,aspect){aspect=clamp(aspect,.65,3);let side=aerialSide(r.t),drift=Math.sin(Math.max(0,r.t)*.065)*12,dist=145+Math.max(0,1.35-aspect)*95,position={x:drift,y:55+Math.max(0,1.35-aspect)*16+Math.sin(Math.max(0,r.t)*.10)*4,z:side*dist},target={x:drift*.22,y:18,z:-side*10},points=aerialBounds(r),need=0;
 for(let p of points){let v=aerialProject(p,position,target,aspect,90);need=Math.max(need,Math.abs(v.x),Math.abs(v.y));}
