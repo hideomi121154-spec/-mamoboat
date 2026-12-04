@@ -47,7 +47,7 @@ let cost=Math.abs(target-b.lane)*.24+target*((strategy==='predict'||strategy==='
 for(const o of nearby){for(const h of [.5,1,1.2]){let p=forecast(b,target,h),q=forecast(o,reserved.get(o.id)??o.target,h),d=Math.hypot(p.x-q.x,p.z-q.z);cost+=Math.max(0,6.5+b.ability.judgment*.012-d)**2*(.85+b.ability.judgment*.004);}}
 if(ahead&&target>ahead.lane+2&&b.top>ahead.top+.5)cost-=b.attack*1.4+b.ability.motor*.013+b.ability.judgment*.013;
 if(ahead&&target<ahead.lane-2&&c.brake>.1)cost-=b.skill*1.5+b.ability.judgment*.017;
-if(cost<best.cost)best={target,cost};}
+cost+=rivalLaneBias(b,ahead,target,c);if(cost<best.cost)best={target,cost};}
 let target=best.target,tactic=ahead&&target<ahead.lane-2?(b.lane>ahead.lane+1.5&&c.brake>.15?'cross':'inside'):ahead&&target>ahead.lane+2?'outside':!ahead&&target<1&&c.brake>.1?'escape':blocked&&ahead&&Math.abs(b.lane-ahead.lane)<2.5?'wait':c.d>ARC&&c.d<ARC+27?'exit':'hold';return{target,tactic};}
 // Bounded wake field derived only from earlier real positions.
 const WAKE_LIFE=3.6,WAKE_INTERVAL=.18;
@@ -64,6 +64,39 @@ function sampleWake(r){
 const TURN_MARKS=Array.from({length:6},(_,i)=>Math.floor(i/2)*LAP+(i%2?3*L+ARC:L));
 function enableTurnSeries(r){r.boats[r.playerIndex].turnResults=Array(6).fill(null);return r;}
 // Career-only trial: same turn-grade rules for CPU and player, seeded per boat.
+const CAREER_RIVALS=[
+ {id:'mi',name:'天城美海',style:'motor',label:'モーター型',ability:{start:55,turn:60,motor:86,judgment:65,stamina:65}},
+ {id:'ya',name:'陽川大和',style:'start',label:'スタート型',ability:{start:90,turn:55,motor:66,judgment:53,stamina:68}},
+ {id:'re',name:'東雲玲',style:'turn',label:'旋回型',ability:{start:61,turn:93,motor:60,judgment:76,stamina:62}},
+ {id:'ry',name:'黒崎龍一',style:'champion',label:'総合型',ability:{start:85,turn:85,motor:82,judgment:83,stamina:80}},
+ {id:'ri',name:'桜井凛',style:'tactics',label:'判断型',ability:{start:60,turn:70,motor:58,judgment:94,stamina:72}}
+];
+function careerRivalLineup(month){month=clamp(Math.floor(Number(month)||1),1,12);const offset=(month-1)%5;return CAREER_RIVALS.map((_,i)=>CAREER_RIVALS[(i+offset)%5]);}
+function enableCareerRivals(r,month=1){
+ month=clamp(Math.floor(Number(month)||1),1,12);
+ const tier=month<=4?-16:month<=8?-5:5,lineup=careerRivalLineup(month);
+ let k=0;
+ for(const b of r.boats){
+  if(b.isPlayer)continue;
+  const rival=lineup[k++],old=b.ability;
+  const variation=rng((r.seed^Math.imul(b.id,0x85ebca6b))>>>0);
+  const a=normalizeProfile(Object.fromEntries(ABILITY_KEYS.map(key=>[key,rival.ability[key]+tier+Math.floor(variation()*7)-3])));
+  b.top+=(a.motor-old.motor)*.048;b.ability=a;b.skill=a.turn/100;b.attack=rival.style==='start'?.90:rival.style==='motor'?.82:rival.style==='champion'?.76:rival.style==='turn'?.48:.35;
+  const st=clamp(.30-a.start*.0022+(variation()-.5)*.09,.045,.35),s=-18*(3+st),p=route(s,b.lane);
+  b.s=s;b.x=p.x;b.z=p.z;b.rivalId=rival.id;b.rivalName=rival.name;b.rivalStyle=rival.style;b.rivalLabel=rival.label;
+ }
+ return r;
+}
+function rivalLaneBias(b,ahead,target,c){
+ if(!ahead||!b.rivalStyle)return 0;
+ const outer=target>ahead.lane+2,inner=target<ahead.lane-2;
+ if(b.rivalStyle==='start'&&outer&&b.s<L+ARC)return -1.6;
+ if(b.rivalStyle==='motor'&&outer&&b.top>ahead.top+.3)return -1.5;
+ if(b.rivalStyle==='turn'&&inner&&c.brake>.1)return -1.8;
+ if(b.rivalStyle==='tactics'&&inner&&c.brake>.1)return -1.4;
+ if(b.rivalStyle==='champion'&&(outer&&b.top>ahead.top+.3||inner&&c.brake>.1))return -1.0;
+ return 0;
+}
 function enableCareerBalance(r){
  for(const b of r.boats){
   b.careerBalance=.5;
@@ -110,7 +143,7 @@ let ranking=orderRace(r).map(b=>b.id).join('');if(r.t>=0&&r.prevRank&&ranking!==
 
 const $=id=>document.getElementById(id);let collisionEnabled=true,profile=normalizeProfile(PROFILES.balanced),waveEnabled=true,grade='GOOD',mode='play',race=initRace(),playing=false,rate=1,acc=0,last=performance.now(),trace=Array.from({length:6},()=>[]),lastSample=-99,cameraMode='pov',night=true,reflectionEnabled=true,graphicsMode='auto',render3d=null,eventCount=-1,lastHUD=-99;
 function sample(){race.boats.forEach((b,j)=>{if(!b.done||!trace[j].at(-1)?.done)trace[j].push({t:race.t,x:b.x,z:b.z,yaw:b.yaw,course:b.course,v:b.v,s:b.s,gate:b.gate,tactic:b.tactic,wake:b.wake,energy:b.energy,y:b.y,vy:b.vy,pitch:b.pitch,roll:b.roll,u:b.u,sideV:b.sideV,thrust:b.force.thrust,drag:b.force.drag,steer:b.steer,done:b.done});});lastSample=race.t;}
-function reset(auto=false){let seed=clamp(Math.floor(Number($('seed').value)||701),1,2147483647);$('seed').value=seed;race=initRace(grade,seed,waveEnabled,mode,profile,careerPlayerIndex);if(careerLinked)enableCareerBalance(enableTurnSeries(race));race.collision=collisionEnabled;race.strategy=$('strategy').value;hideCutin();stopRaceAudio();trace=Array.from({length:6},()=>[]);lastSample=-99;eventCount=-1;lastHUD=-99;acc=0;playing=auto;sample();$('play').textContent=playing?'一時停止':'レース開始';$('result').textContent='';}
+function reset(auto=false){let seed=clamp(Math.floor(Number($('seed').value)||701),1,2147483647);$('seed').value=seed;race=initRace(grade,seed,waveEnabled,mode,profile,careerPlayerIndex);if(careerLinked){enableCareerBalance(enableCareerRivals(enableTurnSeries(race),careerMonth));renderCareerLineup(race);}race.collision=collisionEnabled;race.strategy=$('strategy').value;hideCutin();stopRaceAudio();trace=Array.from({length:6},()=>[]);lastSample=-99;eventCount=-1;lastHUD=-99;acc=0;playing=auto;sample();$('play').textContent=playing?'一時停止':'レース開始';$('result').textContent='';}
 $('play').onclick=()=>{void unlockAudio();if(race.done)reset(true);else{playing=!playing;$('play').textContent=playing?'一時停止':'再生';}last=performance.now();};$('restart').onclick=()=>{void unlockAudio();reset(true);};$('seed').onchange=()=>reset(false);$('rate').onchange=e=>rate=Number(e.target.value);$('mode').onchange=e=>{mode=e.target.value;reset(false);};
 $('strategy').onchange=()=>reset(false);
 $('collision').onclick=()=>{collisionEnabled=!collisionEnabled;$('collision').setAttribute('aria-pressed',String(collisionEnabled));$('collision').textContent='衝突解決：'+(collisionEnabled?'ON':'OFF');reset(playing);};
@@ -230,7 +263,7 @@ function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeigh
 function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
 for(let j=0;j<6;j++){let b=race.boats[j];for(const q of race.wakeTrail[j]){let age=race.t-q.t;if(age<0||age>WAKE_LIFE)continue;c.beginPath();c.ellipse(X(q.x),Y(q.z),(2.1+age*.55)*sc,(.95+age*1.05)*sc,q.course,0,Math.PI*2);c.fillStyle='rgba(220,247,255,'+(.17*(1-age/WAKE_LIFE))+')';c.fill();}stroke(trace[j].slice(-40),COLORS[j]+'99',1.5);if(b.done)continue;if(j===race.playerIndex)stroke([b,...[.3,.6,.9,1.2].map(h=>forecast(b,b.target,h))],'#ffda71',1.6,[4,3]);c.save();c.translate(X(b.x),Y(b.z));c.rotate(b.yaw);c.beginPath();c.moveTo(8,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.closePath();c.fillStyle=COLORS[j];c.fill();c.strokeStyle='#fff';c.lineWidth=j===race.playerIndex?1.7:.8;c.stroke();c.restore();c.fillStyle='#fff';c.font='bold 10px system-ui';c.fillText(b.id,X(b.x)-3,Y(b.z)-8);}}
-function display(){let p=race.boats[race.playerIndex],order=orderRace(race);$('rank').textContent=p.st===null?'–':p.st<0?'F（参考）':(validOrder(race).indexOf(p)+1)+'位';$('lap').textContent=p.lap+'/3';$('tactic').textContent=race.t<0?'待機':p.done?'完走':NAMES[p.tactic];$('contact').textContent=race.contacts;$('pairTime').textContent=(race.contactTicks*DT).toFixed(2);$('heave').textContent=((p.y-p.waveHeight)*100).toFixed(1)+'cm';$('wavePower').textContent=Math.round(p.wake*100)+'%';$('energy').textContent=p.energy.toFixed(0)+'%';$('time').textContent=race.t.toFixed(2);if(race.t-lastHUD>.15||lastHUD===-99||race.done&&lastHUD!==race.t){lastHUD=race.t;$('order').innerHTML=order.map((b,i)=>'<span class="boatbadge" style="--boat:'+COLORS[b.id-1]+'">'+(b.st!==null&&b.st<0?'F':b.st===null?'—':(validOrder(race).indexOf(b)+1)+'位')+' '+b.id+'号艇'+(b.isPlayer?'（自艇）':'')+' '+(b.done?b.finish.toFixed(2)+'秒':(b.v*3.6).toFixed(0)+'km/h ・ '+b.lap+'/3')+'</span>').join('');}if(eventCount!==race.events.length){eventCount=race.events.length;$('events').textContent=race.events.slice(-6).map(e=>e.t.toFixed(1)+'s '+e.id+'号艇 '+(e.kind==='contact'?'接触検出（'+e.other+'号艇）':NAMES[e.kind])).join(' ｜ ')||'待機中';}if(race.done)$('result').textContent=(race.timeout?'時間超過':'レース完了')+' ｜ 完走 '+race.boats.filter(b=>b.done).length+'/6 ｜ 1着 '+(validOrder(race)[0]?.id??'—')+'号艇 ｜ 重なり '+race.contacts+' ｜ ゲート異常 '+race.boats.reduce((n,b)=>n+b.gateErrors,0)+' ｜ 逸脱 '+race.boats.reduce((n,b)=>n+b.violations,0)+' ｜ '+p.id+'号艇の波影響時間 '+p.wakeTime.toFixed(1)+'秒';updateGame();updateGameAudio(performance.now());drawMap();if(render3d)try{render3d();}catch(e){render3d=null;$('load3d').hidden=false;$('load3d').textContent='3D描画エラー：解析図は動作します';console.warn(e);}}
+function display(){let p=race.boats[race.playerIndex],order=orderRace(race);$('rank').textContent=p.st===null?'–':p.st<0?'F（参考）':(validOrder(race).indexOf(p)+1)+'位';$('lap').textContent=p.lap+'/3';$('tactic').textContent=race.t<0?'待機':p.done?'完走':NAMES[p.tactic];$('contact').textContent=race.contacts;$('pairTime').textContent=(race.contactTicks*DT).toFixed(2);$('heave').textContent=((p.y-p.waveHeight)*100).toFixed(1)+'cm';$('wavePower').textContent=Math.round(p.wake*100)+'%';$('energy').textContent=p.energy.toFixed(0)+'%';$('time').textContent=race.t.toFixed(2);if(race.t-lastHUD>.15||lastHUD===-99||race.done&&lastHUD!==race.t){lastHUD=race.t;$('order').innerHTML=order.map((b,i)=>'<span class="boatbadge" style="--boat:'+COLORS[b.id-1]+'">'+(b.st!==null&&b.st<0?'F':b.st===null?'—':(validOrder(race).indexOf(b)+1)+'位')+' '+b.id+'号艇'+(b.isPlayer?'（自艇）':b.rivalName?' '+b.rivalName:'')+' '+(b.done?b.finish.toFixed(2)+'秒':(b.v*3.6).toFixed(0)+'km/h ・ '+b.lap+'/3')+'</span>').join('');}if(eventCount!==race.events.length){eventCount=race.events.length;$('events').textContent=race.events.slice(-6).map(e=>e.t.toFixed(1)+'s '+e.id+'号艇 '+(e.kind==='contact'?'接触検出（'+e.other+'号艇）':NAMES[e.kind])).join(' ｜ ')||'待機中';}if(race.done)$('result').textContent=(race.timeout?'時間超過':'レース完了')+' ｜ 完走 '+race.boats.filter(b=>b.done).length+'/6 ｜ 1着 '+(validOrder(race)[0]?.id??'—')+'号艇 ｜ 重なり '+race.contacts+' ｜ ゲート異常 '+race.boats.reduce((n,b)=>n+b.gateErrors,0)+' ｜ 逸脱 '+race.boats.reduce((n,b)=>n+b.violations,0)+' ｜ '+p.id+'号艇の波影響時間 '+p.wakeTime.toFixed(1)+'秒';updateGame();updateGameAudio(performance.now());drawMap();if(render3d)try{render3d();}catch(e){render3d=null;$('load3d').hidden=false;$('load3d').textContent='3D描画エラー：解析図は動作します';console.warn(e);}}
 function tick(now){requestAnimationFrame(tick);perfTickStart=performance.now();perfFrameActive=playing&&!document.hidden;let dt=clamp((now-last)/1000,0,.15);last=now;if(playing){acc+=dt*rate;while(acc>=DT&&!race.done){advance(race);acc-=DT;if(race.t-lastSample>=.10||race.done)sample();}if(race.done){audioOnce('finish','finish');playing=false;$('play').textContent='もう一度';publishCareerResult();}}display();}
 const abilityLabels={start:'スタート力',turn:'旋回技術',motor:'モーター性能',judgment:'判断力',stamina:'体力'};
 $('abilities').innerHTML=ABILITY_KEYS.map(k=>'<div class="ability"><label for="ability-'+k+'">'+abilityLabels[k]+' <output id="value-'+k+'">50</output></label><input type="range" min="0" max="100" step="5" id="ability-'+k+'" value="50"></div>').join('');
@@ -240,6 +273,7 @@ $('profile').onchange=()=>{if(PROFILES[$('profile').value]){profile=normalizePro
 const careerParams=new URLSearchParams(location.search);
 const careerToken=careerParams.get('career');
 const careerLinked=!!careerToken&&window.parent!==window;
+const careerMonth=clamp(Math.floor(Number(careerParams.get('month'))||1),1,12);
 const requestedBoat=Number(careerParams.get('boat'));
 const careerPlayerIndex=careerLinked&&Number.isInteger(requestedBoat)&&requestedBoat>=1&&requestedBoat<=6?requestedBoat-1:3;
 let careerSent=false;
@@ -251,8 +285,14 @@ if(careerLinked){
  for(const id of ['restart','mode','seed','rate','wave','strategy','collision','profile','abilities','csv','perfCsv','perfReset']){
   const el=$(id);if(el){el.hidden=true;el.disabled=true;el.style.display='none';}
  }
- const note=document.createElement('p');note.textContent='サクセス連携試験：'+(careerPlayerIndex+1)+'号艇／スタート＋全6ターン。コース別旋回速度・CPU旋回判定の調整試験中。';note.style.cssText='margin:8px;color:#ffe2a0';$('play').parentElement.append(note);
+ const note=document.createElement('p');note.textContent='サクセス連携試験：'+(careerPlayerIndex+1)+'号艇／スタート＋全6ターン。ライバル5人と対戦（'+(careerMonth<=4?'序盤':careerMonth<=8?'中盤':'終盤')+'）。';note.style.cssText='margin:8px;color:#ffe2a0';$('play').parentElement.append(note);
  const normalPlay=$('play').onclick;$('play').onclick=()=>{if(race.done)return;normalPlay();};
+}
+function renderCareerLineup(r){
+ let panel=$('careerLineup');
+ if(!panel){panel=document.createElement('div');panel.id='careerLineup';panel.className='orderrow';$('order').before(panel);}
+ panel.replaceChildren();
+ for(const b of r.boats){const el=document.createElement('span');el.className='boatbadge';el.style.setProperty('--boat',COLORS[b.id-1]);el.textContent=b.id+'号艇 '+(b.isPlayer?'自艇':b.rivalName+'｜'+b.rivalLabel);panel.append(el);}
 }
 function publishCareerResult(){
  if(!careerLinked||careerSent||!race.done)return;
