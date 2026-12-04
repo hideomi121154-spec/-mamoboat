@@ -87,14 +87,19 @@ function enableCareerRivals(r,month=1){
  }
  return r;
 }
+// Bounded style preference applied only after the existing lane safety filter.
+// Prefer a passing side, not repeated lateral changes or a forced winning move.
 function rivalLaneBias(b,ahead,target,c){
  if(!ahead||!b.rivalStyle)return 0;
- const outer=target>ahead.lane+2,inner=target<ahead.lane-2;
- if(b.rivalStyle==='start'&&outer&&b.s<L+ARC)return -1.6;
- if(b.rivalStyle==='motor'&&outer&&b.top>ahead.top+.3)return -1.5;
- if(b.rivalStyle==='turn'&&inner&&c.brake>.1)return -1.8;
- if(b.rivalStyle==='tactics'&&inner&&c.brake>.1)return -1.4;
- if(b.rivalStyle==='champion'&&(outer&&b.top>ahead.top+.3||inner&&c.brake>.1))return -1.0;
+ const gap=relative(b.s,ahead.s);
+ if(gap<=0||gap>35)return 0;
+ const outer=target>ahead.lane+2,inner=target<ahead.lane-2,entry=c.d>=-65&&c.d<12,straight=c.brake<.1;
+ const first=b.s>=0&&b.s<L+12;
+ if(b.rivalStyle==='start'&&first&&outer)return -10;
+ if(b.rivalStyle==='motor'&&straight&&b.top>ahead.top+.3&&outer)return -10;
+ if(b.rivalStyle==='turn'&&entry&&inner)return -9;
+ if(b.rivalStyle==='tactics'&&entry&&inner)return -7;
+ if(b.rivalStyle==='champion'&&(outer&&b.top>ahead.top+.3&&straight||inner&&entry))return -2;
  return 0;
 }
 function enableCareerBalance(r){
