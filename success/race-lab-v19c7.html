@@ -63,13 +63,23 @@ function sampleWake(r){
 
 const TURN_MARKS=Array.from({length:6},(_,i)=>Math.floor(i/2)*LAP+(i%2?3*L+ARC:L));
 function enableTurnSeries(r){r.boats[r.playerIndex].turnResults=Array(6).fill(null);return r;}
+// Career-only trial: same turn-grade rules for CPU and player, seeded per boat.
+function enableCareerBalance(r){
+ for(const b of r.boats){
+  b.careerBalance=.5;
+  if(b.isPlayer)continue;
+  const rand=rng((r.seed^Math.imul(b.id,0x9e3779b9))>>>0);
+  b.turnResults=Array.from({length:6},()=>{const roll=rand(),perfect=.12+b.ability.turn*.0045,miss=.22-b.ability.turn*.0017;return{result:roll<perfect?'PERFECT':roll>1-miss?'MISS':'GOOD'};});
+ }
+ return r;
+}
 function gradeFor(b){
  if(b.turnResults){for(let i=0;i<TURN_MARKS.length;i++){const m=TURN_MARKS[i];if(b.s>=m-55&&b.s<m+ARC+30)return b.turnResults[i]?.result||'GOOD';}return 'GOOD';}
  return b.s<L+ARC+30?b.firstGrade:'GOOD';
 }
 function stepBoat(b,all,clock,dt,waves,approach=false){
 const cfg=abilityConfig(b),c=corner(b.s);let desired=18+(b.isPlayer?b.startDelta:0),steer=0,penalty=0;
-if(clock>=.8){b.energy=clamp(b.energy-dt*(.28+.42*c.brake)*(1.45-b.ability.stamina*.009),0,100);b.minEnergy=Math.min(b.minEnergy,b.energy);b.command+=clamp(b.target-b.command,-dt*1.65,dt*1.65);desired=b.top-(b.top-(cfg.turn+(b.top-25)*.38))*c.brake-(100-b.energy)*.033;desired=Math.min(desired,26.5);
+if(clock>=.8){b.energy=clamp(b.energy-dt*(.28+.42*c.brake)*(1.45-b.ability.stamina*.009),0,100);b.minEnergy=Math.min(b.minEnergy,b.energy);b.command+=clamp(b.target-b.command,-dt*1.65,dt*1.65);desired=b.top-(b.top-((cfg.turn+(b.top-25)*.38)*Math.pow(clamp(1+b.lane/R,.85,1.5),b.careerBalance??0)))*c.brake-(100-b.energy)*.033;desired=Math.min(desired,26.5);
 for(const o of all){if(o.id===b.id||o.done)continue;let gap=relative(b.s,o.s),lat=Math.min(Math.abs(b.lane-o.lane),Math.abs(b.command-o.command)+.7,Math.abs(b.target-o.target)+1.1);if(gap>0&&gap<24&&lat<3.2){let w=(1-smooth(7,24,gap))*(1-smooth(1.5,3.2,lat));if(w>.04){desired=Math.min(desired,Math.max(9,o.v+(gap-8)*.75));penalty=Math.max(penalty,w);}}}
 if(approach&&c.brake>.05){for(const o of all){if(o.id===b.id||o.done)continue;let gap=relative(b.s,o.s),dx=o.x-b.x,dz=o.z-b.z,along=dx*Math.cos(b.course)+dz*Math.sin(b.course),side=-dx*Math.sin(b.course)+dz*Math.cos(b.course);if(gap>0&&gap<12&&along>0&&along<12&&Math.abs(side)<4.5){let risk=(1-smooth(2.0,4.5,Math.abs(side)))*(1-smooth(5,12,along));if(risk>.06){desired=Math.min(desired,Math.max(9,o.v+(along-9)*1.2));penalty=Math.max(penalty,risk);}}}}
 let look=route(b.s+clamp(b.u*.54,7,13),b.command),course=Math.atan2(look.z-b.z,look.x-b.x),slip=Math.atan2(b.sideV,Math.max(.01,b.u)),rate=clamp(wrap(course-slip*.75-b.yaw)*2.5,-1.12,1.12);steer=clamp((C.yawDamp*rate+C.I*(rate-b.r)*4)/(C.steerK*Math.max(1,b.u*b.u)),-1,1);}
@@ -100,7 +110,7 @@ let ranking=orderRace(r).map(b=>b.id).join('');if(r.t>=0&&r.prevRank&&ranking!==
 
 const $=id=>document.getElementById(id);let collisionEnabled=true,profile=normalizeProfile(PROFILES.balanced),waveEnabled=true,grade='GOOD',mode='play',race=initRace(),playing=false,rate=1,acc=0,last=performance.now(),trace=Array.from({length:6},()=>[]),lastSample=-99,cameraMode='pov',night=true,reflectionEnabled=true,graphicsMode='auto',render3d=null,eventCount=-1,lastHUD=-99;
 function sample(){race.boats.forEach((b,j)=>{if(!b.done||!trace[j].at(-1)?.done)trace[j].push({t:race.t,x:b.x,z:b.z,yaw:b.yaw,course:b.course,v:b.v,s:b.s,gate:b.gate,tactic:b.tactic,wake:b.wake,energy:b.energy,y:b.y,vy:b.vy,pitch:b.pitch,roll:b.roll,u:b.u,sideV:b.sideV,thrust:b.force.thrust,drag:b.force.drag,steer:b.steer,done:b.done});});lastSample=race.t;}
-function reset(auto=false){let seed=clamp(Math.floor(Number($('seed').value)||701),1,2147483647);$('seed').value=seed;race=initRace(grade,seed,waveEnabled,mode,profile,careerPlayerIndex);if(careerLinked)enableTurnSeries(race);race.collision=collisionEnabled;race.strategy=$('strategy').value;hideCutin();stopRaceAudio();trace=Array.from({length:6},()=>[]);lastSample=-99;eventCount=-1;lastHUD=-99;acc=0;playing=auto;sample();$('play').textContent=playing?'一時停止':'レース開始';$('result').textContent='';}
+function reset(auto=false){let seed=clamp(Math.floor(Number($('seed').value)||701),1,2147483647);$('seed').value=seed;race=initRace(grade,seed,waveEnabled,mode,profile,careerPlayerIndex);if(careerLinked)enableCareerBalance(enableTurnSeries(race));race.collision=collisionEnabled;race.strategy=$('strategy').value;hideCutin();stopRaceAudio();trace=Array.from({length:6},()=>[]);lastSample=-99;eventCount=-1;lastHUD=-99;acc=0;playing=auto;sample();$('play').textContent=playing?'一時停止':'レース開始';$('result').textContent='';}
 $('play').onclick=()=>{void unlockAudio();if(race.done)reset(true);else{playing=!playing;$('play').textContent=playing?'一時停止':'再生';}last=performance.now();};$('restart').onclick=()=>{void unlockAudio();reset(true);};$('seed').onchange=()=>reset(false);$('rate').onchange=e=>rate=Number(e.target.value);$('mode').onchange=e=>{mode=e.target.value;reset(false);};
 $('strategy').onchange=()=>reset(false);
 $('collision').onclick=()=>{collisionEnabled=!collisionEnabled;$('collision').setAttribute('aria-pressed',String(collisionEnabled));$('collision').textContent='衝突解決：'+(collisionEnabled?'ON':'OFF');reset(playing);};
@@ -241,7 +251,7 @@ if(careerLinked){
  for(const id of ['restart','mode','seed','rate','wave','strategy','collision','profile','abilities','csv','perfCsv','perfReset']){
   const el=$(id);if(el){el.hidden=true;el.disabled=true;el.style.display='none';}
  }
- const note=document.createElement('p');note.textContent='サクセス連携試験：'+(careerPlayerIndex+1)+'号艇／スタート＋全6ターンの操作。育成能力を使用します。';note.style.cssText='margin:8px;color:#ffe2a0';$('play').parentElement.append(note);
+ const note=document.createElement('p');note.textContent='サクセス連携試験：'+(careerPlayerIndex+1)+'号艇／スタート＋全6ターン。コース別旋回速度・CPU旋回判定の調整試験中。';note.style.cssText='margin:8px;color:#ffe2a0';$('play').parentElement.append(note);
  const normalPlay=$('play').onclick;$('play').onclick=()=>{if(race.done)return;normalPlay();};
 }
 function publishCareerResult(){
