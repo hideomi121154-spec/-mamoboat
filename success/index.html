@@ -405,7 +405,7 @@ function openCareer3D(){
  bar.append(label,back);dlg.append(bar,frame);document.body.append(dlg);
  career3D={token,month,playerId,frame,dlg,settled:false};busy=true;
  const close=()=>{const session=career3D;if(!session||session.token!==token)return;if(!session.settled&&!confirm('レースを中断しますか？ 育成結果は変更されません。'))return;
- const finished=session.settled;career3D=null;dlg.close();dlg.remove();busy=false;render();if(finished)closeRaceScreen();};
+ const finished=session.settled;career3D=null;dlg.close();dlg.remove();busy=false;if(finished){render();closeRaceScreen();}else{try{const saved=JSON.parse(localStorage.getItem('mamo-success-v1')||'null');if(saved&&(saved.month!==s.month||saved.profile?.id!==s.profile.id))location.reload();}catch{}}};
  back.onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close()});dlg.showModal();
  career3D.label=label;career3D.back=back;
 }
