@@ -214,12 +214,35 @@ function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyl
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
 for(let j=0;j<6;j++){let b=race.boats[j];for(const q of race.wakeTrail[j]){let age=race.t-q.t;if(age<0||age>WAKE_LIFE)continue;c.beginPath();c.ellipse(X(q.x),Y(q.z),(2.1+age*.55)*sc,(.95+age*1.05)*sc,q.course,0,Math.PI*2);c.fillStyle='rgba(220,247,255,'+(.17*(1-age/WAKE_LIFE))+')';c.fill();}stroke(trace[j].slice(-40),COLORS[j]+'99',1.5);if(b.done)continue;if(j===3)stroke([b,...[.3,.6,.9,1.2].map(h=>forecast(b,b.target,h))],'#ffda71',1.6,[4,3]);c.save();c.translate(X(b.x),Y(b.z));c.rotate(b.yaw);c.beginPath();c.moveTo(8,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.closePath();c.fillStyle=COLORS[j];c.fill();c.strokeStyle='#fff';c.lineWidth=j===3?1.7:.8;c.stroke();c.restore();c.fillStyle='#fff';c.font='bold 10px system-ui';c.fillText(b.id,X(b.x)-3,Y(b.z)-8);}}
 function display(){let p=race.boats[3],order=orderRace(race);$('rank').textContent=p.st===null?'–':p.st<0?'F（参考）':(validOrder(race).indexOf(p)+1)+'位';$('lap').textContent=p.lap+'/3';$('tactic').textContent=race.t<0?'待機':p.done?'完走':NAMES[p.tactic];$('contact').textContent=race.contacts;$('pairTime').textContent=(race.contactTicks*DT).toFixed(2);$('heave').textContent=((p.y-p.waveHeight)*100).toFixed(1)+'cm';$('wavePower').textContent=Math.round(p.wake*100)+'%';$('energy').textContent=p.energy.toFixed(0)+'%';$('time').textContent=race.t.toFixed(2);if(race.t-lastHUD>.15||lastHUD===-99||race.done&&lastHUD!==race.t){lastHUD=race.t;$('order').innerHTML=order.map((b,i)=>'<span class="boatbadge" style="--boat:'+COLORS[b.id-1]+'">'+(b.st!==null&&b.st<0?'F':b.st===null?'—':(validOrder(race).indexOf(b)+1)+'位')+' '+b.id+'号艇 '+(b.done?b.finish.toFixed(2)+'秒':(b.v*3.6).toFixed(0)+'km/h ・ '+b.lap+'/3')+'</span>').join('');}if(eventCount!==race.events.length){eventCount=race.events.length;$('events').textContent=race.events.slice(-6).map(e=>e.t.toFixed(1)+'s '+e.id+'号艇 '+(e.kind==='contact'?'接触検出（'+e.other+'号艇）':NAMES[e.kind])).join(' ｜ ')||'待機中';}if(race.done)$('result').textContent=(race.timeout?'時間超過':'レース完了')+' ｜ 完走 '+race.boats.filter(b=>b.done).length+'/6 ｜ 1着 '+(validOrder(race)[0]?.id??'—')+'号艇 ｜ 重なり '+race.contacts+' ｜ ゲート異常 '+race.boats.reduce((n,b)=>n+b.gateErrors,0)+' ｜ 逸脱 '+race.boats.reduce((n,b)=>n+b.violations,0)+' ｜ 4号艇の波影響時間 '+p.wakeTime.toFixed(1)+'秒';updateGame();updateGameAudio(performance.now());drawMap();if(render3d)try{render3d();}catch(e){render3d=null;$('load3d').hidden=false;$('load3d').textContent='3D描画エラー：解析図は動作します';console.warn(e);}}
-function tick(now){requestAnimationFrame(tick);perfTickStart=performance.now();perfFrameActive=playing&&!document.hidden;let dt=clamp((now-last)/1000,0,.15);last=now;if(playing){acc+=dt*rate;while(acc>=DT&&!race.done){advance(race);acc-=DT;if(race.t-lastSample>=.10||race.done)sample();}if(race.done){audioOnce('finish','finish');playing=false;$('play').textContent='もう一度';}}display();}
+function tick(now){requestAnimationFrame(tick);perfTickStart=performance.now();perfFrameActive=playing&&!document.hidden;let dt=clamp((now-last)/1000,0,.15);last=now;if(playing){acc+=dt*rate;while(acc>=DT&&!race.done){advance(race);acc-=DT;if(race.t-lastSample>=.10||race.done)sample();}if(race.done){audioOnce('finish','finish');playing=false;$('play').textContent='もう一度';publishCareerResult();}}display();}
 const abilityLabels={start:'スタート力',turn:'旋回技術',motor:'モーター性能',judgment:'判断力',stamina:'体力'};
 $('abilities').innerHTML=ABILITY_KEYS.map(k=>'<div class="ability"><label for="ability-'+k+'">'+abilityLabels[k]+' <output id="value-'+k+'">50</output></label><input type="range" min="0" max="100" step="5" id="ability-'+k+'" value="50"></div>').join('');
 function syncAbilityUI(){for(const k of ABILITY_KEYS){$('ability-'+k).value=profile[k];$('value-'+k).textContent=profile[k];}}
 for(const k of ABILITY_KEYS){const el=$('ability-'+k);el.oninput=()=>{$('value-'+k).textContent=el.value;};el.onchange=()=>{profile=normalizeProfile({...profile,[k]:Number(el.value)});$('profile').value='custom';syncAbilityUI();reset(false);};}
 $('profile').onchange=()=>{if(PROFILES[$('profile').value]){profile=normalizeProfile(PROFILES[$('profile').value]);syncAbilityUI();reset(false);}};
+const careerParams=new URLSearchParams(location.search);
+const careerToken=careerParams.get('career');
+const careerLinked=!!careerToken&&window.parent!==window;
+let careerSent=false;
+if(careerLinked){
+ profile=normalizeProfile({start:Number(careerParams.get('start')??50),turn:Number(careerParams.get('turn')??50),motor:Number(careerParams.get('motor')??50),judgment:50,stamina:Number(careerParams.get('hp')??50)});
+ $('profile').value='custom';
+ $('seed').value=String(Math.max(1,Math.min(2147483647,Number(careerParams.get('seed'))||701)));
+ mode='play';$('mode').value='play';
+ for(const id of ['restart','mode','seed','rate','wave','strategy','collision','profile','abilities','csv','perfCsv','perfReset']){
+  const el=$(id);if(el){el.hidden=true;el.disabled=true;el.style.display='none';}
+ }
+ const note=document.createElement('p');note.textContent='サクセス連携試験：4号艇で出走。育成能力を使用します。';note.style.cssText='margin:8px;color:#ffe2a0';$('play').parentElement.append(note);
+ const normalPlay=$('play').onclick;$('play').onclick=()=>{if(race.done)return;normalPlay();};
+}
+function publishCareerResult(){
+ if(!careerLinked||careerSent||!race.done)return;
+ careerSent=true;$('play').disabled=true;$('play').textContent='レース終了';
+ const p=race.boats[3],order=orderRace(race).filter(b=>b.done&&Number.isFinite(b.st)&&b.st>=0&&b.st<1);
+ const status=Number.isFinite(p.st)&&p.st<0?'F':Number.isFinite(p.st)&&p.st>=1?'L':!p.done||!Number.isFinite(p.st)?'不完':null;
+ const rank=status?null:order.indexOf(p)+1;
+ window.parent.postMessage({type:'mamo-career-race-result-v1',token:careerToken,rank,status,st:Number.isFinite(p.st)?p.st:null},location.origin);
+}
 syncAbilityUI();reset(false);requestAnimationFrame(tick);
 // Read-only rendering helpers. No changes to race state, inputs or random generator.
 const FX_LIFE=3.6,FX_LAYERS=5,FX_WAKE_MAX=96,FX_SPRAY_MAX=360;
