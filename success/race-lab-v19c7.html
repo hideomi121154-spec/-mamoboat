@@ -110,6 +110,7 @@ function gradeFor(b){
  if(b.turnResults){for(let i=0;i<TURN_MARKS.length;i++){const m=TURN_MARKS[i];if(b.s>=m-55&&b.s<m+ARC+30)return b.turnResults[i]?.result||'GOOD';}return 'GOOD';}
  return b.s<L+ARC+30?b.firstGrade:'GOOD';
 }
+// Trial nonlinear righting moment: cubic roll term opposes large heel without clipping. Uncalibrated physical coefficient.
 function stepBoat(b,all,clock,dt,waves,approach=false){
 const cfg=abilityConfig(b),c=corner(b.s);let desired=18+(b.isPlayer?b.startDelta:0),steer=0,penalty=0;
 if(clock>=.8){b.energy=clamp(b.energy-dt*(.28+.42*c.brake)*(1.45-b.ability.stamina*.009),0,100);b.minEnergy=Math.min(b.minEnergy,b.energy);b.command+=clamp(b.target-b.command,-dt*1.65,dt*1.65);desired=b.top-(b.top-((cfg.turn+(b.top-25)*.38)*Math.pow(clamp(1+b.lane/R,.85,1.5),b.careerBalance??0)))*c.brake-(100-b.energy)*.033;desired=Math.min(desired,26.5);
@@ -121,7 +122,7 @@ let Tmax=C.T*(1+(b.ability.motor-50)*.003),throttle=clamp((C.Cu*desired*desired+
 let thrust=Tmax*b.throttle,drag=-(C.Cu+.65*Math.abs(b.steer))*b.u*Math.abs(b.u)-3*b.u-105*w.strength*(.35+.65*Math.abs(Math.sin(w.angle)))*Math.sign(b.u),side=-C.Cv*b.sideV*Math.abs(b.sideV)-C.Cv1*b.sideV+C.sideK*b.steer*b.u*b.u+140*(-Math.sin(b.yaw)*w.dx+Math.cos(b.yaw)*w.dz),moment=C.steerK*b.steer*b.u*b.u-C.yawDamp*b.r;
 let du=(thrust+drag)/C.m+b.r*b.sideV,dv=side/C.m-b.r*b.u;b.u+=du*dt;b.sideV+=dv*dt;b.r+=moment/C.I*dt;b.yaw=wrap(b.yaw+b.r*dt);syncMotion(b);b.x+=b.v*Math.cos(b.course)*dt;b.z+=b.v*Math.sin(b.course)*dt;b.force={thrust,drag,side,moment};
 b.planing+=(smooth(5,19,b.v)-b.planing)*(1-Math.exp(-4*dt));b.cgFore+=(.055*(1-b.throttle)*b.planing-.033*b.throttle-b.cgFore)*(1-Math.exp(-5*dt));b.cgSide+=(clamp(b.steer*.19*(.5+b.ability.turn*.005),-.16,.16)-b.cgSide)*(1-Math.exp(-5*dt));let dh=clamp((w.h-b.waveHeight)/dt,-1.3,1.3);b.waveHeight=w.h;let support=clamp(C.m*9.81+3900*(w.h-b.y)-880*(b.vy-dh),0,C.m*9.81*3.2);b.vy+=(support+C.m*9.81*.38*b.planing-C.m*9.81)/C.m*dt;b.y+=b.vy*dt;
-let fore=w.dx*Math.cos(b.yaw)+w.dz*Math.sin(b.yaw),lat=-w.dx*Math.sin(b.yaw)+w.dz*Math.cos(b.yaw);b.pitchRate+=(thrust*.023-60*9.81*b.cgFore+22*b.planing+1050*(fore-b.pitch)-420*b.pitchRate)/95*dt;b.rollRate+=(-side*.15+60*9.81*b.cgSide+980*(-lat-b.roll)-260*b.rollRate)/38*dt;b.pitch+=b.pitchRate*dt;b.roll+=b.rollRate*dt;if(Math.abs(b.y-w.h)>.32||Math.abs(b.pitch)>.32||Math.abs(b.roll)>.40)b.poseErrors++;
+let fore=w.dx*Math.cos(b.yaw)+w.dz*Math.sin(b.yaw),lat=-w.dx*Math.sin(b.yaw)+w.dz*Math.cos(b.yaw);b.pitchRate+=(thrust*.023-60*9.81*b.cgFore+22*b.planing+1050*(fore-b.pitch)-420*b.pitchRate)/95*dt;b.rollRate+=(-side*.15+60*9.81*b.cgSide+980*(-lat-b.roll)-260*b.rollRate-1200*b.roll*b.roll*b.roll)/38*dt;b.pitch+=b.pitchRate*dt;b.roll+=b.rollRate*dt;if(Math.abs(b.y-w.h)>.32||Math.abs(b.pitch)>.32||Math.abs(b.roll)>.40)b.poseErrors++;
 }
 function syncMotion(b){b.v=Math.hypot(b.u,b.sideV);b.course=wrap(b.yaw+Math.atan2(b.sideV,b.u));b.yawRate=b.r;}
 function resolvePair(a,b,hit){let aa={x:a.x,z:a.z,yaw:a.yaw,u:a.u,v:a.sideV,r:a.r},bb={x:b.x,z:b.z,yaw:b.yaw,u:b.u,v:b.sideV,r:b.r};let result=solve(aa,bb,hit);for(const [o,p] of [[a,aa],[b,bb]]){o.x=p.x;o.z=p.z;o.u=p.u;o.sideV=p.v;o.r=p.r;syncMotion(o);}return result;}
