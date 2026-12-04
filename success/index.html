@@ -10,16 +10,42 @@
 #panelBody .outMenu button[aria-current="location"]{border-color:#ffd66d;background:#134b83}
 #panel:has(.outMenu)>button{display:block;width:100%;margin:0;background:#d4e5f4;color:#17334d}
 @media(max-width:360px){#panelBody .outMenu{gap:6px}#panelBody .outMenu button{padding:8px}}
+/* Career 3D finish screen: parent owns actual saved rewards. */
+.careerFinish{box-sizing:border-box;max-width:660px;margin:8px auto;padding:clamp(12px,3vw,24px);background:#102d47;color:#eef8ff;border:1px solid #6384a1;border-radius:14px;text-align:center;box-shadow:none}
+.careerFinishEyebrow{color:#c0d6e8;font-size:12px;letter-spacing:.12em}
+.careerFinishPlace{font-size:clamp(38px,10vw,72px);line-height:1.05;margin:12px 0;color:#ffdc73}
+.careerFinishGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.careerFinishTile,.careerGrade{background:#071e31;border:1px solid #45627b;border-radius:9px;padding:10px 4px;min-width:0}
+.careerFinishTile small,.careerGrade small{display:block;color:#b9cfe2;font-size:12px}
+.careerFinishTile strong{display:block;color:#fff;font-size:clamp(16px,4.5vw,23px);margin-top:4px}
+.careerFinish h3{text-align:left;font-size:16px;color:#c7def3;margin:18px 0 8px}
+.careerFinishGrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+.careerGrade strong{display:block;font-size:12px;color:#bdd2e5;margin-top:4px}
+.careerGrade[data-grade=PERFECT] strong{color:#ffdc73}.careerGrade[data-grade=MISS] strong{color:#ff9b9b}
+.careerFinishReaction{text-align:left;background:#183a55;padding:10px;border-radius:8px;margin:6px 0;line-height:1.5}
+.careerFinishReaction b,.careerFinishReaction span{display:block}.careerFinishReaction b{color:#ffdfa0;font-size:12px}
+.careerFinishTrait{color:#ffdf80}.careerFinishSaved{color:#9de4c1;font-size:13px}
 /* Scene background: one original image, no tint or legacy sprite layer. */
 #stageBg{position:absolute;inset:0;z-index:-1;background-color:#173957;background-size:cover;background-position:center;background-repeat:no-repeat}
 </style><script src="./player-model.js"></script><script src="./race-view.js?v=040"></script><script>
+function careerRaceDetails(value){
+ const x=value&&typeof value==='object'?value:{},grade=g=>['PERFECT','GOOD','MISS'].includes(g)?g:null;
+ const turnGrades=Array.from({length:6},(_,i)=>grade(Array.isArray(x.turnGrades)?x.turnGrades[i]:null));
+ const names=new Set(['天城美海','陽川大和','東雲玲','黒崎龍一','桜井凛']),used=new Set(),reactions=[];
+ if(Array.isArray(x.reactions))for(const r of x.reactions.slice(0,5)){if(r&&names.has(r.name)&&!used.has(r.name)&&typeof r.line==='string'&&r.line.length<=100){used.add(r.name);reactions.push({name:r.name,line:r.line});}}
+ return {startGrade:grade(x.startGrade),turnGrades,finish:Number.isFinite(x.finish)&&x.finish>=0&&x.finish<=151?x.finish:null,reactions};
+}
+function careerRaceXP(rank,details){
+ if(!Number.isInteger(rank)||rank<1||rank>6||!details.startGrade||details.turnGrades.some(x=>!x))return 0;
+ return 4+(rank===1?2:0)+[details.startGrade,...details.turnGrades].filter(x=>x==='PERFECT').length;
+}
 function careerHistory(value){
  if(!Array.isArray(value))return [];
  const rows=new Map();
  for(const x of value){
   if(!x||!Number.isInteger(x.month)||x.month<1||x.month>12)continue;const status=['F','L','転','落','沈','妨','失','不完'].includes(x.status)?x.status:null;if(!status&&(!Number.isInteger(x.rank)||x.rank<1||x.rank>6))continue;
   const number=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
-  rows.set(x.month,{month:x.month,rank:status?null:x.rank,status,boat:Number.isInteger(x.boat)&&x.boat>=1&&x.boat<=6?x.boat:null,st:Number.isFinite(x.st)?x.st:null,prize:number(x.prize,1000000),start:number(x.start,100),turn:number(x.turn,100),motor:number(x.motor,100),fans:number(x.fans,100000000)});
+  rows.set(x.month,{month:x.month,rank:status?null:x.rank,status,boat:Number.isInteger(x.boat)&&x.boat>=1&&x.boat<=6?x.boat:null,st:Number.isFinite(x.st)?x.st:null,prize:number(x.prize,1000000),start:number(x.start,100),turn:number(x.turn,100),motor:number(x.motor,100),fans:number(x.fans,100000000),xp:number(x.xp,13),details:x.details?careerRaceDetails(x.details):null});
  }
  return [...rows.values()].sort((a,b)=>a.month-b.month);
 }
@@ -389,6 +415,23 @@ function openRaceScreen(){
  document.querySelector('.newHero').hidden=true;document.querySelector('main>p').hidden=true;screen.hidden=false;
  updateRaceBoard(Array(6).fill(-.50),[],lane);draw(Array(6).fill(-.50));window.scrollTo(0,0);
 }
+function renderCareer3DResult(session,result){
+ const panel=document.createElement('section');panel.className='careerFinish';panel.setAttribute('aria-label','レースリザルト');
+ const add=(tag,text,parent=panel,cls='')=>{const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
+ add('div',result.month+'月 / '+result.boat+'号艇 / RACE RESULT',panel,'careerFinishEyebrow');
+ add('h2',result.status?({F:'フライング',L:'出遅れ失格','不完':'不完走'}[result.status]):result.rank+'着',panel,'careerFinishPlace');
+ add('p',result.rank===1?'WIN！ おめでとう！':result.status?'次のレースで挽回しよう。':'次の勝負へ、さらに強く。');
+ const rewards=add('div','',panel,'careerFinishGrid');
+ for(const [label,val] of [['賞金','＋'+result.prize.toLocaleString()+'円'],['ファン','＋'+result.fans+'人'],['経験点','＋'+result.xp+'pt'],['体力','−'+result.hpLoss]]){const cell=add('div','',rewards,'careerFinishTile');add('small',label,cell);add('strong',val,cell);}
+ add('h3','レース評価');
+ add('p','ST '+(Number.isFinite(result.st)?result.st.toFixed(2)+'秒':'—')+'　／　タイム '+(result.details.finish!==null?result.details.finish.toFixed(2)+'秒':'—'));
+ const grades=add('div','',panel,'careerFinishGrades');
+ for(const [label,grade] of [['START',result.details.startGrade],...result.details.turnGrades.map((g,i)=>[(Math.floor(i/2)+1)+'周 '+(i%2+1)+'T',g])]){const cell=add('div','',grades,'careerGrade');cell.dataset.grade=grade||'none';add('small',label,cell);add('strong',grade||'—',cell);}
+ if(result.newTraits.length)add('p','特殊能力獲得：'+result.newTraits.join('・'),panel,'careerFinishTrait');
+ if(result.details.reactions.length){add('h3','ライバルのコメント');for(const r of result.details.reactions){const line=add('p','',panel,'careerFinishReaction');add('b',r.name,line);add('span',r.line,line);}}
+ add('p',result.month===12?'年間育成終了 ／ 保存完了':'翌月へ進みます ／ 保存完了',panel,'careerFinishSaved');
+ session.dlg.append(panel);session.frame.remove();session.dlg.scrollTop=0;
+}
 let career3D=null;
 function openCareer3D(){
  if(busy||talkActive||s.month>12||$('raceScreen').dataset.finished==='1')return;
@@ -414,16 +457,19 @@ window.addEventListener('message',e=>{
  if(!session||session.settled||e.origin!==location.origin||e.source!==session.frame.contentWindow||!m||m.type!=='mamo-career-race-result-v1'||m.token!==session.token||m.boat!==session.boat)return;
  if(s.month!==session.month||s.profile.id!==session.playerId||s.raceHistory.some(x=>x.month===s.month))return;
  const status=m.status===null?null:['F','L','不完'].includes(m.status)?m.status:undefined;
- if(status===undefined||(!status&&(!Number.isInteger(m.rank)||m.rank<1||m.rank>6||!Number.isFinite(m.st)||m.st<0||m.st>=1))||(status&&m.rank!==null))return;
+ if(status===undefined||(!status&&(!Number.isInteger(m.rank)||m.rank<1||m.rank>6||!Number.isFinite(m.st)||m.st<0||m.st>=1))||(status&&m.rank!==null)||(status==='F'&&(!Number.isFinite(m.st)||m.st>=0))||(status==='L'&&(!Number.isFinite(m.st)||m.st<1))||(status==='不完'&&m.st!==null&&(!Number.isFinite(m.st)||m.st<0||m.st>=1)))return;
  const rank=status?null:m.rank,prize=status?0:[100000,60000,40000,25000,15000,10000][rank-1],fans=status?0:rank===1?100:15;
- const next={...s,money:s.money+prize,fans:s.fans+fans,wins:s.wins+(rank===1?1:0),hp:Math.max(0,s.hp-10),month:s.month+1,actions:4,traits:[...s.traits]};
+ const details=careerRaceDetails(m.details),xp=careerRaceXP(rank,details);
+ const next={...s,money:s.money+prize,fans:s.fans+fans,xp:s.xp+xp,wins:s.wins+(rank===1?1:0),hp:Math.max(0,s.hp-10),month:s.month+1,actions:4,traits:[...s.traits]};
  if(rank===1&&next.wins>=2&&!next.traits.includes('勝負師'))next.traits.push('勝負師');
  if(rank===3&&!next.traits.includes('3着の亡霊'))next.traits.push('3着の亡霊');
- next.raceHistory=careerHistory([...s.raceHistory,{month:s.month,rank,status,boat:session.boat,st:m.st,prize,start:s.start,turn:s.turn,motor:s.motor,fans:next.fans}]);
+ next.raceHistory=careerHistory([...s.raceHistory,{month:s.month,rank,status,boat:session.boat,st:m.st,prize,xp,details,start:s.start,turn:s.turn,motor:s.motor,fans:next.fans}]);
  try{const stored=JSON.parse(localStorage.getItem('mamo-success-v1')||'null');if(stored&&(stored.month!==s.month||stored.profile?.id!==s.profile.id)){session.label.textContent='別画面で育成が更新されました。結果は未反映です。';return;}localStorage.setItem('mamo-success-v1',JSON.stringify(next));}
  catch{session.label.textContent='保存に失敗しました。結果は未反映です。';return;}
- s=next;session.settled=true;session.label.textContent=(status||rank+'着')+' ／ 賞金＋'+prize.toLocaleString()+'円 ／ 保存完了';session.back.textContent='育成に戻る';
+ const result={month:s.month,boat:session.boat,rank,status,st:m.st,prize,fans,xp,details,hpLoss:s.hp-next.hp,newTraits:next.traits.filter(t=>!s.traits.includes(t))};
+ s=next;session.settled=true;session.label.textContent=(status||rank+'着')+' ／ 保存完了';session.back.textContent='育成に戻る';
  $('raceScreen').dataset.finished='1';$('raceScreen').dataset.test='0';
+ try{renderCareer3DResult(session,result);}catch(err){console.warn('result display',err);session.label.textContent=(status||rank+'着')+' ／ 賞金＋'+prize.toLocaleString()+'円 ／ 経験点＋'+xp+' ／ 保存完了';}
 });
 function closeRaceScreen(){
  if(busy||$('raceScreen').hidden)return;
