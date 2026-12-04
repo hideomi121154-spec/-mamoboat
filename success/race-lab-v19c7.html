@@ -151,6 +151,10 @@ let ranking=orderRace(r).map(b=>b.id).join('');if(r.t>=0&&r.prevRank&&ranking!==
 function createCommentary(){return{last:-Infinity,until:-Infinity,seen:new Set(),rank:null,rankSince:0,reportedRank:null,targets:null,lines:[],current:'まもなくスタートです。',kind:'ready',result:null};}
 function commentaryName(b){return b?b.id+'号艇'+(b.isPlayer?'（自艇）':b.rivalName?' '+b.rivalName:''):'';}
 function eligibleBoat(b){return Number.isFinite(b.st)&&b.st>=0&&b.st<1;}
+function careerResultDetails(r){
+ const p=r.boats[r.playerIndex],grade=x=>['PERFECT','GOOD','MISS'].includes(x)?x:null;
+ return {startGrade:grade(r.startHit?.result),turnGrades:Array.from({length:6},(_,i)=>grade(p.turnResults?.[i]?.result)),finish:Number.isFinite(p.finish)?p.finish:null,reactions:commentaryResult(r).reactions};
+}
 function commentaryResult(r){
  const p=r.boats[r.playerIndex],order=orderRace(r).filter(b=>b.done&&eligibleBoat(b));
  const status=Number.isFinite(p.st)&&p.st<0?'F':Number.isFinite(p.st)&&p.st>=1?'L':!p.done||!Number.isFinite(p.st)?'不完':null;
@@ -350,7 +354,8 @@ function publishCareerResult(){
  const p=race.boats[race.playerIndex],order=orderRace(race).filter(b=>b.done&&Number.isFinite(b.st)&&b.st>=0&&b.st<1);
  const status=Number.isFinite(p.st)&&p.st<0?'F':Number.isFinite(p.st)&&p.st>=1?'L':!p.done||!Number.isFinite(p.st)?'不完':null;
  const rank=status?null:order.indexOf(p)+1;
- window.parent.postMessage({type:'mamo-career-race-result-v1',token:careerToken,boat:p.id,rank,status,st:Number.isFinite(p.st)?p.st:null},location.origin);
+ const details=careerResultDetails(race);
+ window.parent.postMessage({type:'mamo-career-race-result-v1',token:careerToken,boat:p.id,rank,status,st:Number.isFinite(p.st)?p.st:null,details},location.origin);
 }
 syncAbilityUI();reset(false);requestAnimationFrame(tick);
 // Read-only rendering helpers. No changes to race state, inputs or random generator.
