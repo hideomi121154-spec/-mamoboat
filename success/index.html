@@ -395,7 +395,7 @@ function openCareer3D(){
  if($('ruleTest').value){raceAnnounce('3D出走は通常出走のみです');return;}
  const token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36);
  const month=s.month,playerId=s.profile.id,boat=(month-1)%6+1;
- const params=new URLSearchParams({career:token,boat:String(boat),start:String(s.start),turn:String(s.turn),motor:String(s.motor),hp:String(s.hp),seed:String(701+month*7919)});
+ const params=new URLSearchParams({career:token,month:String(month),boat:String(boat),start:String(s.start),turn:String(s.turn),motor:String(s.motor),hp:String(s.hp),seed:String(701+month*7919)});
  const dlg=document.createElement('dialog');dlg.setAttribute('aria-label','3Dレース連携試験');
  dlg.style.cssText='width:98vw;height:96dvh;max-width:none;max-height:none;box-sizing:border-box;padding:8px;background:#071a2c;color:white;border:1px solid #8bb8df';
  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px';
