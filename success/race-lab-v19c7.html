@@ -571,7 +571,8 @@ if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;
 function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/(2*L+170),(h-20)/100),X=x=>w/2+(x+30)*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
 function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
-for(let j=0;j<6;j++){let b=race.boats[j];for(const q of race.wakeTrail[j]){let age=race.t-q.t;if(age<0||age>WAKE_LIFE)continue;c.beginPath();c.ellipse(X(q.x),Y(q.z),(2.1+age*.55)*sc,(.95+age*1.05)*sc,q.course,0,Math.PI*2);c.fillStyle='rgba(220,247,255,'+(.17*(1-age/WAKE_LIFE))+')';c.fill();}stroke(trace[j].slice(-40),COLORS[j]+'99',1.5);if(b.done)continue;if(j===race.playerIndex)stroke([b,...[.3,.6,.9,1.2].map(h=>forecast(b,b.target,h))],'#ffda71',1.6,[4,3]);c.save();c.translate(X(b.x),Y(b.z));c.rotate(b.yaw);c.beginPath();c.moveTo(8,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.closePath();c.fillStyle=COLORS[j];c.fill();c.strokeStyle='#fff';c.lineWidth=j===race.playerIndex?1.7:.8;c.stroke();c.restore();c.fillStyle='#fff';c.font='bold 10px system-ui';c.fillText(b.id,X(b.x)-3,Y(b.z)-8);}}
+const introMap=introActive()?raceIntroFrame(race,raceIntro.elapsed):null;if(FAST_PIT){c.fillStyle='#9cabb1';c.fillRect(X(VENUE_PLAN.pitX-14),Y(4),12*sc,24*sc);c.fillStyle='#ffda70';c.beginPath();c.arc(X(VENUE_PLAN.buoyX),Y(0),3,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='10px system-ui';c.fillText('PIT',X(VENUE_PLAN.pitX-14),Y(4)-4);}
+for(let j=0;j<6;j++){let b=introMap?introMap.boats[j]:race.boats[j];for(const q of introMap?[]:race.wakeTrail[j]){let age=race.t-q.t;if(age<0||age>WAKE_LIFE)continue;c.beginPath();c.ellipse(X(q.x),Y(q.z),(2.1+age*.55)*sc,(.95+age*1.05)*sc,q.course,0,Math.PI*2);c.fillStyle='rgba(220,247,255,'+(.17*(1-age/WAKE_LIFE))+')';c.fill();}if(!introMap)stroke(trace[j].slice(-40),COLORS[j]+'99',1.5);if(b.done)continue;if(!introMap&&j===race.playerIndex)stroke([b,...[.3,.6,.9,1.2].map(h=>forecast(b,b.target,h))],'#ffda71',1.6,[4,3]);c.save();c.translate(X(b.x),Y(b.z));c.rotate(b.yaw);c.beginPath();c.moveTo(8,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.closePath();c.fillStyle=COLORS[j];c.fill();c.strokeStyle='#fff';c.lineWidth=j===race.playerIndex?1.7:.8;c.stroke();c.restore();c.fillStyle='#fff';c.font='bold 10px system-ui';c.fillText(b.id,X(b.x)-3,Y(b.z)-8);}}
 function renderCommentary(){if(!careerLinked&&!impactDemo)return;const box=$('careerCommentary'),line=$('careerCommentaryLine');box.hidden=false;box.dataset.kind=raceCommentary.kind;if(line.textContent!==raceCommentary.current)line.textContent=raceCommentary.current;const panel=$('careerReactions');if(!raceCommentary.result){panel.hidden=true;panel.replaceChildren();return;}if(!panel.hidden)return;panel.hidden=false;const title=document.createElement('h3');title.textContent='レース後のコメント';panel.append(title);for(const x of raceCommentary.result.reactions){const p=document.createElement('p'),name=document.createElement('strong');name.textContent=x.name+'：';p.append(name,document.createTextNode(x.line));panel.append(p);}}
 function renderImpact(){if(promoPV){$('impactBanner').hidden=true;$('three').style.transform='';return;}const e=impactFX.recent,age=e?race.t-e.t:99,active=!!e&&age>=0&&age<1.45&&!race.done;const label=$('impactBanner'),surface=$('three');label.hidden=!active;if(active){label.textContent=impactLabel(e);label.dataset.kind=e.kind;if(e.id!==impactSoundId){impactSoundId=e.id;if(playing&&!chance(race))soundCue(e.kind);}}const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,shake=active&&e.kind==='impact'&&e.own&&!chance(race)&&!reduced&&age<.35?Math.sin(age*73)*e.strength*(1-age/.35)*5:0;surface.style.transform=shake?'translate('+shake.toFixed(2)+'px,'+(shake*.45).toFixed(2)+'px)':'';}
 function display(){renderPVOverlay();renderCommentary();renderImpact();renderSportHUD();renderRaceIntro();renderStartClock();renderStartReview();let p=race.boats[race.playerIndex],order=orderRace(race);$('rank').textContent=p.st===null?'–':p.st<0?'F':p.st>=1?'L':(validOrder(race).indexOf(p)+1)+'位';$('lap').textContent=oneLapDemo?Math.min(p.lap,1)+'/1':p.lap+'/3';$('tactic').textContent=race.t<0?'待機':p.done?'完走':NAMES[p.tactic];$('contact').textContent=race.contacts;$('pairTime').textContent=(race.contactTicks*DT).toFixed(2);$('heave').textContent=((p.y-p.waveHeight)*100).toFixed(1)+'cm';$('wavePower').textContent=Math.round(p.wake*100)+'%';$('energy').textContent=p.energy.toFixed(0)+'%';$('time').textContent=race.t.toFixed(2);if(race.t-lastHUD>.15||lastHUD===-99||race.done&&lastHUD!==race.t){lastHUD=race.t;$('order').innerHTML=order.map((b,i)=>'<span class="boatbadge" style="--boat:'+COLORS[b.id-1]+'">'+(b.st!==null&&b.st<0?'F':b.st===null?'—':(validOrder(race).indexOf(b)+1)+'位')+' '+b.id+'号艇'+(b.isPlayer?'（自艇）':b.rivalName?' '+b.rivalName:'')+' '+(b.done?b.finish.toFixed(2)+'秒':(b.v*3.6).toFixed(0)+'km/h ・ '+(oneLapDemo?Math.min(1,b.lap)+'/1':b.lap+'/3'))+'</span>').join('');}if(eventCount!==race.events.length){eventCount=race.events.length;$('events').textContent=race.events.slice(-6).map(e=>e.t.toFixed(1)+'s '+e.id+'号艇 '+(e.kind==='contact'?'接触検出（'+e.other+'号艇）':NAMES[e.kind])).join(' ｜ ')||'待機中';}if(race.done)$('result').textContent=(race.manualRetired?'不完走：'+race.manualRetired:race.timeout?'時間超過':'レース完了')+' ｜ 完走 '+race.boats.filter(b=>b.done).length+'/6 ｜ 1着 '+(validOrder(race)[0]?.id??'—')+'号艇 ｜ 重なり '+race.contacts+' ｜ ゲート異常 '+race.boats.reduce((n,b)=>n+b.gateErrors,0)+' ｜ 逸脱 '+race.boats.reduce((n,b)=>n+b.violations,0)+' ｜ '+p.id+'号艇の波影響時間 '+p.wakeTime.toFixed(1)+'秒';if(oneLapDemo&&race.lapDemo?.complete)$('result').textContent=manualLap?'自艇・1周完了 ／ '+race.lapDemo.crossings[race.playerIndex].toFixed(2)+'秒':'全6艇・1周完了 ／ '+race.t.toFixed(2)+'秒';updateGame();updateGameAudio(performance.now());drawMap();if(render3d)try{render3d();}catch(e){render3d=null;$('load3d').hidden=false;$('load3d').textContent='3D描画エラー：解析図は動作します';console.warn(e);}}
@@ -602,9 +603,11 @@ let raceIntro=null;
 const startClockEnabled=sportEnabled&&careerParams.get('clock')!=='0';
 const PIT_REAR_OFFSET=56,PIT_REAR_LIMIT=L+112;
 const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_PIT_END=INTRO_LINEUP+INTRO_PIT,INTRO_ENTRY=L===150?35:31;
-const FAST_PIT=L===150,FAST_RUN=10,FAST_ARC1=6,FAST_RETURN=4,FAST_RETURN_STEP=1,FAST_REENTRY=4.5,FAST_TOTAL=43;
+const FAST_PIT=L===150,FAST_RUN=11,FAST_ARC1=7,FAST_RETURN=4,FAST_RETURN_STEP=1,FAST_REENTRY=5.5,FAST_TOTAL=43;
+// Shared plan coordinates: x right, positive z toward the spectator stand (bottom of plan).
+const VENUE_PLAN=Object.freeze({pitX:-L-100,mark2:-L,mark1:L,buoyX:-L+14,startX:0,clockX:6,clockZ:45.55,screenX:0,screenZ:-55,distances:[100,80,45,5].filter(d=>d<L)});
 const INTRO_END=FAST_PIT?INTRO_LINEUP+FAST_TOTAL:INTRO_PIT_END+INTRO_ENTRY;
-function rearPitSlot(id){return{x:-L-100,z:-(14+(id-1)*3.6)};}
+function rearPitSlot(id){return{x:VENUE_PLAN.pitX,z:7+(id-1)*3.6};}
 function introActive(){return !!raceIntro&&!raceIntro.done;}
 function resetRaceIntro(){raceIntro=sequenceEnabled?{elapsed:0,done:false}:null;}
 function stepRaceIntro(state,dt){state.elapsed=Math.min(INTRO_END,state.elapsed+Math.max(0,dt));if(state.elapsed>=INTRO_END)state.done=true;return state;}
@@ -637,16 +640,16 @@ function entryBoatPose(b,t){
 // Preview: turn around mark two, return to the rear basin, and split into distinct run-ups.
 function fastPitHermite(a,b,v0,v1,t,d){const q=clamp(t/d,0,1),q2=q*q,q3=q2*q;return{p:(2*q3-3*q2+1)*a+(q3-2*q2+q)*d*v0+(-2*q3+3*q2)*b+(q3-q2)*d*v1,v:((6*q2-6*q)*a+(3*q2-4*q+1)*d*v0+(-6*q2+6*q)*b+(3*q2-2*q)*d*v1)/d};}
 function fastPitEntryPlan(b){
- const i=b.id-1,slot=rearPitSlot(b.id),cx=-L+5,zr=8+3*i,r=(zr-slot.z)/2,cz=(zr+slot.z)/2,rr=(b.z-zr)/2,retX=-L-25-13*i,bt=FAST_RETURN+FAST_RETURN_STEP*i;
- return{slot,cx,zr,r,cz,rr,retX,bt,vs:r*Math.PI/FAST_ARC1,vu:rr*Math.PI/FAST_REENTRY,launchAt:FAST_RUN+FAST_ARC1+bt+FAST_REENTRY};
+ const i=b.id-1,slot=rearPitSlot(b.id),cx=VENUE_PLAN.buoyX+2,zr=-(14+3.6*i),r=(slot.z-zr)/2,cz=(zr+slot.z)/2,rr=(b.z-zr)/2,rx=7+1.2*i,retX=-L-12-12*i,bt=FAST_RETURN+FAST_RETURN_STEP*i;
+ return{slot,cx,zr,r,cz,rr,rx,retX,bt,vs:r*Math.PI/FAST_ARC1,vu:rx*Math.PI/FAST_REENTRY,launchAt:FAST_RUN+FAST_ARC1+bt+FAST_REENTRY};
 }
 function fastPitKinematics(b,t){
- const p=fastPitEntryPlan(b),{slot,cx,zr,r,cz,rr,retX,bt,vs,vu,launchAt}=p;let x,z,vx,vz;
+ const p=fastPitEntryPlan(b),{slot,cx,zr,r,cz,rr,rx,retX,bt,vs,vu,launchAt}=p;let x,z,vx,vz;
  t=clamp(t,0,FAST_TOTAL);
  if(t<=FAST_RUN){const q=fastPitHermite(slot.x,cx,0,vs,t,FAST_RUN);x=q.p;z=slot.z;vx=q.v;vz=0;}
- else if(t<=FAST_RUN+FAST_ARC1){const a=(t-FAST_RUN)/FAST_ARC1*Math.PI;x=cx+r*Math.sin(a);z=cz-r*Math.cos(a);vx=vs*Math.cos(a);vz=vs*Math.sin(a);}
+ else if(t<=FAST_RUN+FAST_ARC1){const a=(t-FAST_RUN)/FAST_ARC1*Math.PI;x=cx+r*Math.sin(a);z=cz+r*Math.cos(a);vx=vs*Math.cos(a);vz=-vs*Math.sin(a);}
  else if(t<=FAST_RUN+FAST_ARC1+bt){const q=fastPitHermite(cx,retX,-vs,-vu,t-FAST_RUN-FAST_ARC1,bt);x=q.p;z=zr;vx=q.v;vz=0;}
- else if(t<=launchAt){const a=(t-FAST_RUN-FAST_ARC1-bt)/FAST_REENTRY*Math.PI;x=retX-rr*Math.sin(a);z=zr+rr*(1-Math.cos(a));vx=-vu*Math.cos(a);vz=vu*Math.sin(a);}
+ else if(t<=launchAt){const a=(t-FAST_RUN-FAST_ARC1-bt)/FAST_REENTRY*Math.PI;x=retX-rx*Math.sin(a);z=zr+rr*(1-Math.cos(a));vx=-vu*Math.cos(a);vz=rr*Math.PI/FAST_REENTRY*Math.sin(a);}
  else{const q=fastPitHermite(retX,b.x,vu,b.v,t-launchAt,FAST_TOTAL-launchAt);x=q.p;z=b.z;vx=q.v;vz=0;}
  const v=Math.hypot(vx,vz),yaw=v>.00001?Math.atan2(vz,vx):0;return{x,z,v,yaw};
 }
@@ -689,7 +692,7 @@ function introCameraFrame(f,aspect){
  const position={x:cx-4,y:radius*.65,z:cz+radius*.85};
  return{position,target,fov:60};
 }
-function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?(FAST_PIT?'後方ピットから6艇が加速、2マーク先へ':'2マーク後方のピットから6艇が出発'):f.phase==='sweep'?'2マークを越えて集団旋回':f.phase==='return'?'6艇がピット側へ戻る':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?(FAST_PIT?'インは手前から・アウトはピット付近から助走へ':'枠なり進入（試作） ／ 1・2・3・4・5・6'):own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
+function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?(FAST_PIT?'後方ピットから6艇が加速、2マーク先へ':'2マーク後方のピットから6艇が出発'):f.phase==='sweep'?'2マーク・小回り防止ブイを左回り':f.phase==='return'?'6艇がピット側へ戻る':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?(FAST_PIT?'インは手前から・アウトはピット付近から助走へ':'枠なり進入（試作） ／ 1・2・3・4・5・6'):own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
  const official=b=>Number.isFinite(b.st)&&b.st>=0&&b.st<1;
@@ -1396,16 +1399,22 @@ const venue=new THREE.Group();scene.add(venue);
 const clockGroup=new THREE.Group();clockGroup.visible=startClockEnabled;scene.add(clockGroup);
 const clockFace=document.createElement('canvas');clockFace.width=256;clockFace.height=256;const clockCtx=clockFace.getContext('2d'),clockTexture=new THREE.CanvasTexture(clockFace);clockTexture.colorSpace=THREE.SRGBColorSpace;
 const clockMat=new THREE.MeshBasicMaterial({map:clockTexture,side:THREE.FrontSide,toneMapped:false});
-const clockDisc=new THREE.Mesh(new THREE.CircleGeometry(2.5,64),clockMat);clockDisc.position.set(-40,5.2,45.55);clockDisc.rotation.y=Math.PI;clockGroup.add(clockDisc);
-const clockBack=new THREE.Mesh(new THREE.CylinderGeometry(2.62,2.62,.30,64),mat(0x344653));clockBack.rotation.x=Math.PI/2;clockBack.position.set(-40,5.2,45.74);clockGroup.add(clockBack);
-box(.44,3.5,.44,gray,-40,1.85,45.65,clockGroup);
+const clockDisc=new THREE.Mesh(new THREE.CircleGeometry(2.5,64),clockMat);clockDisc.position.set(FAST_PIT?VENUE_PLAN.clockX:-40,5.2,45.55);clockDisc.rotation.y=FAST_PIT?Math.atan2(-40-VENUE_PLAN.clockX,29-VENUE_PLAN.clockZ):Math.PI;clockGroup.add(clockDisc);
+const clockBack=new THREE.Mesh(new THREE.CylinderGeometry(2.62,2.62,.30,64),mat(0x344653));clockBack.rotation.set(0,clockDisc.rotation.y,0);clockBack.rotateX(Math.PI/2);clockBack.position.copy(clockDisc.position);clockBack.position.x-=Math.sin(clockDisc.rotation.y)*.19;clockBack.position.z-=Math.cos(clockDisc.rotation.y)*.19;clockGroup.add(clockBack);
+box(.44,3.5,.44,gray,FAST_PIT?VENUE_PLAN.clockX:-40,1.85,45.65,clockGroup);
 const startDistanceGroup=new THREE.Group();startDistanceGroup.visible=false;scene.add(startDistanceGroup);
-for(const distance of (L===150?[150,100,65,45,20,5,0]:[85,65,45,20,5,0])){
+for(const distance of (FAST_PIT?[...VENUE_PLAN.distances,0]:[85,65,45,20,5,0])){
  // 100 m is only a shore reference on this shorter fictional course; no line across the turn.
  if(distance>L)continue;
  const marker=document.createElement('canvas');marker.width=128;marker.height=64;const c=marker.getContext('2d');c.fillStyle=distance===0?'#e2b33b':'#173649';c.fillRect(0,0,128,64);c.strokeStyle='#e9f4ff';c.lineWidth=4;c.strokeRect(3,3,122,58);c.font='bold 38px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=distance===0?'#102130':'#fff';c.fillText(distance===0?'START':distance+'m',64,32);
  const tx=new THREE.CanvasTexture(marker);tx.colorSpace=THREE.SRGBColorSpace;const face=new THREE.Mesh(new THREE.PlaneGeometry(distance===0?4.3:3.3,1.65),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));face.position.set(-distance,2.55,45.25);face.rotation.y=Math.PI;startDistanceGroup.add(face);
- if(distance<L){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.16,22),new THREE.MeshBasicMaterial({color:distance===0?0xffdf79:0xd3e7ec,transparent:true,opacity:distance===0?.76:.22,depthWrite:false}));mark.rotation.x=-Math.PI/2;mark.position.set(-distance,.028,29);startDistanceGroup.add(mark);}
+ if(!FAST_PIT&&distance<L){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.16,22),new THREE.MeshBasicMaterial({color:distance===0?0xffdf79:0xd3e7ec,transparent:true,opacity:distance===0?.76:.22,depthWrite:false}));mark.rotation.x=-Math.PI/2;mark.position.set(-distance,.028,29);startDistanceGroup.add(mark);}
+}
+if(FAST_PIT){
+ // Permanent infield distance poles and center pole (do not place obstacles in racing lanes).
+ const poleDark=mat(0x25394e),poleWhite=white;const poleBands=[0xe4b628,0x2679ef,0xe4b628,0xed3844];
+ VENUE_PLAN.distances.forEach((d,i)=>{for(let k=0;k<8;k++){const m=mat(k%2?(i===0?0x292f33:0xf5f5ed):poleBands[i]);const o=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.65,12),m);o.position.set(-d,.35+k*.65,-3.4);scene.add(o);}});
+ for(let k=0;k<8;k++){const o=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.65,12),k%2?white:mat(0xe94c45));o.position.set(0,.35+k*.65,-3.4);scene.add(o);}
 }
 let clockDrawKey=null;
 function updateVenueStartClock(){
@@ -1472,7 +1481,7 @@ const arenaWindow=new THREE.MeshStandardMaterial({color:0x536875,emissive:0xb8dc
 const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  const concrete=mat(0xb5bfc1),asphalt=mat(0x535e65),panel=mat(0xe5e8e6),blue=mat(0x153c66),black=mat(0x29343b),steel=mat(0x9cabb1),red=mat(0xe94233),yellow=mat(0xe4b628),leaf=mat(0x49734e),ground=mat(0x87948a),seat=mat(0x437faa),orange=mat(0xb78a51),skin=mat(0xc2a48c),crowd=[panel,standMat,blue,orange,black];
  venueSurface(concrete,'concrete');venueSurface(asphalt,'asphalt');venueSurface(panel,'panel');
- let pitBatch=false;const venueX=x=>pitBatch?x-(L-85)-PIT_REAR_OFFSET:x*(L/85),venueW=w=>pitBatch?w:w*(L/85);
+ let pitBatch=false,facilityShift=0;const venueX=x=>pitBatch?x-(L-85)-PIT_REAR_OFFSET:x*(L/85)+facilityShift,venueW=w=>pitBatch?w:w*(L/85);
  function add(w,h,d,m,x,y,z){if(!sportEnabled&&(m===arenaCyan||m===arenaAmber||m===arenaWindow))return;if(!batch.has(m))batch.set(m,[]);batch.get(m).push([venueW(w),h,d,venueX(x),y,z]);}
  function label(str,w,h,x,y,z,ry=0){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#123b64';c.fillRect(0,0,512,128);c.fillStyle='#f5faff';c.font='bold 56px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(str,256,64,480);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(venueW(w),h),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(venueX(x),y,z);mesh.rotation.y=ry;venue.add(mesh);}
  // Turn marks retain their original world coordinates; the boom stays within the infield.
@@ -1484,7 +1493,8 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
   cone.setAttribute('color',new THREE.BufferAttribute(col,3));const top=new THREE.Mesh(cone,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48}));top.position.y=1.43;mark.add(top);
   for(let i=0;i<9;i++){const f=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,1.35,10),i%2?white:yellow);f.rotation.z=Math.PI/2;f.position.set(x-Math.sign(x)*(2.75+i*1.39),.21,0);scene.add(f);}
  }
- for(let z=17;z<43;z+=1.4)add(.52,.025,1,yellow,0,.04,z);
+ for(let z=17;z<43;z+=1.4)add(.52,.025,1,white,0,.04,z);
+ if(FAST_PIT){const buoy=new THREE.Mesh(new THREE.SphereGeometry(.76,20,14),yellow);buoy.position.set(VENUE_PLAN.buoyX,.42,0);scene.add(buoy);}
  // Continuous quay and rubber fenders, outside the legal racing envelope.
  for(const side of [-1,1]){const z=side*49;add(280,2.4,6,concrete,0,-.25,z);add(280,.2,6.4,asphalt,0,1.04,z);add(280,.4,.42,panel,0,1.27,z-side*3.10);
   for(let x=-138;x<=138;x+=3.4){add(.18,1.1,.18,steel,x,1.66,z-side*2.65);add(.60,.72,.25,black,x,.22,z-side*3.13);}
@@ -1522,7 +1532,10 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
  label('PIT / MAMO BOAT',31,2,-57,6.98,-49);for(let i=0;i<7;i++)add(.25,1.7,.25,yellow,-90+i*11,1.85,-46.8);
  }else{
   // Real-scale rear-end dock, with six colored berths facing the long launch direction.
-  const dockX=-L-108,midZ=-23,depth=12,width=23.6;
+  const dockX=VENUE_PLAN.pitX-8,midZ=16,depth=12,width=23.6;
+  // Maintenance room immediately above the pit in the official-style plan.
+  box(12,5,34,panel,dockX,2.5,-17,venue);box(13,.5,35,roofMat,dockX,5.2,-17,venue);box(.2,2.7,9,black,dockX+6.05,1.6,-17,venue);
+  const cvRoom=document.createElement('canvas');cvRoom.width=256;cvRoom.height=64;const rc=cvRoom.getContext('2d');rc.fillStyle='#173c5d';rc.fillRect(0,0,256,64);rc.font='bold 38px sans-serif';rc.fillStyle='#fff';rc.textAlign='center';rc.textBaseline='middle';rc.fillText('整備室',128,32);const rt=new THREE.CanvasTexture(cvRoom);rt.colorSpace=THREE.SRGBColorSpace;const rs=new THREE.Mesh(new THREE.PlaneGeometry(8,1.6),new THREE.MeshBasicMaterial({map:rt}));rs.position.set(dockX+6.2,4.1,-17);rs.rotation.y=Math.PI/2;venue.add(rs);
   box(depth,.6,width,concrete,dockX,.02,midZ,venue);
   box(depth,.45,width+.8,roofMat,dockX,4.8,midZ,venue);
   box(.42,4.2,width,panel,dockX-5.8,2.3,midZ,venue);
@@ -1536,12 +1549,15 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
   }
  }
  pitBatch=false;
- // Judge tower and office wing on the far side of the start line.
+ // Judge tower and office wing to the right of the central screen.
+ facilityShift=FAST_PIT?85:0;
  add(11,8.5,11,panel,0,5,-58);add(15,3.8,13,blue,0,10,-58);add(14.4,2.8,.22,glassMat,0,10.2,-51.42);
  for(const x of [-7.2,7.2])add(.24,2.8,12.8,glassMat,x,10.2,-58);
  add(15.8,.5,14,roofMat,0,12.1,-58);label('審判塔',8,1.6,0,7.4,-52.42);
  add(35,4.7,14,panel,30,3.1,-62);add(36,.6,15,blue,30,5.8,-62);for(let x=15;x<47;x+=4.5)add(3.2,2.3,.24,glassMat,x,3.5,-54.88);
+ facilityShift=FAST_PIT?VENUE_PLAN.screenX-88*L/85:0;
  add(44,1.4,8,concrete,88,1.1,-55);for(const x of [74,102])add(2,10,3,standMat,x,5.8,-55);add(45,15.5,3.3,blue,88,14,-55);for(const y of [6.65,21.48])add(44.8,.12,.12,arenaCyan,88,y,-53.22);for(const x of [65.7,110.3])add(.12,14.8,.12,arenaCyan,x,14,-53.22);
+ facilityShift=0;
  // Tall floodlights and secondary shoreline buildings.
  for(const z of [-54,53])for(let i=0;i<4;i++){const x=-96+i*64;add(.65,22,.65,standMat,x,11.4,z);add(6.4,.7,1.3,steel,x,22.4,z);for(let k=0;k<5;k++)for(let r=0;r<2;r++)add(.93,.68,.70,lampMat,x-2.2+k*1.1,22.65+r*.75,z);}
  for(const side of [-1,1]){add(310,.75,43,ground,0,.8,side*89);for(let i=0;i<22;i++){const x=-148+i*14,z=side*(92+fxHash(i+side*37)*18),ht=3+fxHash(i*17+side)*7;add(8+fxHash(i+12)*4,ht,8,i%3?panel:standMat,x,ht*.5+1,z);add(8,.55,8.2,roofMat,x,ht+1,z);for(let f=0;f<Math.floor(ht/2.2);f++)for(let n=0;n<3;n++)if(fxHash(i*97+f*13+n*7+side)>.33)add(1.12,.65,.07,(i+n)%3?arenaWindow:arenaAmber,x-2.6+n*2.6,2+f*2.1,z-side*4.12);for(let n=0;n<3;n++)add(1.3,1,.18,glassMat,x-2.7+n*2.7,ht*.60+1,z-side*4.05);}
@@ -1550,7 +1566,7 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
  // Service stairs, doors and ventilation grilles add depth to the pit and judges' building.
  pitBatch=true;
  if(!FAST_PIT)for(let i=0;i<6;i++){const x=-84.5+i*11;add(9.4,.2,.42,steel,x,4.8,-49.05);add(2.8,2.4,.16,standMat,x+2.9,2.25,-61.55);for(let k=0;k<6;k++)add(2.2,.075,.12,steel,x-2.9,3.0+k*.15,-61.55);}
- pitBatch=false;for(let x=-6;x<=6;x+=2.4)add(.11,2.8,.22,steel,x,10.2,-51.25);add(14.3,.10,.23,steel,0,10.9,-51.23);
+ pitBatch=false;facilityShift=FAST_PIT?85:0;for(let x=-6;x<=6;x+=2.4)add(.11,2.8,.22,steel,x,10.2,-51.25);add(14.3,.10,.23,steel,0,10.9,-51.23);facilityShift=0;
  let instances=0;for(const [material,parts] of batch){const mesh=new THREE.InstancedMesh(unit,material,parts.length);parts.forEach(([w,h,d,x,y,z],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();venue.add(mesh);instances+=parts.length;}
  return{batches:batch.size,instances};
 })();
@@ -1568,7 +1584,7 @@ for(const side of [-1,1]){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();venueHills.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
 }
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=1024;venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
-const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(88*L/85,14,-53.29);venue.add(venueBoardMesh);
+const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
 let venueBoardLast=-Infinity,venueBoardRace=null;
 function updateVenueBoard(){
  if(venueBoardRace===race&&race.t>=venueBoardLast&&race.t-venueBoardLast<.7)return;venueBoardRace=race;venueBoardLast=race.t;
