@@ -162,7 +162,7 @@ function pvBoatPose(b,elapsed,victim,own){
  const baseV=b.v/Math.max(.7,1+corner(b.s).c*b.lane/R);
  const ramp=Math.max(0,t-1.4),fast=ramp-1.1*(1-Math.exp(-ramp/1.1));
  const travel=victim?baseV*.56*(1-Math.exp(-t/.56)):baseV*t+(19-baseV)*fast;
- const lane=b.lane+(victim?-4.5*q:own?-.5*q:b.id===6?.6*q:0),next=route(b.s+travel,lane),start=route(b.s,b.lane);
+ const lane=b.lane+(victim?-4.5*q:own?1.1*q:b.id===3?.4*q:b.id===6?.6*q:0),next=route(b.s+travel,lane),start=route(b.s,b.lane);
  const x=b.x+next.x-start.x,z=b.z+next.z-start.z,yaw=wrap(b.yaw+wrap(next.h-start.h));
  const v=victim?b.v*Math.exp(-t/.56):baseV+(19-baseV)*(1-Math.exp(-ramp/1.1));
  // Inverted hull must float above the rendered water; deck local height is ~.48 m.
@@ -178,7 +178,7 @@ function pvPilotPose(b,t){
 }
 // Rescue craft stays on the infield side of the wreck; no contact with pilot or racers.
 function pvRescuePose(b,t){
- const p=pvPilotPose(b,PV_LENGTH),dest={x:p.x-4.0,z:p.z},a=smooth(PV_RESCUE,13.0,t),v=t<PV_RESCUE||t>=13?0:6*a*(1-a);
+ const p=pvPilotPose(b,PV_LENGTH),dest={x:p.x-4.0,z:p.z},u=clamp((t-PV_RESCUE)/(13-PV_RESCUE),0,1),a=smooth(PV_RESCUE,13.0,t),v=Math.hypot(35,3)*6*u*(1-u)/(13-PV_RESCUE);
  return{visible:t>=PV_RESCUE,x:lerp(dest.x-35,dest.x,a),z:lerp(dest.z-3,dest.z,a),y:.18+.035*Math.sin(t*3),yaw:Math.atan2(3,35),v};
 }
 function pvFrame(pv){
@@ -405,7 +405,7 @@ function soundCue(kind){
 function audioOnce(key,cue){if(audioEvents.has(key))return;audioEvents.add(key);soundCue(cue);}
 
 function updateGameAudio(now){const scene=promoPV?pvFrame(pv):null,boats=scene?scene.boats:race.boats;let p=boats[race.playerIndex];if(playing&&!promoPV){if(race.t<0)audioOnce('count'+Math.ceil(-race.t),'count');else audioOnce('start','start');const opportunity=chance(race);if(opportunity?.kind==='turn')audioOnce('turnChance'+(opportunity.index??0),'chance');if(p.st!==null&&p.st<0)audioOnce('flying','flying');if(p.done)audioOnce('finish','finish');}
-if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*28,ctx);}}
+if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v/5,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*13,ctx);}}
 function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/270,(h-20)/100),X=x=>w/2+x*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
 function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
@@ -655,7 +655,7 @@ function updatePVRescueProps(f){
  if(!pvProps)return;const {pilot,rescue,foam,rings,fm}=pvProps,p=f?.pilot,r=f?.rescue;
  pilot.visible=!!p?.visible;rescue.visible=!!r?.visible;
  if(p?.visible){pilot.position.set(p.x,p.y,p.z);pilot.rotation.set(p.roll,-p.yaw,p.pitch,'YXZ');}
- if(r?.visible){rescue.position.set(r.x,r.y,r.z);rescue.rotation.set(.025*Math.sin(f.t*4),-r.yaw,0,'YXZ');foam.visible=r.v>.05;fm.opacity=.20+.25*clamp(r.v,0,1);}
+ if(r?.visible){rescue.position.set(r.x,r.y,r.z);rescue.rotation.set(.025*Math.sin(f.t*4),-r.yaw,0,'YXZ');foam.visible=r.v>.05;fm.opacity=.12+.28*clamp(r.v/5,0,1);}
  for(let i=0;i<rings.length;i++){const ring=rings[i];ring.visible=!!p?.water;if(p?.water){const phase=mod((f.t-PV_LAND)*.65+i/3,1);ring.position.set(p.x,.055,p.z);ring.scale.setScalar(.45+phase*1.15);ring.material.opacity=.23*(1-phase);}}
 }
 // The local boat factory is renamed below to avoid shadowing simulation state.
