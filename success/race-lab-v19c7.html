@@ -14,7 +14,7 @@
 .sportView .controls button{min-height:34px;font-size:12px;border-radius:5px;font-weight:750}
 .sportView .controls #play{background:linear-gradient(125deg,#e7faff,#72d7fa);border:0;color:#0e2539;min-width:108px}
 .sportView .controls #sportSwitch{display:inline-block;margin-left:auto;background:#112c40;color:#b6d3e4;border:1px solid #5e849b}
-.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportAO):not(#sportWater):not(#sportSwitch){display:none!important}
+.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportAO):not(#sportWater):not(#sportGrade):not(#sportSwitch){display:none!important}
 .sportView:not(.sportDebug) .abilityPanel,.sportView:not(.sportDebug) .views>.pane:nth-child(2),.sportView:not(.sportDebug) .tele,.sportView:not(.sportDebug) main>details,.sportView:not(.sportDebug) main>section,.sportView:not(.sportDebug) main>.note,.sportView:not(.sportDebug) #playresult,.sportView:not(.sportDebug) #result,.sportView:not(.sportDebug) .renderheading{display:none!important}
 .sportView .views{grid-template-columns:1fr}.sportView .views>.pane:first-child{border:1px solid #8bb5cf80;border-radius:12px;background:#0a1b29;box-shadow:0 12px 25px #0005}
 .sportView .views>.pane:first-child .view{width:100%;height:auto;aspect-ratio:16/9;max-height:72vh;min-height:215px}
@@ -538,7 +538,7 @@ const requestedBoat=Number(careerParams.get('boat'));
 const careerPlayerIndex=promoPV?1:impactDemo?0:careerLinked&&Number.isInteger(requestedBoat)&&requestedBoat>=1&&requestedBoat<=6?requestedBoat-1:3;
 const sportEnabled=!promoPV&&!impactDemo&&(careerLinked||oneLapDemo||manualPractice||careerParams.get('sport')==='1')&&careerParams.get('lab')!=='1';
 const sportNight=careerParams.get('style')==='night';const sportChase=careerParams.get('view')==='chase';
-let sportBloomRequested=careerParams.get('bloom')!=='0',sportAORequested=careerParams.get('ao')!=='0',sportWaterRequested=careerParams.get('water')!=='0';
+let sportBloomRequested=careerParams.get('bloom')!=='0',sportAORequested=careerParams.get('ao')!=='0',sportWaterRequested=careerParams.get('water')!=='0',sportGradeRequested=careerParams.get('grade')!=='0';
 let sportHudKey='',sportCards=[];
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
@@ -570,6 +570,7 @@ function initSportView(){
  const bloomButton=document.createElement('button');bloomButton.id='sportBloom';bloomButton.type='button';bloomButton.textContent='発光：'+(sportBloomRequested?'ON':'OFF');bloomButton.setAttribute('aria-pressed',String(sportBloomRequested));bloomButton.onclick=()=>{sportBloomRequested=!sportBloomRequested;bloomButton.setAttribute('aria-pressed',String(sportBloomRequested));bloomButton.textContent='発光：'+(sportBloomRequested?'ON':'OFF');};switcher.before(bloomButton);
  const aoButton=document.createElement('button');aoButton.id='sportAO';aoButton.type='button';aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.onclick=()=>{sportAORequested=!sportAORequested;aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');};switcher.before(aoButton);
  const waterButton=document.createElement('button');waterButton.id='sportWater';waterButton.type='button';waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.onclick=()=>{sportWaterRequested=!sportWaterRequested;waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');};switcher.before(waterButton);
+ const gradeButton=document.createElement('button');gradeButton.id='sportGrade';gradeButton.type='button';gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.onclick=()=>{sportGradeRequested=!sportGradeRequested;gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');};switcher.before(gradeButton);
  const order=$('sportOrder');for(let i=0;i<6;i++){const root=document.createElement('div'),num=document.createElement('span'),label=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small');root.className='sportBoat';num.className='sportBoatNum';label.className='sportBoatLabel';label.append(name,detail);root.append(num,label);order.append(root);sportCards.push({root,num,name,detail});}
  if(careerLinked){document.querySelector('.controls>p')?.setAttribute('hidden','');}
 }
@@ -830,7 +831,8 @@ async function setup3d(){try{const THREE=await import('https://cdn.jsdelivr.net/
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9e2);scene.fog=new THREE.Fog(0x9dc9e2,125,370);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('three').appendChild(renderer.domElement);
 // A four-pass, linear-HDR glow. No external postprocessing bundle or extra scene lights.
-let sportBloom=null,bloomUnavailable=false,aoUnavailable=false,bloomStatus='',aoStatus='';
+let sportBloom=null,bloomUnavailable=false,aoUnavailable=false,bloomStatus='',aoStatus='',gradeStatus='';
+function gradeStatusUI(status){if(gradeStatus===status)return;gradeStatus=status;const b=$('sportGrade');if(b){b.textContent='色彩：'+status;b.setAttribute('aria-pressed',String(sportGradeRequested));}}
 function aoStatusUI(status){if(aoStatus===status)return;aoStatus=status;const b=$('sportAO');if(b){b.textContent='陰影：'+status;b.setAttribute('aria-pressed',String(sportAORequested));}}
 function bloomStatusUI(status){if(bloomStatus===status)return;bloomStatus=status;const b=$('sportBloom');if(b){b.textContent='発光：'+status;b.setAttribute('aria-pressed',String(sportBloomRequested));}}
 function createSportBloom(){
@@ -885,9 +887,30 @@ function createSportBloom(){
  }
  gl_FragColor=vec4(clamp(occ*.165,0.,.88),z,0.,1.);
  }`);
- const compose=material({source:{value:main.texture},glow:{value:ping.texture},aoMap:{value:aoTarget.texture},depthMap:{value:main.depthTexture},aoTexel:{value:new THREE.Vector2()},amount:{value:.36},aoAmount:{value:0},aoNear:{value:.1},aoFar:{value:450}},`
- varying vec2 vUv;uniform sampler2D source,glow,aoMap,depthMap;uniform vec2 aoTexel;uniform float amount,aoAmount,aoNear,aoFar;
+ const compose=material({source:{value:main.texture},glow:{value:ping.texture},aoMap:{value:aoTarget.texture},depthMap:{value:main.depthTexture},aoTexel:{value:new THREE.Vector2()},amount:{value:.36},aoAmount:{value:0},aoNear:{value:.1},aoFar:{value:450},gradeAmount:{value:0},gradeNight:{value:0}},`
+ varying vec2 vUv;uniform sampler2D source,glow,aoMap,depthMap;uniform vec2 aoTexel;uniform float amount,aoAmount,aoNear,aoFar,gradeAmount,gradeNight;
  float viewDepth(float d){return aoNear*aoFar/(aoFar-d*(aoFar-aoNear));}
+ // Display-linear grade, applied after ACES but before sRGB encoding. Preserve saturated lane colors and neutral whites.
+ vec3 sportGrade(vec3 c){
+  c=clamp(c,0.,1.);
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
+  float sat=(mx-mn)/max(mx,.001);
+  float neutral=1.-smoothstep(.16,.65,sat);
+  float mid=4.*l*(1.-l);
+  float contrast=mix(.11,.16,gradeNight);
+  float lifted=clamp(l+contrast*(l-.38)*mid,0.,1.);
+  vec3 graded=c*(lifted/max(l,.0001));
+  // Small cyan shadow tint and warm highlights; neither applied to deep blacks or near-white foam.
+  float shadow=smoothstep(.018,.085,l)*(1.-smoothstep(.18,.52,l));
+  float warm=smoothstep(.38,.72,l)*(1.-smoothstep(.77,.98,l));
+  vec3 tint=vec3(-.016,.011,.029)*shadow*mix(.55,1.,gradeNight)+vec3(.021,.006,-.019)*warm;
+  graded+=tint*neutral;
+  float protectedLane=smoothstep(.32,.78,sat);
+  float protectedWhite=smoothstep(.76,.96,l)*(1.-smoothstep(.08,.23,sat));
+  float weight=gradeAmount*(1.-.78*protectedLane)*(1.-.90*protectedWhite);
+  return clamp(mix(c,graded,weight),0.,1.);
+ }
  void main(){
  vec3 c=texture2D(source,vUv).rgb;
  if(aoAmount>0.){
@@ -907,6 +930,7 @@ function createSportBloom(){
  if(amount>0.)c+=texture2D(glow,vUv).rgb*amount;
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
+ if(gradeAmount>0.)gl_FragColor.rgb=sportGrade(gl_FragColor.rgb);
  #include <colorspace_fragment>
  }`,true);
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),extract);quad.frustumCulled=false;quadScene.add(quad);
@@ -917,9 +941,11 @@ function renderSportScene(w,h,dpr,tier){
  const plan=bloomPlan(w,h,dpr,tier);
  const useBloom=sportEnabled&&sportBloomRequested&&night&&plan.enabled&&!bloomUnavailable;
  let useAO=sportEnabled&&sportAORequested&&plan.enabled&&!aoUnavailable&&!bloomUnavailable;
+ const useGrade=sportEnabled&&sportGradeRequested&&plan.enabled&&!bloomUnavailable;
  bloomStatusUI(!sportBloomRequested?'OFF':bloomUnavailable?'非対応':!night?'昼間OFF':!plan.enabled?'軽量OFF':useBloom?'ON':'OFF');
  aoStatusUI(!sportAORequested?'OFF':aoUnavailable||bloomUnavailable?'非対応':!plan.enabled?'軽量OFF':useAO?'ON':'OFF');
- if(!useBloom&&!useAO){renderer.render(scene,camera);return;}
+ gradeStatusUI(!sportGradeRequested?'標準':bloomUnavailable?'非対応':!plan.enabled?'軽量OFF':useGrade?'映画調':'標準');
+ if(!useBloom&&!useAO&&!useGrade){renderer.render(scene,camera);return;}
  const previous=renderer.getRenderTarget(),oldAutoReset=renderer.info.autoReset,oldShaderError=renderer.debug.onShaderError;
  let compileError=false,stage='setup';
  try{
@@ -942,12 +968,12 @@ function renderSportScene(w,h,dpr,tier){
    b.blur.uniforms.source.value=b.ping.texture;b.blur.uniforms.stepUV.value.set(1/plan.bw,0);pass(b.blur,b.pong);
    b.blur.uniforms.source.value=b.pong.texture;b.blur.uniforms.stepUV.value.set(0,1/plan.bh);pass(b.blur,b.ping);
   }
-  stage='compose';b.compose.uniforms.amount.value=useBloom?plan.strength:0;b.compose.uniforms.aoAmount.value=useAO?plan.aoStrength:0;b.compose.uniforms.aoNear.value=camera.near;b.compose.uniforms.aoFar.value=camera.far;
+  stage='compose';b.compose.uniforms.amount.value=useBloom?plan.strength:0;b.compose.uniforms.aoAmount.value=useAO?plan.aoStrength:0;b.compose.uniforms.aoNear.value=camera.near;b.compose.uniforms.aoFar.value=camera.far;b.compose.uniforms.gradeAmount.value=useGrade?1:0;b.compose.uniforms.gradeNight.value=night?1:0;
   pass(b.compose,previous);
  }catch(e){
   renderer.setRenderTarget(previous);renderer.info.autoReset=oldAutoReset;renderer.debug.onShaderError=oldShaderError;
   if(stage==='ao'){aoUnavailable=true;aoStatusUI('非対応');console.warn('AO disabled; bloom retained',e);renderSportScene(w,h,dpr,tier);}
-  else{bloomUnavailable=true;disposeSportBloom();bloomStatusUI('非対応');aoStatusUI('非対応');console.warn('Postprocess disabled; original rendering retained',e);renderer.render(scene,camera);}
+  else{bloomUnavailable=true;disposeSportBloom();bloomStatusUI('非対応');aoStatusUI('非対応');gradeStatusUI('非対応');console.warn('Postprocess disabled; original rendering retained',e);renderer.render(scene,camera);}
  }finally{renderer.setRenderTarget(previous);renderer.info.autoReset=oldAutoReset;renderer.debug.onShaderError=oldShaderError;}
 }
 
