@@ -159,7 +159,8 @@ const cfg=abilityConfig(b),c=corner(b.s);let desired=18+(b.isPlayer?b.startDelta
 if(clock>=.8){b.energy=clamp(b.energy-dt*(.28+.42*c.brake)*(1.45-b.ability.stamina*.009),0,100);b.minEnergy=Math.min(b.minEnergy,b.energy);b.command+=clamp(b.target-b.command,-dt*1.65,dt*1.65);desired=b.top-(b.top-((cfg.turn+(b.top-25)*.38)*Math.pow(clamp(1+b.lane/R,.85,1.5),b.careerBalance??0)))*c.brake-(100-b.energy)*.033;desired=Math.min(desired,26.5);
 for(const o of all){if(o.id===b.id||o.done)continue;let gap=relative(b.s,o.s),lat=Math.min(Math.abs(b.lane-o.lane),Math.abs(b.command-o.command)+.7,Math.abs(b.target-o.target)+1.1);if(gap>0&&gap<24&&lat<3.2){let w=(1-smooth(7,24,gap))*(1-smooth(1.5,3.2,lat));if(w>.04){desired=Math.min(desired,Math.max(9,o.v+(gap-8)*.75));penalty=Math.max(penalty,w);}}}
 if(approach&&c.brake>.05){for(const o of all){if(o.id===b.id||o.done)continue;let gap=relative(b.s,o.s),dx=o.x-b.x,dz=o.z-b.z,along=dx*Math.cos(b.course)+dz*Math.sin(b.course),side=-dx*Math.sin(b.course)+dz*Math.cos(b.course);if(gap>0&&gap<12&&along>0&&along<12&&Math.abs(side)<4.5){let risk=(1-smooth(2.0,4.5,Math.abs(side)))*(1-smooth(5,12,along));if(risk>.06){desired=Math.min(desired,Math.max(9,o.v+(along-9)*1.2));penalty=Math.max(penalty,risk);}}}}
-let look=route(b.s+clamp(b.u*.54,7,13),b.command),course=Math.atan2(look.z-b.z,look.x-b.x),slip=Math.atan2(b.sideV,Math.max(.01,b.u)),rate=clamp(wrap(course-slip*.75-b.yaw)*2.5,-1.12,1.12);steer=clamp((C.yawDamp*rate+C.I*(rate-b.r)*4)/(C.steerK*Math.max(1,b.u*b.u)),-1,1);}
+// Longer preview and no positive slip feedback prevent repeated overcorrection on the straights.
+let look=route(b.s+(b.stableAI?clamp(b.u,10,24):clamp(b.u*.54,7,13)),b.command),course=Math.atan2(look.z-b.z,look.x-b.x),slip=Math.atan2(b.sideV,Math.max(.01,b.u)),rate=clamp(wrap(course-(b.stableAI?0:.75)*slip-b.yaw)*(b.stableAI?2.1:2.5),-1.12,1.12);steer=clamp((C.yawDamp*rate+C.I*(rate-b.r)*4)/(C.steerK*Math.max(1,b.u*b.u)),-1,1);}
 if(penalty>.04)b.avoid++;let w=waves?b.waveField:{strength:0,h:0,dx:0,dz:0,angle:0};if(waves){b.wakeSum+=w.strength*dt;if(w.strength>.12)b.wakeTime+=dt;}
 let Tmax=C.T*(1+(b.ability.motor-50)*.003),throttle=clamp((C.Cu*desired*desired+3*desired+C.m*2.3*(desired-b.u))/Tmax,0,1),alpha=1-Math.exp(-9*dt);
 if(b.manualInput){const targetRate=b.manualInput.steer*(.83+b.ability.turn*.003);steer=clamp((C.yawDamp*targetRate+C.I*(targetRate-b.r)*4)/(C.steerK*Math.max(1,b.u*b.u)),-1,1);throttle=b.manualInput.throttle;}b.throttle+=(throttle-b.throttle)*alpha;b.steer+=(steer-b.steer)*alpha;
@@ -178,6 +179,8 @@ const CONTROL_LABEL={semi:'セミAUTO',auto:'完全AUTO',manual:'完全MANUAL'};
 function normalizeControl(value){return Object.hasOwn(CONTROL_LABEL,value)?value:'semi';}
 function configureControl(r,value){
  r.controlMode=normalizeControl(value);r.mode='play';
+ // Stable AI guidance for Success races; legacy/PV physics comparisons remain reproducible.
+ for(const b of r.boats)b.stableAI=true;
  const p=r.boats[r.playerIndex];if(!p.turnResults)enableTurnSeries(r);
  if(r.controlMode==='auto'){
   const random=rng((r.seed^Math.imul(p.id,0x63d83595))>>>0);
