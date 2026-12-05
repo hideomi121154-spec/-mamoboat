@@ -568,7 +568,7 @@ if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;
  if(sportEnabled&&(sportAudioRequested||intro)&&!promoPV){applySportAudio(audio,sportAudioFrame(boats,race.playerIndex,playing&&!p.done&&!document.hidden&&soundEnabled));return;}
  for(const g of [audio.mechanical,audio.spray,...audio.rivals.map(v=>v.gain)])setAudioParam(g.gain,0,audio.ctx,.045);
  let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v/5,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*13,ctx);}}
-function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/(2*L+100),(h-20)/100),X=x=>w/2+x*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
+function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/(2*L+170),(h-20)/100),X=x=>w/2+(x+30)*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
 function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
 for(let j=0;j<6;j++){let b=race.boats[j];for(const q of race.wakeTrail[j]){let age=race.t-q.t;if(age<0||age>WAKE_LIFE)continue;c.beginPath();c.ellipse(X(q.x),Y(q.z),(2.1+age*.55)*sc,(.95+age*1.05)*sc,q.course,0,Math.PI*2);c.fillStyle='rgba(220,247,255,'+(.17*(1-age/WAKE_LIFE))+')';c.fill();}stroke(trace[j].slice(-40),COLORS[j]+'99',1.5);if(b.done)continue;if(j===race.playerIndex)stroke([b,...[.3,.6,.9,1.2].map(h=>forecast(b,b.target,h))],'#ffda71',1.6,[4,3]);c.save();c.translate(X(b.x),Y(b.z));c.rotate(b.yaw);c.beginPath();c.moveTo(8,0);c.lineTo(-7,-4);c.lineTo(-7,4);c.closePath();c.fillStyle=COLORS[j];c.fill();c.strokeStyle='#fff';c.lineWidth=j===race.playerIndex?1.7:.8;c.stroke();c.restore();c.fillStyle='#fff';c.font='bold 10px system-ui';c.fillText(b.id,X(b.x)-3,Y(b.z)-8);}}
@@ -600,7 +600,8 @@ let sportHudKey='',sportCards=[];
 const sequenceEnabled=sportEnabled&&careerParams.get('sequence')==='1';
 let raceIntro=null;
 const startClockEnabled=sportEnabled&&careerParams.get('clock')!=='0';
-const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_PIT_END=INTRO_LINEUP+INTRO_PIT,INTRO_ENTRY=L===150?31:26,INTRO_END=INTRO_PIT_END+INTRO_ENTRY;
+const PIT_REAR_OFFSET=56,PIT_REAR_LIMIT=L+112;
+const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_PIT_END=INTRO_LINEUP+INTRO_PIT,INTRO_ENTRY=L===150?35:31,INTRO_END=INTRO_PIT_END+INTRO_ENTRY;
 function introActive(){return !!raceIntro&&!raceIntro.done;}
 function resetRaceIntro(){raceIntro=sequenceEnabled?{elapsed:0,done:false}:null;}
 function stepRaceIntro(state,dt){state.elapsed=Math.min(INTRO_END,state.elapsed+Math.max(0,dt));if(state.elapsed>=INTRO_END)state.done=true;return state;}
@@ -608,7 +609,7 @@ function finishRaceIntro(){if(!raceIntro||raceIntro.carry)return;const natural=r
 // Staged pit departure, independent of the actual simulation and start result.
 function pitBoatPose(b,t){
  const delay=(b.id-1)*.17,local=clamp(t-INTRO_LINEUP-delay,0,INTRO_PIT-delay),duration=INTRO_PIT-delay;
- const x=-84.5+(b.id-1)*11-(L-85),z=-43.2;
+ const x=-84.5+(b.id-1)*11-(L-85)-PIT_REAR_OFFSET,z=-43.2;
  // Boats wait just off the boarding apron, then accelerate smoothly into open water.
  const ramp=.95,a=local<ramp?local*local/(2*ramp):local-ramp*.5;
  const speed=3.1*Math.min(1,local/ramp),dist=3.1*a;
@@ -624,7 +625,7 @@ function entryHermite(a,b,q,d){
 }
 function entryBoatPose(b,t){
  const d=b.id-3.5,first=pitBoatPose(b,INTRO_PIT_END);
- const shift=L-85,keys=[{t:0,x:first.x,z:first.z,vx:0,vz:first.v},{t:5,x:-76+d*9-shift,z:-22,vx:-5,vz:0},{t:13,x:-124-shift,z:d*7,vx:0,vz:4.5},{t:18,x:-118-shift,z:18+d*5.8,vx:3,vz:1.5},{t:23,x:-90-shift,z:b.z,vx:7,vz:0},{t:INTRO_ENTRY,x:b.x,z:b.z,vx:b.v,vz:0}];
+ const shift=L-85+PIT_REAR_OFFSET,keys=[{t:0,x:first.x,z:first.z,vx:0,vz:first.v},{t:5,x:-76+d*9-shift,z:-22,vx:-5,vz:0},{t:13,x:-124-shift,z:d*7,vx:0,vz:4.5},{t:18,x:-118-shift,z:18+d*5.8,vx:3,vz:1.5},{t:23,x:-90-shift,z:b.z,vx:7,vz:0},{t:INTRO_ENTRY,x:b.x,z:b.z,vx:b.v,vz:0}];
  t=clamp(t,0,INTRO_ENTRY);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;const a=keys[i-1],c=keys[i],p=entryHermite(a,c,(t-a.t)/(c.t-a.t),c.t-a.t);
  const speed=Math.hypot(p.vx,p.vz),yaw=Math.atan2(p.vz,p.vx),handoff=smooth(INTRO_ENTRY-2.5,INTRO_ENTRY,t),onset=smooth(0,.75,t);
  const rate=clamp((p.vx*p.az-p.vz*p.ax)/Math.max(.01,speed*speed),-1.4,1.4)*onset*(1-handoff);
@@ -664,7 +665,7 @@ function introCameraFrame(f,aspect){
  const position={x:cx-4,y:radius*.65,z:cz+radius*.85};
  return{position,target,fov:60};
 }
-function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?'6艇が水面へ出発':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?'枠なり進入（試作） ／ 1・2・3・4・5・6':own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
+function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?'2マーク後方のピットから6艇が出発':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?'枠なり進入（試作） ／ 1・2・3・4・5・6':own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
  const official=b=>Number.isFinite(b.st)&&b.st>=0&&b.st<1;
@@ -1258,7 +1259,7 @@ const rt=new THREE.WebGLRenderTarget(640,360,{minFilter:THREE.LinearFilter,magFi
 const reflectedCam=new THREE.PerspectiveCamera(),refMat=new THREE.Matrix4(),refDir=new THREE.Vector3(),refLook=new THREE.Vector3();
 const clipPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.025);
 // One small world-space disturbance map shared by all six boats.
-const wakeHalfX=L+75,wakeWaterCanvas=document.createElement('canvas');wakeWaterCanvas.width=Math.round(wakeHalfX*3.2);wakeWaterCanvas.height=205;
+const wakeHalfX=L+125,wakeWaterCanvas=document.createElement('canvas');wakeWaterCanvas.width=Math.round(wakeHalfX*3.2);wakeWaterCanvas.height=205;
 const wakeWaterCtx=wakeWaterCanvas.getContext('2d');
 const wakeWaterTex=new THREE.CanvasTexture(wakeWaterCanvas);wakeWaterTex.minFilter=THREE.LinearFilter;wakeWaterTex.magFilter=THREE.LinearFilter;wakeWaterTex.generateMipmaps=false;
 let wakeWaterRace=null,wakeWaterTime=-Infinity,wakeWaterActive=false,waterStatus='';
@@ -1352,7 +1353,7 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`});
-const water=new THREE.Mesh(new THREE.PlaneGeometry(400+2*(L-85),400),waterMat);water.rotation.x=-Math.PI/2;scene.add(water);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(2*(L+145),400),waterMat);water.rotation.x=-Math.PI/2;scene.add(water);
 // Raised cyan racing-line dots are advisory only; never drive the player.
 const turnGuideDots=new THREE.Group(),guideDotGeo=new THREE.SphereGeometry(.20,8,6),guideDotMat=new THREE.MeshBasicMaterial({color:0x6ef0ff,transparent:true,opacity:.86,depthWrite:false});
 for(let i=0;i<65;i++)turnGuideDots.add(new THREE.Mesh(guideDotGeo,guideDotMat));
@@ -1447,7 +1448,7 @@ const arenaWindow=new THREE.MeshStandardMaterial({color:0x536875,emissive:0xb8dc
 const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  const concrete=mat(0xb5bfc1),asphalt=mat(0x535e65),panel=mat(0xe5e8e6),blue=mat(0x153c66),black=mat(0x29343b),steel=mat(0x9cabb1),red=mat(0xe94233),yellow=mat(0xe4b628),leaf=mat(0x49734e),ground=mat(0x87948a),seat=mat(0x437faa),orange=mat(0xb78a51),skin=mat(0xc2a48c),crowd=[panel,standMat,blue,orange,black];
  venueSurface(concrete,'concrete');venueSurface(asphalt,'asphalt');venueSurface(panel,'panel');
- let pitBatch=false;const venueX=x=>pitBatch?x-(L-85):x*(L/85),venueW=w=>pitBatch?w:w*(L/85);
+ let pitBatch=false;const venueX=x=>pitBatch?x-(L-85)-PIT_REAR_OFFSET:x*(L/85),venueW=w=>pitBatch?w:w*(L/85);
  function add(w,h,d,m,x,y,z){if(!sportEnabled&&(m===arenaCyan||m===arenaAmber||m===arenaWindow))return;if(!batch.has(m))batch.set(m,[]);batch.get(m).push([venueW(w),h,d,venueX(x),y,z]);}
  function label(str,w,h,x,y,z,ry=0){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#123b64';c.fillRect(0,0,512,128);c.fillStyle='#f5faff';c.font='bold 56px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(str,256,64,480);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(venueW(w),h),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(venueX(x),y,z);mesh.rotation.y=ry;venue.add(mesh);}
  // Turn marks retain their original world coordinates; the boom stays within the infield.
@@ -1467,7 +1468,8 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
   for(let x=-132;x<=132;x+=11){add(9.7,.12,.07,arenaCyan,x,.88,z-side*3.20);add(.45,.11,.09,arenaAmber,x+5.15,.88,z-side*3.20);}
   add(280,.10,.25,black,0,.10,z-side*3.13);add(280,.05,.18,steel,0,1.17,z-side*1.9);
   for(let x=-132;x<=132;x+=8.5){add(.60,.06,.38,black,x,1.18,z-side*1.8);add(.12,.85,.12,steel,x,1.55,z+side*2.5);}
-  add(5,2.4,101,concrete,side*143,-.25,0);add(5,.22,101,asphalt,side*143,1.06,0);add(.35,.55,100,panel,side*140.35,1.3,0);
+  const wallX=side<0?-PIT_REAR_LIMIT/(L/85):143;add(5/(L/85),2.4,101,concrete,wallX,-.25,0);add(5/(L/85),.22,101,asphalt,wallX,1.06,0);add(.35/(L/85),.55,100,panel,wallX-side*2.65/(L/85),1.3,0);
+  const extension=PIT_REAR_LIMIT-140*(L/85);if(extension>0){const center=-(PIT_REAR_LIMIT+140*(L/85))/2/(L/85),w=extension/(L/85);add(w,2.4,6,concrete,center,-.25,z);add(w,.2,6.4,asphalt,center,1.04,z);add(w,.4,.42,panel,center,1.27,z-side*3.10);add(w,.09,.09,steel,center,2.17,z-side*2.65);add(w,.10,.25,black,center,.10,z-side*3.13);}
  }
  // Main grandstand: concrete decks, tiered seating, viewing galleries and overhanging roof.
  add(190,1.2,29,concrete,-8,1.1,67);add(190,9.6,13,panel,-8,6.4,76);add(190,1.1,15,blue,-8,4.5,74);
