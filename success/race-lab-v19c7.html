@@ -672,12 +672,38 @@ function aerialFrame(r,aspect){aspect=clamp(aspect,.65,3);let side=aerialSide(r.
 for(let p of points){let v=aerialProject(p,position,target,aspect,90);need=Math.max(need,Math.abs(v.x),Math.abs(v.y));}
 let fov=clamp(2*Math.atan(need*1.19)*180/Math.PI,47,85);return{position,target,fov,side,points};}
 
+// Broadcast-only camera stations. Fit the six hulls and current turn mark, even on portrait screens.
+function telecastFrame(r,aspect){
+ aspect=clamp(aspect,.38,4);const boats=r.boats.filter(b=>!b.done),pack=boats.length?boats:r.boats,lead=pack.reduce((a,b)=>b.s>a.s?b:a),s=lead.s;
+ const cx=pack.reduce((a,b)=>a+b.x,0)/pack.length,cz=pack.reduce((a,b)=>a+b.z,0)/pack.length;
+ let kind='lapChase',mark=null,position,target={x:cx,y:1.1,z:cz};
+ if(r.lapDemo?.complete||s>LAP-45){kind='lapFinish';position={x:0,y:39,z:82};}
+ else if(r.t<1.0){kind='lapStart';position={x:-20,y:40,z:84};}
+ else if(s>=L-40&&s<L+ARC+30||s>=3*L+ARC-40&&s<3*L+2*ARC+30){
+  kind='lapTurn';mark=s<2*L+ARC?L:-L;
+  position={x:mark+Math.sign(mark)*67,y:39,z:mark>0?20:-20};
+  target={x:lerp(cx,mark,.24),y:1,z:cz*.76};
+ }else{
+  // On the back straight look from the infield toward the pit and scoreboard.
+  const home=cz>=0;
+  position={x:clamp(cx,-100,100)+(home?-14:14),y:home?32:23,z:home?78:15};
+ }
+ const points=[];for(const b of pack)for(const dx of [-3.1,3.1])for(const dz of [-2.1,2.1])for(const y of [0,3.0])points.push({x:b.x+dx,y,z:b.z+dz});
+ if(mark!==null)for(const dx of [-2.5,2.5])for(const dz of [-2.5,2.5])points.push({x:mark+dx,y:2.8,z:dz});
+ function required(){let need=0;for(const p of points){const v=aerialProject(p,position,target,aspect,90);if(v.depth<=.5)return Infinity;need=Math.max(need,Math.abs(v.x),Math.abs(v.y));}return need;}
+ // Move out along the optical axis if necessary rather than using a distorted ultra-wide lens.
+ let need=required();for(let i=0;i<12&&need>Math.tan(64*Math.PI/360)*.82;i++){
+  position={x:target.x+(position.x-target.x)*1.16,y:target.y+(position.y-target.y)*1.16,z:target.z+(position.z-target.z)*1.16};need=required();
+ }
+ const fov=clamp(2*Math.atan(need/.82)*180/Math.PI,27,68);
+ return{kind,mark,position,target,fov,points};
+}
 // Rider-eye camera uses the same YXZ hull transform as the visual model.
 function povLocalToWorld(b,p){let [x,y,z]=p,cr=Math.cos(b.pitch),sr=Math.sin(b.pitch),cx=Math.cos(b.roll),sx=Math.sin(b.roll),cy=Math.cos(-b.yaw),sy=Math.sin(-b.yaw);let x1=cr*x-sr*y,y1=sr*x+cr*y,z1=z,y2=cx*y1-sx*z1,z2=sx*y1+cx*z1;return{x:b.x+cy*x1+sy*z2,y:b.y-.16+y2,z:b.z-sy*x1+cy*z2};}
 function riderEyeFrame(b,aspect){const p=riderPose(b),eye=povLocalToWorld(b,[p.head[0]+.17,p.head[1]+.035,p.head[2]]),look=route(b.s+clamp(b.v*.62,7,16),b.command),ahead=Math.atan2(look.z-b.z,look.x-b.x),anticipate=clamp(wrap(ahead-b.yaw),-.50,.50),slip=clamp(wrap(b.course-b.yaw),-.30,.30),heading=wrap(b.yaw+anticipate*.72+slip*.12),tilt=clamp(-.17+b.pitch*.30,-.24,-.08),roll=clamp(b.roll*.50,-.16,.16),ct=Math.cos(tilt),dir={x:Math.cos(heading)*ct,y:Math.sin(tilt),z:Math.sin(heading)*ct},up={x:-Math.sin(heading)*Math.sin(roll),y:Math.cos(roll),z:Math.cos(heading)*Math.sin(roll)};let fov=clamp(66+Math.max(0,1.35-aspect)*16,66,78);return{eye,dir,up,fov,heading,tilt,roll,target:{x:eye.x+dir.x*18,y:eye.y+dir.y*18,z:eye.z+dir.z*18}};}
 
 async function setup3d(){try{const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9e2);scene.fog=new THREE.Fog(0x9dc9e2,110,350);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9e2);scene.fog=new THREE.Fog(0x9dc9e2,125,370);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('three').appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(52,1,.1,450);scene.add(new THREE.HemisphereLight(0xe8f6ff,0x496b7e,2.4));let sun=new THREE.DirectionalLight(0xfff2d4,2);sun.position.set(-50,80,30);scene.add(sun);const hemi=scene.children.find(o=>o.isHemisphereLight);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65}),white=mat(0xf1f1ee),dark=mat(0x233744),gray=mat(0x667b8c),colors=[0xf3f5f5,0x24272d,0xed3844,0x2679ef,0xffce27,0x35bd70];function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
@@ -790,6 +816,13 @@ function animateRider(model,b){let p=riderPose(b),r=model.rig;r.hips.position.se
 // Small generated environment texture, no external assets. PMREM prefilters for glossy hull/helmet.
 try{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d'),gradient=g.createLinearGradient(0,0,0,256);gradient.addColorStop(0,'#b8cce0');gradient.addColorStop(.42,'#edf3fa');gradient.addColorStop(.53,'#68869a');gradient.addColorStop(1,'#233848');g.fillStyle=gradient;g.fillRect(0,0,512,256);g.fillStyle='#ffffff';g.fillRect(34,52,100,12);g.fillRect(294,65,106,10);const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromEquirectangular(t);scene.environment=env.texture;t.dispose();pmrem.dispose();}catch(e){console.warn('environment fallback',e);}
 const models=Array.from({length:6},(_,i)=>makeHull(i));
+// Soft local occlusion under each hull; one shared texture, not expensive full-scene shadow maps.
+const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=128;const shadowCtx=shadowCanvas.getContext('2d'),shadowGradient=shadowCtx.createRadialGradient(64,64,7,64,64,64);
+shadowGradient.addColorStop(0,'rgba(7,18,24,.88)');shadowGradient.addColorStop(.48,'rgba(7,18,24,.49)');shadowGradient.addColorStop(1,'rgba(7,18,24,0)');shadowCtx.fillStyle=shadowGradient;shadowCtx.fillRect(0,0,128,128);
+const hullShadowTex=new THREE.CanvasTexture(shadowCanvas),hullShadowGeo=new THREE.PlaneGeometry(5.6,2.6);hullShadowGeo.rotateX(-Math.PI/2);
+const hullShadows=models.map(()=>{const mesh=new THREE.Mesh(hullShadowGeo,new THREE.MeshBasicMaterial({map:hullShadowTex,transparent:true,depthWrite:false,opacity:.48,toneMapped:false}));mesh.renderOrder=1;scene.add(mesh);return mesh;});
+function updateHullShadows(boats){for(let i=0;i<6;i++){const b=boats[i],m=hullShadows[i];m.visible=!b.done;m.position.set(b.x,.022,b.z);m.rotation.y=-b.yaw;m.material.opacity=clamp((night?.36:.57)-Math.max(0,b.y-.16)*.55,.12,.57);m.scale.set(1+Math.max(0,b.y)*.12,1,1+Math.max(0,b.y)*.24);}}
+
 // Promotional-only props. A distinct pilot is visible as the hull rider is hidden.
 function makePVRescueProps(){
  const pilot=new THREE.Group(),suit=mat(0xe4e9ed),jacket=mat(0xff8a24),boot=mat(0x182c3b),glass=mat(0x172c43);
@@ -1025,12 +1058,13 @@ function chooseTier(now,frameMs){if(lastMode!==graphicsMode){lastMode=graphicsMo
 let reflectFrame=0,qualityFallback=false,lastRender=0,lastNight=null,shot=null,holdUntil=-99,lastRace=null;const aim=new THREE.Vector3(),pos=new THREE.Vector3(),smoothAim=new THREE.Vector3();
 let reflectionKey='';function reflectPass(){const key=[night,fireworksEnabled,reflectionEnabled,lastShot,lastAerialSide,actualTier].join('|');if(key!==reflectionKey){reflectionKey=key;reflectFrame=0;}if(!reflectionEnabled||qualityFallback){waterMat.uniforms.mixRef.value=0;return;}if(reflectFrame++%GRAPHICS[actualTier].interval)return;
  reflectedCam.copy(camera);reflectedCam.position.copy(camera.position);reflectedCam.position.y*=-1;camera.getWorldDirection(refDir);refDir.y*=-1;reflectedCam.up.copy(camera.up);reflectedCam.up.y*=-1;refLook.copy(reflectedCam.position).add(refDir);reflectedCam.lookAt(refLook);reflectedCam.updateMatrixWorld(true);refMat.multiplyMatrices(reflectedCam.projectionMatrix,reflectedCam.matrixWorldInverse);
- const previous=renderer.getRenderTarget(),planes=renderer.clippingPlanes,fireScreen=fireMat.uniforms.screen.value;fireMat.uniforms.screen.value=rt.height;water.visible=false;spray.visible=false;for(const w of wakes)w.mesh.visible=false;
+ const previous=renderer.getRenderTarget(),planes=renderer.clippingPlanes,fireScreen=fireMat.uniforms.screen.value;fireMat.uniforms.screen.value=rt.height;water.visible=false;spray.visible=false;for(const w of wakes)w.mesh.visible=false;const shadowVisibility=hullShadows.map(m=>m.visible);for(const m of hullShadows)m.visible=false;
  try{renderer.clippingPlanes=[clipPlane];renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,reflectedCam);waterMat.uniforms.mixRef.value=1;}catch(e){qualityFallback=true;waterMat.uniforms.mixRef.value=0;console.warn('reflection fallback',e);}
- finally{fireMat.uniforms.screen.value=fireScreen;renderer.setRenderTarget(previous);renderer.clippingPlanes=planes;water.visible=true;spray.visible=true;for(const w of wakes)w.mesh.visible=true;}
+ finally{fireMat.uniforms.screen.value=fireScreen;renderer.setRenderTarget(previous);renderer.clippingPlanes=planes;water.visible=true;spray.visible=true;for(const w of wakes)w.mesh.visible=true;hullShadows.forEach((m,i)=>m.visible=shadowVisibility[i]);}
 }
-function applyLighting(){if(lastNight===night)return;lastNight=night;scene.background.set(night?0x081526:0x9dc9e2);scene.fog.color.copy(scene.background);hemi.intensity=night?1.15:2.4;sun.intensity=night?.65:2;renderer.toneMappingExposure=night?1.27:1.06;lampMat.emissiveIntensity=night?3.1:.15;glassMat.emissiveIntensity=night?.65:.10;glassMat.envMapIntensity=night?.14:.72;for(const l of floodLights)l.intensity=night?1800:0;waterMat.uniforms.night.value=night?1:0;}
+function applyLighting(){if(lastNight===night)return;lastNight=night;scene.background.set(night?0x081526:0x9dc9e2);scene.fog.color.copy(scene.background);hemi.intensity=night?1.15:1.68;sun.intensity=night?.65:2.45;renderer.toneMappingExposure=night?1.27:1.05;lampMat.emissiveIntensity=night?3.1:.15;glassMat.emissiveIntensity=night?.65:.10;glassMat.envMapIntensity=night?.14:.72;for(const l of floodLights)l.intensity=night?1800:0;waterMat.uniforms.night.value=night?1:0;}
 function directCamera(){
+ if(oneLapDemo&&!manualLap){const f=telecastFrame(race,camera.aspect);camera.near=.1;camera.up.set(0,1,0);camera.position.set(f.position.x,f.position.y,f.position.z);camera.lookAt(f.target.x,f.target.y,f.target.z);camera.fov=f.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);shot={kind:f.kind,focus:race.boats[race.playerIndex]};lastShot=f.kind+String(f.mark);$('shotLabel').textContent=shotNames[f.kind];$('liveLine').textContent=race.lapDemo?.complete?'全6艇・1周完了':race.t<0?'スタートまで '+(-race.t).toFixed(1)+'秒':f.kind==='lapTurn'?'ターンマークの攻防':orderRace(race)[0].id+'号艇が先頭';return;}
  if(promoPV&&pv.scene){
   const f=pvFrame(pv),b=f.victim,p=f.own,eye=riderEyeFrame(p,camera.aspect);
   camera.near=.065;camera.up.set(0,1,0);
@@ -1072,7 +1106,7 @@ let lastW=0,lastH=0;render3d=()=>{let w=$('three').clientWidth,h=$('three').clie
 const pvVisual=promoPV?pvFrame(pv):null,visualTime=pvVisual?pv.scene.t+pv.elapsed:race.t;
 const histories=(pvVisual?pvWakeHistory(pv,race):race.boats.map((b,i)=>fxPath(b,race.wakeTrail[i],race.t))).map(fxMotionHistory);
 for(let j=0;j<6;j++){const boat=pvVisual?pvVisual.boats[j]:race.boats[j],model=models[j];model.g.visible=!!(pvVisual&&boat.id===PV_VICTIM)||!boat.done;model.g.position.set(boat.x,boat.y-.16,boat.z);model.g.rotation.set(boat.roll,-boat.yaw,boat.pitch,'YXZ');animateRider(model,boat);if(promoPV)model.rider.visible=!(pvVisual&&boat.id===PV_VICTIM&&pvVisual.pilot.visible);model.motor.rotation.y=boat.steer*.35;model.prop.rotation.x=pvVisual&&boat.id===PV_VICTIM?pv.scene.t*36+36*.56*(1-Math.exp(-pvVisual.t/.56)):visualTime*36;renderWake(j,histories[j],visualTime);}
-updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();applyLighting();updateSpray(histories,visualTime);directCamera();waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderer.render(scene,camera);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
+updateHullShadows(pvVisual?pvVisual.boats:race.boats);updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();applyLighting();updateSpray(histories,visualTime);directCamera();waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderer.render(scene,camera);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
 if(perfFrameActive&&ms>0&&ms<1000){perfRows.push({ms,cpu:performance.now()-perfTickStart,tier:actualTier,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wake:wakes.reduce((n,w)=>n+w.count,0),slots:6*FX_TIERS[actualTier].spray+IMPACT_SLOTS,fire:fireCount,width:renderer.domElement.width,height:renderer.domElement.height});if(perfRows.length>600)perfRows.shift();if(now-perfLast>750){perfLast=now;let p=fxPerfSummary(perfRows);$('perfStats').textContent=p.n+'フレーム / 平均 '+p.fps.toFixed(1)+' FPS / フレーム間隔p95 '+p.p95.toFixed(1)+'ms / CPU側p95 '+p.cpu95.toFixed(1)+'ms / 33.3ms超 '+p.slow.toFixed(1)+'% / 泡頂点 '+perfRows.at(-1).wake;}}
 $('quality').textContent='反射：'+(!reflectionEnabled?'OFF':qualityFallback?'簡易':'自動');};$('load3d').hidden=true;
 }catch(e){console.warn(e);$('load3d').textContent='3Dを利用できません。右側の解析図は動作します。';}}
