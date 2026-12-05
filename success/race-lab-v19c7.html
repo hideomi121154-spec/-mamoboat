@@ -14,7 +14,7 @@
 .sportView .controls button{min-height:34px;font-size:12px;border-radius:5px;font-weight:750}
 .sportView .controls #play{background:linear-gradient(125deg,#e7faff,#72d7fa);border:0;color:#0e2539;min-width:108px}
 .sportView .controls #sportSwitch{display:inline-block;margin-left:auto;background:#112c40;color:#b6d3e4;border:1px solid #5e849b}
-.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportAO):not(#sportWater):not(#sportGrade):not(#sportSwitch){display:none!important}
+.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportAO):not(#sportWater):not(#sportGrade):not(#sportAudio):not(#sportSwitch){display:none!important}
 .sportView:not(.sportDebug) .abilityPanel,.sportView:not(.sportDebug) .views>.pane:nth-child(2),.sportView:not(.sportDebug) .tele,.sportView:not(.sportDebug) main>details,.sportView:not(.sportDebug) main>section,.sportView:not(.sportDebug) main>.note,.sportView:not(.sportDebug) #playresult,.sportView:not(.sportDebug) #result,.sportView:not(.sportDebug) .renderheading{display:none!important}
 .sportView .views{grid-template-columns:1fr}.sportView .views>.pane:first-child{border:1px solid #8bb5cf80;border-radius:12px;background:#0a1b29;box-shadow:0 12px 25px #0005}
 .sportView .views>.pane:first-child .view{width:100%;height:auto;aspect-ratio:16/9;max-height:72vh;min-height:215px}
@@ -427,6 +427,7 @@ const AUDIO_STORAGE='mamo-race-audio-v1';
 function readSoundPreference(){try{return localStorage.getItem(AUDIO_STORAGE)!=='off';}catch{return true;}}
 let soundEnabled=readSoundPreference(),audio=null,audioUnavailable=false,audioUnlocking=false,audioEvents=new Set(),audioLast=-Infinity;
 const AudioCtor=window.AudioContext||window.webkitAudioContext;
+let sportAudioRequested=new URLSearchParams(location.search).get('audio')!=='0';
 function soundUI(){
  const on=soundEnabled&&!!AudioCtor&&!audioUnavailable;
  for(const id of ['soundToggle']){
@@ -450,7 +451,12 @@ function makeRaceAudio(){
  let prev=0;for(let i=0;i<d.length;i++){const v=Math.random()*2-1;prev=.78*prev+.22*v;d[i]=prev*.7+v*.3;}
  const noise=ctx.createBufferSource();noise.buffer=buffer;noise.loop=true;
  const waterFilter=ctx.createBiquadFilter();waterFilter.type='bandpass';waterFilter.frequency.value=850;waterFilter.Q.value=.72;noise.connect(waterFilter);waterFilter.connect(water);noise.start();
- return {ctx,master,engine,water,rival,fx,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter,noiseBuffer:buffer,shots:new Set()};
+ // Extra layers reuse the same noise buffer and fixed oscillator bank; no per-frame node creation.
+ const mechanical=ctx.createGain(),mechanicalFilter=ctx.createBiquadFilter();mechanical.gain.value=0;mechanicalFilter.type='bandpass';mechanicalFilter.frequency.value=1450;mechanicalFilter.Q.value=.85;noise.connect(mechanicalFilter);mechanicalFilter.connect(mechanical);mechanical.connect(master);
+ const spray=ctx.createGain(),sprayFilter=ctx.createBiquadFilter();spray.gain.value=0;sprayFilter.type='highpass';sprayFilter.frequency.value=1800;noise.connect(sprayFilter);sprayFilter.connect(spray);spray.connect(master);
+ const rivals=Array.from({length:5},()=>{const gain=ctx.createGain(),filter=ctx.createBiquadFilter();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=700;filter.Q.value=.65;const tone=osc('sawtooth',95,.42,filter),upper=osc('triangle',190,.26,filter);filter.connect(gain);let pan=null;if(ctx.createStereoPanner){pan=ctx.createStereoPanner();gain.connect(pan);pan.connect(master);}else gain.connect(master);return{gain,filter,tone,upper,pan};});
+ return {ctx,master,engine,water,rival,fx,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter,mechanical,mechanicalFilter,spray,sprayFilter,rivals,noiseBuffer:buffer,shots:new Set()};
+
 }
 function applyAudioMaster(){
  if(audio)setAudioParam(audio.master.gain,soundEnabled&&!document.hidden?.55:0,audio.ctx,.045);
@@ -465,7 +471,7 @@ async function unlockAudio(){
 function stopRaceAudio(){
  audioEvents.clear();audioLast=-Infinity;
  if(!audio)return;
- for(const g of [audio.engine,audio.water,audio.rival])setAudioParam(g.gain,0,audio.ctx,.045);
+ for(const g of [audio.engine,audio.water,audio.rival,audio.mechanical,audio.spray,...audio.rivals.map(v=>v.gain)])setAudioParam(g.gain,0,audio.ctx,.045);
  for(const shot of audio.shots){try{shot.stop();}catch{}}audio.shots.clear();
 }
 function toggleSound(){
@@ -509,8 +515,33 @@ function soundCue(kind){
 }
 function audioOnce(key,cue){if(audioEvents.has(key))return;audioEvents.add(key);soundCue(cue);}
 
-function updateGameAudio(now){const scene=promoPV?pvFrame(pv):null,boats=scene?scene.boats:race.boats;let p=boats[race.playerIndex];if(playing&&!promoPV){if(race.t<0)audioOnce('count'+Math.ceil(-race.t),'count');else audioOnce('start','start');const opportunity=playerChance(race);if(opportunity?.kind==='turn')audioOnce('turnChance'+(opportunity.index??0),'chance');if(p.st!==null&&p.st<0)audioOnce('flying','flying');if(p.done)audioOnce('finish','finish');}
-if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v/5,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*13,ctx);}}
+// Read-only synthesis parameters derived from physics; frequencies are illustrative, not measured motor RPM.
+function sportAudioFrame(boats,ownIndex,active){
+ const p=boats[ownIndex],speed=clamp(p.v/29,0,1.2),throttle=clamp(p.throttle??.45,0,1),turn=clamp(Math.abs(p.r??p.yawRate??0)/.9,0,1),slip=clamp(Math.abs(wrap(p.yaw-p.course))/.35,0,1),wake=clamp(p.wake??0,0,1);
+ const rpm=55+speed*78+throttle*46,load=throttle*(.3+.7*speed),gain=active?1:0;
+ const main={rpm,engine:gain*(.045+.070*speed+.065*load),filter:420+speed*680+throttle*1020,mechanical:gain*(.012+.035*load),mechanicalFreq:900+rpm*7,water:gain*(.018+.088*speed+.042*turn+.018*wake),waterFreq:550+speed*1150+turn*480,spray:gain*speed*(.012+.052*turn+.025*slip+.015*wake),sprayFreq:1250+speed*1050};
+ const heading=p.course,fx=Math.cos(heading),fz=Math.sin(heading),pvx=p.v*fx,pvz=p.v*fz;
+ const rivals=boats.filter((_,i)=>i!==ownIndex).map(b=>{
+  const dx=b.x-p.x,dz=b.z-p.z,d=Math.max(.1,Math.hypot(dx,dz)),along=(dx*fx+dz*fz)/d,side=(-dx*fz+dz*fx)/d;
+  const bvx=b.v*Math.cos(b.course),bvz=b.v*Math.sin(b.course),radial=((bvx-pvx)*dx+(bvz-pvz)*dz)/d;
+  const doppler=clamp(343/(343+radial),.88,1.14),v=clamp(b.v/29,0,1.2),th=clamp(b.throttle??.45,0,1),falloff=1/(1+(d/13)**2),audible=1-smooth(35,75,d);
+  return{id:b.id,gain:active&&!b.done?.059*falloff*audible*(.4+.6*clamp(b.v/12,0,1)):0,frequency:(55+78*v+46*th)*doppler,filter:240+1350*falloff,pan:clamp(side*(.72+.28*Math.abs(along)),-.92,.92)};
+ });
+ const total=rivals.reduce((s,b)=>s+b.gain,0),scale=Math.min(1,.14/Math.max(.001,total));for(const b of rivals)b.gain*=scale;
+ return{main,rivals};
+}
+function applySportAudio(a,frame){
+ const {ctx,engine,water,motorFilter,motor,harmonic,pulse,waterFilter,mechanical,mechanicalFilter,spray,sprayFilter,rivals}=a,{main:m}=frame;
+ const set=(p,v,t=.085)=>setAudioParam(p,v,ctx,t);
+ set(a.rival.gain,0);set(engine.gain,m.engine);set(motor.frequency,m.rpm);set(harmonic.frequency,m.rpm*2.02);set(pulse.frequency,m.rpm*.51);set(motorFilter.frequency,m.filter);
+ set(water.gain,m.water);set(waterFilter.frequency,m.waterFreq);set(mechanical.gain,m.mechanical);set(mechanicalFilter.frequency,m.mechanicalFreq);set(spray.gain,m.spray);set(sprayFilter.frequency,m.sprayFreq);
+ rivals.forEach((voice,i)=>{const b=frame.rivals[i];set(voice.gain.gain,b?.gain??0,.12);if(!b)return;set(voice.tone.frequency,b.frequency,.10);set(voice.upper.frequency,b.frequency*2.01,.10);set(voice.filter.frequency,b.filter);if(voice.pan)set(voice.pan.pan,b.pan,.14);});
+}
+function updateGameAudio(now){const scene=promoPV?pvFrame(pv):null,boats=scene?scene.boats:race.boats;let p=boats[race.playerIndex];if(playing&&!promoPV&&soundEnabled&&audio?.ctx.state==='running'&&!document.hidden){if(race.t<0)audioOnce('count'+Math.ceil(-race.t),'count');else audioOnce('start','start');const opportunity=playerChance(race);if(opportunity?.kind==='turn')audioOnce('turnChance'+(opportunity.index??0),'chance');if(p.st!==null&&p.st<0)audioOnce('flying','flying');if(p.done)audioOnce('finish','finish');}
+if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;
+ if(sportEnabled&&sportAudioRequested&&!promoPV){applySportAudio(audio,sportAudioFrame(boats,race.playerIndex,playing&&!p.done&&!document.hidden&&soundEnabled));return;}
+ for(const g of [audio.mechanical,audio.spray,...audio.rivals.map(v=>v.gain)])setAudioParam(g.gain,0,audio.ctx,.045);
+ let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v/5,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*13,ctx);}}
 function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/270,(h-20)/100),X=x=>w/2+x*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
 function stroke(points,col,width,dash=[]){if(points.length<2)return;c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.setLineDash(dash);c.beginPath();points.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.setLineDash([]);}
 stroke(Array.from({length:241},(_,i)=>route(i*LAP/240)),'#c6d5dd88',1,[4,5]);for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#e84c4c';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();}stroke([{x:0,z:17},{x:0,z:43}],'#ffe18b',2,[3,2]);
@@ -571,6 +602,7 @@ function initSportView(){
  const aoButton=document.createElement('button');aoButton.id='sportAO';aoButton.type='button';aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.onclick=()=>{sportAORequested=!sportAORequested;aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');};switcher.before(aoButton);
  const waterButton=document.createElement('button');waterButton.id='sportWater';waterButton.type='button';waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.onclick=()=>{sportWaterRequested=!sportWaterRequested;waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');};switcher.before(waterButton);
  const gradeButton=document.createElement('button');gradeButton.id='sportGrade';gradeButton.type='button';gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.onclick=()=>{sportGradeRequested=!sportGradeRequested;gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');};switcher.before(gradeButton);
+ const audioButton=document.createElement('button');audioButton.id='sportAudio';audioButton.type='button';audioButton.textContent='音響：'+(sportAudioRequested?'強化':'標準');audioButton.setAttribute('aria-pressed',String(sportAudioRequested));audioButton.onclick=()=>{sportAudioRequested=!sportAudioRequested;audioButton.textContent='音響：'+(sportAudioRequested?'強化':'標準');audioButton.setAttribute('aria-pressed',String(sportAudioRequested));audioLast=-Infinity;if(soundEnabled)void unlockAudio();};switcher.before(audioButton);
  const order=$('sportOrder');for(let i=0;i<6;i++){const root=document.createElement('div'),num=document.createElement('span'),label=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small');root.className='sportBoat';num.className='sportBoatNum';label.className='sportBoatLabel';label.append(name,detail);root.append(num,label);order.append(root);sportCards.push({root,num,name,detail});}
  if(careerLinked){document.querySelector('.controls>p')?.setAttribute('hidden','');}
 }
