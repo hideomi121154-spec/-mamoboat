@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const helpers=h.slice(h.indexOf('function careerRaceDetails('),h.indexOf('function careerSummary('));
+const listener=h.slice(h.indexOf("window.addEventListener('message',e=>{\n const session=career3D"),h.indexOf('function closeRaceScreen(){'));
+const test=new Function('scenario',helpers+`
+let s={month:scenario.month??1,profile:{id:'p'},raceHistory:[],money:0,fans:0,wins:scenario.wins??0,hp:scenario.hp??80,actions:1,traits:[],xp:10,start:35,turn:45,motor:55};
+let listenerFn,writes=0,result=null,stored=JSON.stringify(s);const location={origin:'https://test.example'};const screen={dataset:{}};const $=()=>screen;const window={addEventListener:(k,f)=>listenerFn=f};const localStorage={getItem:()=>scenario.conflict?JSON.stringify({...s,month:s.month+1}):stored,setItem:(k,v)=>{if(scenario.fail)throw Error('storage');writes++;stored=v}};
+function renderCareer3DResult(session,r){result=r;}
+const source={};let career3D={token:'a',month:s.month,playerId:'p',boat:1,frame:{contentWindow:source},settled:false,label:{},back:{}};
+`+listener+`
+const event={data:{type:'mamo-career-race-result-v1',token:'a',boat:1,rank:1,status:null,st:.12,details:{startGrade:'PERFECT',turnGrades:Array(6).fill('PERFECT'),finish:70,reactions:[{name:'天城美海',line:'次も頑張る。'}]},...scenario.data},origin:scenario.origin??location.origin,source:scenario.wrongSource?{}:source};listenerFn(event);listenerFn(event);return {writes,result,month:s.month,xp:s.xp,history:s.raceHistory,label:career3D.label.textContent};`);
+const cases=[['win',{},1,13],['third',{data:{rank:3},hp:5},1,11],['F',{data:{status:'F',rank:null,st:-.03}},1,0],['L',{data:{status:'L',rank:null,st:1.1}},1,0],['incomplete',{data:{status:'不完',rank:null,st:null}},1,0],['old payload',{data:{details:undefined}},1,0],['invalid grade',{data:{details:{startGrade:'PERFECT',turnGrades:['bad']}}},1,0],['wrong boat',{data:{boat:2}},0,0],['invalid F',{data:{status:'F',rank:null,st:.1}},0,0],['wrong origin',{origin:'https://other.example'},0,0],['wrong source',{wrongSource:true},0,0],['conflict',{conflict:true},0,0],['storage fail',{fail:true},0,0],['final month',{month:12},1,13],['new trait',{wins:1},1,13]];
+for(const [label,x,w,xp] of cases){const r=test(x);if(r.writes!==w||r.xp!==10+xp||r.month!==(x.month??1)+w||w&&r.history[0]?.xp!==xp||w&&r.result.xp!==xp||!w&&r.result!==null)throw Error(label+JSON.stringify(r));if(label==='third'&&r.result.hpLoss!==5)throw Error('hp');if(label==='new trait'&&!r.result.newTraits.includes('勝負師'))throw Error('trait');console.log(label,'PASS');}
