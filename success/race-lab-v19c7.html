@@ -826,8 +826,56 @@ function updateFireworks(t){const points=firePoints(t,race.seed,actualTier,night
 // Detailed fictional boat venue; all repeated architectural parts are instanced.
 const venue=new THREE.Group();scene.add(venue);
 const standMat=mat(0x677784),roofMat=mat(0x263e53),glassMat=new THREE.MeshStandardMaterial({color:0x416b80,roughness:.26,metalness:.38,emissive:0x263c45,emissiveIntensity:.10}),lampMat=new THREE.MeshStandardMaterial({color:0xf2f4ff,emissive:0xd6e5ff,emissiveIntensity:1.9});
+// Architectural materials use metre-scale world coordinates so long walls do not stretch textures.
+function venueSurface(material,kind){
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 venueWorld; varying vec2 venueUV;').replace('#include <project_vertex>',`#include <project_vertex>
+  vec4 vp=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+  vp=instanceMatrix*vp;
+  #endif
+  venueWorld=(modelMatrix*vp).xyz;
+  vec3 vn=abs(normal);
+  venueUV=vn.y>.5?venueWorld.xz:vn.x>.5?venueWorld.zy:venueWorld.xy;
+  `);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+  varying vec3 venueWorld; varying vec2 venueUV;
+  float vnHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vnNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vnHash(i),vnHash(i+vec2(1.,0.)),f.x),mix(vnHash(i+vec2(0.,1.)),vnHash(i+1.),f.x),f.y);}
+  float vnJoint(float p,float period,float width){float x=abs(fract(p/period+.5)-.5)*period;float aa=max(.004,fwidth(p));return 1.-smoothstep(width,width+aa,x);}
+  `).replace('#include <color_fragment>',`#include <color_fragment>
+  vec2 uv=venueUV; float footprint=length(fwidth(uv));float fine=1.-smoothstep(.025,.22,footprint);
+  float coarse=vnNoise(uv*.65),grain=vnNoise(uv*38.);
+  `+({
+   concrete:`float joint=max(vnJoint(uv.x,3.4,.018),vnJoint(uv.y,2.1,.012));
+     float stain=vnNoise(vec2(venueWorld.x*.8,venueWorld.z*.8)+venueWorld.y*.13);
+     float wet=1.-smoothstep(.05,.85,venueWorld.y);
+     diffuseColor.rgb*=.91+.16*coarse+.09*fine*(grain-.5);
+     diffuseColor.rgb*=1.-.22*joint-.22*wet*(.6+.4*stain);`,
+   panel:`float joint=max(vnJoint(uv.x,2.4,.011),vnJoint(uv.y,1.25,.008));
+     diffuseColor.rgb*=(.95+.09*coarse)*(1.-.16*joint);`,
+   roof:`float joint=vnJoint(uv.x,.82,.020);diffuseColor.rgb*=(.88+.19*coarse+.05*fine*grain)*(1.-.21*joint);`,
+   asphalt:`diffuseColor.rgb*=.85+.23*coarse+.18*fine*grain;`,
+   glass:`float pane=vnHash(floor(uv/vec2(3.15,2.7)));float edge=max(vnJoint(uv.x,3.15,.022),vnJoint(uv.y,2.7,.015));
+     diffuseColor.rgb*=(.82+.25*pane)*(1.-.38*edge);`
+  }[kind]||''));
+ };
+ material.customProgramCacheKey=()=> 'mamo-venue-v2-'+kind;
+ material.needsUpdate=true;return material;
+}
+// Lightweight original panoramic reflection for windows; no external image dependency.
+function makeVenueSkyReflection(){
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,512);
+ g.addColorStop(0,'#345f8e');g.addColorStop(.38,'#82b6d5');g.addColorStop(.50,'#d8e3e5');g.addColorStop(.54,'#76847c');g.addColorStop(1,'#293d43');c.fillStyle=g;c.fillRect(0,0,1024,512);
+ for(let i=0;i<35;i++){const x=fxHash(i*41)*1024,y=70+fxHash(i*81)*140,rx=24+fxHash(i*12)*65;const cloud=c.createRadialGradient(x,y,0,x,y,rx);cloud.addColorStop(0,'rgba(242,247,250,.55)');cloud.addColorStop(1,'rgba(242,247,250,0)');c.fillStyle=cloud;c.fillRect(x-rx,y-rx,rx*2,rx*2);}
+ c.fillStyle='#586b66';c.beginPath();c.moveTo(0,270);for(let x=0;x<=1024;x+=8)c.lineTo(x,251-21*Math.sin(x*.013)-13*Math.cos(x*.032));c.lineTo(1024,310);c.lineTo(0,310);c.fill();
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.mapping=THREE.EquirectangularReflectionMapping;return tx;
+}
+venueSurface(roofMat,'roof');venueSurface(glassMat,'glass');
+glassMat.envMap=makeVenueSkyReflection();glassMat.envMapIntensity=.72;glassMat.roughness=.25;glassMat.metalness=.32;
 const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();
  const concrete=mat(0xb5bfc1),asphalt=mat(0x535e65),panel=mat(0xe5e8e6),blue=mat(0x153c66),black=mat(0x29343b),steel=mat(0x9cabb1),red=mat(0xe94233),yellow=mat(0xe4b628),leaf=mat(0x49734e),ground=mat(0x87948a),seat=mat(0x437faa),orange=mat(0xb78a51),skin=mat(0xc2a48c),crowd=[panel,standMat,blue,orange,black];
+ venueSurface(concrete,'concrete');venueSurface(asphalt,'asphalt');venueSurface(panel,'panel');
  function add(w,h,d,m,x,y,z){if(!batch.has(m))batch.set(m,[]);batch.get(m).push([w,h,d,x,y,z]);}
  function label(str,w,h,x,y,z,ry=0){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#123b64';c.fillRect(0,0,512,128);c.fillStyle='#f5faff';c.font='bold 56px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(str,256,64,480);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(x,y,z);mesh.rotation.y=ry;venue.add(mesh);}
  // Turn marks retain their original world coordinates; the boom stays within the infield.
@@ -844,6 +892,8 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
  for(const side of [-1,1]){const z=side*49;add(280,2.4,6,concrete,0,-.25,z);add(280,.2,6.4,asphalt,0,1.04,z);add(280,.4,.42,panel,0,1.27,z-side*3.10);
   for(let x=-138;x<=138;x+=3.4){add(.18,1.1,.18,steel,x,1.66,z-side*2.65);add(.60,.72,.25,black,x,.22,z-side*3.13);}
   for(const y of [1.47,2.17])add(280,.09,.09,steel,0,y,z-side*2.65);
+  add(280,.10,.25,black,0,.10,z-side*3.13);add(280,.05,.18,steel,0,1.17,z-side*1.9);
+  for(let x=-132;x<=132;x+=8.5){add(.60,.06,.38,black,x,1.18,z-side*1.8);add(.12,.85,.12,steel,x,1.55,z+side*2.5);}
   add(5,2.4,101,concrete,side*143,-.25,0);add(5,.22,101,asphalt,side*143,1.06,0);add(.35,.55,100,panel,side*140.35,1.3,0);
  }
  // Main grandstand: concrete decks, tiered seating, viewing galleries and overhanging roof.
@@ -856,7 +906,11 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
    if(fxHash(r*113+x*37)>.34){add(.38,.60,.30,crowd[Math.floor(fxHash(r*67+x*19)*crowd.length)],x-.36,y+.39,z);add(.24,.24,.23,skin,x-.36,y+.79,z);}
   }
  }
- for(let x=-100;x<=86;x+=9.5){add(.27,10.2,.36,standMat,x,6.1,51.3);add(.14,3.1,.38,steel,x,9,69.16);add(.17,2.4,.36,steel,x,3,69.16);}
+ for(let x=-100;x<=86;x+=9.5){add(.27,10.2,.36,standMat,x,6.1,51.3);add(.24,.36,17.8,steel,x,11.35,60.2);}
+ for(let x=-101;x<=85;x+=3.15){add(.115,3.1,.32,steel,x,9,69.10);add(.115,2.4,.32,steel,x,3,69.10);}
+ for(const y of [7.48,9,10.52,1.82,4.18])add(190,.115,.24,steel,-8,y,69.10);
+ for(let x=-100;x<=86;x+=6.3){add(2.9,.22,.32,blue,x,7.2,69.18);add(.26,.28,.26,steel,x,11.45,50.8);}
+ add(190,.16,.40,black,-8,11.45,50.2);add(190,.15,.22,steel,-8,11.22,50.05);
  for(let x=-97;x<83;x+=22)for(let r=0;r<7;r++)add(2.2,.10,1.95,panel,x,1.70+r*.72,53+r*2);
  label('MAMO BOAT',29,3.7,-8,10.65,50,Math.PI);label('BOAT RACE',20,2.8,-81,8.9,50,Math.PI);
  // Six-bay pit, boarding apron, bollards.
@@ -874,9 +928,25 @@ const venueStats=(()=>{const batch=new Map(),unit=new THREE.BoxGeometry(1,1,1),d
  for(const side of [-1,1]){add(310,.75,43,ground,0,.8,side*89);for(let i=0;i<22;i++){const x=-148+i*14,z=side*(92+fxHash(i+side*37)*18),ht=3+fxHash(i*17+side)*7;add(8+fxHash(i+12)*4,ht,8,i%3?panel:standMat,x,ht*.5+1,z);add(8,.55,8.2,roofMat,x,ht+1,z);for(let n=0;n<3;n++)add(1.3,1,.18,glassMat,x-2.7+n*2.7,ht*.60+1,z-side*4.05);}
   for(let i=0;i<28;i++){const x=-142+i*10,z=side*(82+fxHash(i*29+side)*5);add(.22,2.5,.22,black,x,2.2,z);add(2.6,2.5,2.8,leaf,x,4,z);}
  }
+ // Service stairs, doors and ventilation grilles add depth to the pit and judges' building.
+ for(let i=0;i<6;i++){const x=-84.5+i*11;add(9.4,.2,.42,steel,x,4.8,-49.05);add(2.8,2.4,.16,standMat,x+2.9,2.25,-61.55);for(let k=0;k<6;k++)add(2.2,.075,.12,steel,x-2.9,3.0+k*.15,-61.55);}
+ for(let x=-6;x<=6;x+=2.4)add(.11,2.8,.22,steel,x,10.2,-51.25);add(14.3,.10,.23,steel,0,10.9,-51.23);
  let instances=0;for(const [material,parts] of batch){const mesh=new THREE.InstancedMesh(unit,material,parts.length);parts.forEach(([w,h,d,x,y,z],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();venue.add(mesh);instances+=parts.length;}
  return{batches:batch.size,instances};
 })();
+// Low-poly but continuous distant ridgelines, with per-vertex terrain color and fog.
+const venueHills=new THREE.Group();scene.add(venueHills);
+for(const side of [-1,1]){
+ const nx=72,nz=22,positions=[],colors=[],indices=[];
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+  const x=-235+i*470/nx,z=118+j*128/nz,edge=Math.sin(Math.PI*j/nz);
+  const ridge=.52+.23*Math.sin(x*.021+side)+.13*Math.sin(x*.054+z*.031)+.10*Math.cos(x*.091-z*.048);
+  const y=1.1+Math.max(0,edge)*Math.max(0,64*ridge+9*Math.sin(z*.08));
+  positions.push(x,y,side*z);const col=new THREE.Color(0x56735b).lerp(new THREE.Color(0x758c7d),clamp((y-7)/45,0,1));col.multiplyScalar(.87+.18*fxHash(i*113+j*71+side));colors.push(col.r,col.g,col.b);
+ }
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;if(side>0)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();venueHills.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
+}
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=1024;venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
 const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex}));venueBoardMesh.position.set(88,14,-53.29);venue.add(venueBoardMesh);
 let venueBoardLast=-Infinity,venueBoardRace=null;
@@ -906,7 +976,7 @@ let reflectionKey='';function reflectPass(){const key=[night,fireworksEnabled,re
  try{renderer.clippingPlanes=[clipPlane];renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,reflectedCam);waterMat.uniforms.mixRef.value=1;}catch(e){qualityFallback=true;waterMat.uniforms.mixRef.value=0;console.warn('reflection fallback',e);}
  finally{fireMat.uniforms.screen.value=fireScreen;renderer.setRenderTarget(previous);renderer.clippingPlanes=planes;water.visible=true;spray.visible=true;for(const w of wakes)w.mesh.visible=true;}
 }
-function applyLighting(){if(lastNight===night)return;lastNight=night;scene.background.set(night?0x081526:0x9dc9e2);scene.fog.color.copy(scene.background);hemi.intensity=night?1.15:2.4;sun.intensity=night?.65:2;renderer.toneMappingExposure=night?1.27:1.06;lampMat.emissiveIntensity=night?3.1:.15;glassMat.emissiveIntensity=night?.65:.10;for(const l of floodLights)l.intensity=night?1800:0;waterMat.uniforms.night.value=night?1:0;}
+function applyLighting(){if(lastNight===night)return;lastNight=night;scene.background.set(night?0x081526:0x9dc9e2);scene.fog.color.copy(scene.background);hemi.intensity=night?1.15:2.4;sun.intensity=night?.65:2;renderer.toneMappingExposure=night?1.27:1.06;lampMat.emissiveIntensity=night?3.1:.15;glassMat.emissiveIntensity=night?.65:.10;glassMat.envMapIntensity=night?.14:.72;for(const l of floodLights)l.intensity=night?1800:0;waterMat.uniforms.night.value=night?1:0;}
 function directCamera(){
  if(promoPV&&pv.scene){
   const f=pvFrame(pv),b=f.victim,p=f.own,eye=riderEyeFrame(p,camera.aspect);
