@@ -583,13 +583,13 @@ let sportBloomRequested=careerParams.get('bloom')!=='0',sportAORequested=careerP
 let sportHudKey='',sportCards=[];
 const sequenceEnabled=sportEnabled&&careerParams.get('sequence')==='1';
 let raceIntro=null;
-const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_END=INTRO_LINEUP+INTRO_PIT;
+const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_PIT_END=INTRO_LINEUP+INTRO_PIT,INTRO_ENTRY=26,INTRO_END=INTRO_PIT_END+INTRO_ENTRY;
 function introActive(){return !!raceIntro&&!raceIntro.done;}
 function resetRaceIntro(){raceIntro=sequenceEnabled?{elapsed:0,done:false}:null;}
 function stepRaceIntro(state,dt){state.elapsed=Math.min(INTRO_END,state.elapsed+Math.max(0,dt));if(state.elapsed>=INTRO_END)state.done=true;return state;}
-function finishRaceIntro(){if(!raceIntro)return;raceIntro.elapsed=INTRO_END;raceIntro.done=true;acc=0;clearManualHeld();audioLast=-Infinity;last=performance.now();}
+function finishRaceIntro(){if(!raceIntro||raceIntro.carry)return;const natural=raceIntro.elapsed>=INTRO_END;raceIntro.carry=natural?race.boats.map(b=>introHistory(b,INTRO_END).slice(0,-1).map(p=>({...p,t:p.t-INTRO_END+race.t}))):[];raceIntro.elapsed=INTRO_END;raceIntro.done=true;acc=0;clearManualHeld();audioLast=-Infinity;last=performance.now();}
 // Staged pit departure, independent of the actual simulation and start result.
-function introBoatPose(b,t){
+function pitBoatPose(b,t){
  const delay=(b.id-1)*.17,local=clamp(t-INTRO_LINEUP-delay,0,INTRO_PIT-delay),duration=INTRO_PIT-delay;
  const x=-84.5+(b.id-1)*11,z=-43.2;
  // Boats wait just off the boarding apron, then accelerate smoothly into open water.
@@ -597,10 +597,37 @@ function introBoatPose(b,t){
  const speed=3.1*Math.min(1,local/ramp),dist=3.1*a;
  return{...b,x,z:z+dist,y:.16+.015*Math.sin(t*2+b.id),yaw:Math.PI/2,course:Math.PI/2,v:speed,u:speed,throttle:local>0?.29:0,steer:0,r:0,yawRate:0,sideV:0,roll:0,pitch:.018*Math.min(1,local/ramp),cgSide:0,cgFore:0,wake:0,done:false};
 }
-function raceIntroFrame(r,t){const q=clamp(t,0,INTRO_END),phase=q<INTRO_LINEUP?'lineup':'pit',boats=r.boats.map(b=>introBoatPose(b,q));return{phase,boats,elapsed:q,progress:q/INTRO_END};}
+// Ordered, non-intersecting fixed-course entry. Actual free-course contest remains a separate future feature.
+function entryHermite(a,b,q,d){
+ const u=clamp(q,0,1),u2=u*u,u3=u2*u,h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+ const pos=(k,v)=>h00*a[k]+h10*d*a[v]+h01*b[k]+h11*d*b[v];
+ const vel=(k,v)=>((6*u2-6*u)*a[k]+(3*u2-4*u+1)*d*a[v]+(-6*u2+6*u)*b[k]+(3*u2-2*u)*d*b[v])/d;
+ const acc=(k,v)=>((12*u-6)*a[k]+(6*u-4)*d*a[v]+(-12*u+6)*b[k]+(6*u-2)*d*b[v])/(d*d);
+ return{x:pos('x','vx'),z:pos('z','vz'),vx:vel('x','vx'),vz:vel('z','vz'),ax:acc('x','vx'),az:acc('z','vz')};
+}
+function entryBoatPose(b,t){
+ const d=b.id-3.5,first=pitBoatPose(b,INTRO_PIT_END);
+ const keys=[{t:0,x:first.x,z:first.z,vx:0,vz:first.v},{t:5,x:-76+d*9,z:-22,vx:-5,vz:0},{t:13,x:-124,z:d*7,vx:0,vz:4.5},{t:18,x:-118,z:18+d*5.8,vx:3,vz:1.5},{t:23,x:-90,z:b.z,vx:7,vz:0},{t:26,x:b.x,z:b.z,vx:b.v,vz:0}];
+ t=clamp(t,0,INTRO_ENTRY);let i=1;while(i<keys.length-1&&t>keys[i].t)i++;const a=keys[i-1],c=keys[i],p=entryHermite(a,c,(t-a.t)/(c.t-a.t),c.t-a.t);
+ const speed=Math.hypot(p.vx,p.vz),yaw=Math.atan2(p.vz,p.vx),handoff=smooth(23.5,INTRO_ENTRY,t),onset=smooth(0,.75,t);
+ const rate=clamp((p.vx*p.az-p.vz*p.ax)/Math.max(.01,speed*speed),-1.4,1.4)*onset*(1-handoff);
+ return{...b,x:p.x,z:p.z,y:lerp(.16+.015*Math.sin((INTRO_PIT_END+t)*2+b.id),b.y,handoff),yaw,course:yaw,v:speed,u:speed,sideV:0,throttle:lerp(clamp(.16+speed*.035,.16,.75),b.throttle,handoff),steer:rate*.55,r:rate,yawRate:rate,roll:rate*.065,pitch:lerp(.018+.025*smooth(5,18,speed),b.pitch,handoff),cgSide:0,cgFore:0,wake:0,done:false};
+}
+function introBoatPose(b,t){return t<=INTRO_PIT_END?pitBoatPose(b,t):entryBoatPose(b,t-INTRO_PIT_END);}
+function raceIntroFrame(r,t){const q=clamp(t,0,INTRO_END),e=q-INTRO_PIT_END,phase=q<INTRO_LINEUP?'lineup':q<INTRO_PIT_END?'pit':e<18?'waiting':e<23?'entry':'approach',boats=r.boats.map(b=>introBoatPose(b,q));return{phase,boats,elapsed:q,progress:q/INTRO_END};}
+const INTRO_PHASE={lineup:['01 / STARTING LINEUP','選手紹介','出走準備'],pit:['02 / PIT OUT','ピットアウト','ピット出発'],waiting:['03 / STANDBY','待機行動','低速航行'],entry:['04 / COURSE ENTRY','進入・整列','コース整列'],approach:['05 / APPROACH','助走開始','加速中']};
+function introPhaseText(f){return INTRO_PHASE[f.phase];}
+function introCarryHistory(b,i,t){const actual=fxPath(b,race.wakeTrail[i],t),carry=raceIntro?.carry?.[i]||[];return [...carry.filter(p=>t-p.t>=0&&t-p.t<=FX_LIFE&&(!actual.length||p.t<actual[0].t-1e-6)),...actual];}
 function introHistory(b,t){const out=[],begin=Math.max(INTRO_LINEUP+(b.id-1)*.17,t-FX_LIFE);for(let at=begin;at<t;at+=.1){const p=introBoatPose(b,at);out.push({t:at,x:p.x-Math.cos(p.yaw)*2,z:p.z-Math.sin(p.yaw)*2,course:p.course,yaw:p.yaw,v:p.v,slip:0});}const p=introBoatPose(b,t);out.push({t,x:p.x-Math.cos(p.yaw)*2,z:p.z-Math.sin(p.yaw)*2,course:p.course,yaw:p.yaw,v:p.v,slip:0});return fxMotionHistory(out);}
-function introCameraFrame(f,aspect){const pit=f.phase==='pit',k=pit?clamp((f.elapsed-INTRO_LINEUP)/INTRO_PIT,0,1):0;const cz=-43.2+10*k;return{position:{x:-57-5*k,y:34+3*k,z:9+9*k},target:{x:-57,y:1.0,z:cz-1},fov:clamp(60+Math.max(0,1.5-aspect)*24,60,88)};}
-function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];panel.querySelector('small').textContent=f.phase==='lineup'?'01 / STARTING LINEUP':'02 / PIT OUT';panel.querySelector('strong').textContent=f.phase==='lineup'?'出走選手紹介':'ピットアウト';panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.elapsed>INTRO_END-1.4?'待機・進入を短縮して助走へ移行':'6艇が水面へ出発';panel.querySelector('i').style.width=(f.progress*100)+'%';}
+function introCameraFrame(f,aspect){
+ aspect=clamp(aspect,.38,4);const cx=f.boats.reduce((s,b)=>s+b.x,0)/6,cz=f.boats.reduce((s,b)=>s+b.z,0)/6;
+ const target={x:cx,y:1,z:cz},spread=Math.max(...f.boats.map(b=>Math.hypot(b.x-cx,b.z-cz)))+4;
+ // Smooth pack-centered tracking; distance scales with the formation rather than cutting between racers.
+ const radius=Math.max(43,spread*1.8/Math.min(aspect,1));
+ const position={x:cx-4,y:radius*.65,z:cz+radius*.85};
+ return{position,target,fov:60};
+}
+function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?'6艇が水面へ出発':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?'枠なり進入（試作） ／ 1・2・3・4・5・6':own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
  const official=b=>Number.isFinite(b.st)&&b.st>=0&&b.st<1;
@@ -615,7 +642,7 @@ function sportSnapshot(r,one){
 }
 function renderSportHUD(){
  if(!sportEnabled)return;
- const d=sportSnapshot(race,oneLapDemo),intro=introActive()?raceIntroFrame(race,raceIntro.elapsed):null;if(intro){d.rank='—';d.phase=intro.phase==='lineup'?'選手紹介':'ピットアウト';d.time='—';d.progress=0;d.rows=[...d.rows].sort((a,b)=>a.id-b.id).map(b=>({...b,detail:intro.phase==='lineup'?'出走準備':'ピット出発'}));}const kmh=Math.round((intro?intro.boats:race.boats)[race.playerIndex].v*3.6);$('sportKmh').textContent=String(kmh);$('sportSpeedFill').style.width=clamp(kmh/105*100,0,100)+'%';
+ const d=sportSnapshot(race,oneLapDemo),intro=introActive()?raceIntroFrame(race,raceIntro.elapsed):null;if(intro){d.rank='—';d.phase=introPhaseText(intro)[1];d.time='—';d.progress=0;d.rows=[...d.rows].sort((a,b)=>a.id-b.id).map(b=>({...b,detail:intro.phase==='entry'||intro.phase==='approach'?b.id+'コース':introPhaseText(intro)[2]}));}const kmh=Math.round((intro?intro.boats:race.boats)[race.playerIndex].v*3.6);$('sportKmh').textContent=String(kmh);$('sportSpeedFill').style.width=clamp(kmh/105*100,0,100)+'%';
  $('sportRank').textContent=d.rank;$('sportLap').textContent=d.lap;$('sportTime').textContent=d.time;$('sportPhase').textContent=d.phase;$('sportProgress').firstElementChild.style.width=(d.progress*100)+'%';
  const key=JSON.stringify(d.rows);if(key===sportHudKey)return;sportHudKey=key;
  d.rows.forEach((b,i)=>{const card=sportCards[i];if(!card)return;card.root.dataset.own=String(b.own);card.num.textContent=b.id;card.num.style.background=COLORS[b.id-1];card.num.style.color=b.id===1||b.id===5?'#132438':'white';card.name.textContent=b.label;card.detail.textContent=b.detail;});
@@ -633,7 +660,7 @@ function initSportView(){
  const waterButton=document.createElement('button');waterButton.id='sportWater';waterButton.type='button';waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.onclick=()=>{sportWaterRequested=!sportWaterRequested;waterButton.setAttribute('aria-pressed',String(sportWaterRequested));waterButton.textContent='水面：'+(sportWaterRequested?'強化':'標準');};switcher.before(waterButton);
  const gradeButton=document.createElement('button');gradeButton.id='sportGrade';gradeButton.type='button';gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.onclick=()=>{sportGradeRequested=!sportGradeRequested;gradeButton.setAttribute('aria-pressed',String(sportGradeRequested));gradeButton.textContent='色彩：'+(sportGradeRequested?'映画調':'標準');};switcher.before(gradeButton);
  const audioButton=document.createElement('button');audioButton.id='sportAudio';audioButton.type='button';audioButton.textContent='音響：'+(sportAudioRequested?'強化':'標準');audioButton.setAttribute('aria-pressed',String(sportAudioRequested));audioButton.onclick=()=>{sportAudioRequested=!sportAudioRequested;audioButton.textContent='音響：'+(sportAudioRequested?'強化':'標準');audioButton.setAttribute('aria-pressed',String(sportAudioRequested));audioLast=-Infinity;if(soundEnabled)void unlockAudio();};switcher.before(audioButton);
- if(sequenceEnabled){const skip=document.createElement('button');skip.id='introSkip';skip.type='button';skip.textContent='助走へ進む';skip.onclick=()=>{void unlockAudio();finishRaceIntro();};switcher.before(skip);const panel=document.createElement('div');panel.id='raceIntroPanel';panel.hidden=true;panel.innerHTML='<small></small><strong></strong><span></span><i></i>';document.querySelector('.view').append(panel);}
+ if(sequenceEnabled){const skip=document.createElement('button');skip.id='introSkip';skip.type='button';skip.textContent='スタート直前へ';skip.onclick=()=>{void unlockAudio();finishRaceIntro();};switcher.before(skip);const panel=document.createElement('div');panel.id='raceIntroPanel';panel.hidden=true;panel.innerHTML='<small></small><strong></strong><span></span><i></i>';document.querySelector('.view').append(panel);}
  const order=$('sportOrder');for(let i=0;i<6;i++){const root=document.createElement('div'),num=document.createElement('span'),label=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small');root.className='sportBoat';num.className='sportBoatNum';label.className='sportBoatLabel';label.append(name,detail);root.append(num,label);order.append(root);sportCards.push({root,num,name,detail});}
  if(careerLinked){document.querySelector('.controls>p')?.setAttribute('hidden','');}
 }
@@ -1463,7 +1490,7 @@ let reflectionKey='';function reflectPass(){const key=[night,fireworksEnabled,re
 }
 function applyLighting(){if(lastNight===night)return;lastNight=night;const accent=sportEnabled&&night;arenaCyan.emissiveIntensity=accent?2.1:0;arenaAmber.emissiveIntensity=accent?1.15:0;arenaWindow.emissiveIntensity=accent?.72:0;waterMat.uniforms.arena.value=accent?1:0;scene.background.set(night?0x081526:0x9dc9e2);scene.fog.color.copy(scene.background);hemi.intensity=night?1.15:1.68;sun.intensity=night?.65:2.45;renderer.toneMappingExposure=night?1.27:1.05;lampMat.emissiveIntensity=night?3.1:.15;glassMat.emissiveIntensity=night?.65:.10;glassMat.envMapIntensity=night?.14:.72;for(const l of floodLights)l.intensity=night?1800:0;waterMat.uniforms.night.value=night?1:0;}
 function directCamera(){
- if(introActive()){const f=raceIntroFrame(race,raceIntro.elapsed),c=introCameraFrame(f,camera.aspect);camera.up.set(0,1,0);camera.near=.1;camera.position.set(c.position.x,c.position.y,c.position.z);camera.lookAt(c.target.x,c.target.y,c.target.z);camera.fov=c.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);shot=null;stableChase=null;lastShot='intro-'+f.phase;lastCamTime=-Infinity;$('shotLabel').textContent=f.phase==='lineup'?'出走選手':'ピットアウト';$('liveLine').textContent='スタート前';return;}
+ if(introActive()){const f=raceIntroFrame(race,raceIntro.elapsed),c=introCameraFrame(f,camera.aspect);camera.up.set(0,1,0);camera.near=.1;camera.position.set(c.position.x,c.position.y,c.position.z);camera.lookAt(c.target.x,c.target.y,c.target.z);camera.fov=c.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);shot=null;stableChase=null;lastShot='intro-'+f.phase;lastCamTime=-Infinity;$('shotLabel').textContent=introPhaseText(f)[1];$('liveLine').textContent='スタート前';return;}
  if(oneLapDemo&&!manualLap&&!sportChase){const f=telecastFrame(race,camera.aspect);camera.near=.1;camera.up.set(0,1,0);camera.position.set(f.position.x,f.position.y,f.position.z);camera.lookAt(f.target.x,f.target.y,f.target.z);camera.fov=f.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);shot={kind:f.kind,focus:race.boats[race.playerIndex]};lastShot=f.kind+String(f.mark);$('shotLabel').textContent=shotNames[f.kind];$('liveLine').textContent=race.lapDemo?.complete?'全6艇・1周完了':race.t<0?'スタートまで '+(-race.t).toFixed(1)+'秒':f.kind==='lapTurn'?'ターンマークの攻防':orderRace(race)[0].id+'号艇が先頭';return;}
  if(promoPV&&pv.scene){
   const f=pvFrame(pv),b=f.victim,p=f.own,eye=riderEyeFrame(p,camera.aspect);
@@ -1510,7 +1537,7 @@ let lastShot='',lastCameraMode='',lastCamTime=-Infinity,lastAerialSide=0,fxFrame
 let lastW=0,lastH=0;render3d=()=>{let w=$('three').clientWidth,h=$('three').clientHeight;if(!w||!h)return;const now=performance.now(),ms=lastRender?now-lastRender:16.7;if(perfLastRace!==race){perfRows=[];perfLastRace=race;perfLast=0;}fxFrameMs=ms;chooseTier(now,ms);if(ms>0&&ms<250)fps=fps?fps*.93+1000/ms*.07:1000/ms;lastRender=now;const g=GRAPHICS[actualTier],dpr=Math.min(g.ratio,devicePixelRatio||1,Math.sqrt(6000000/(w*h)));if(w!==lastW||h!==lastH||lastTier!==actualTier||Math.abs(lastDpr-dpr)>.01){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const max=g.ref;rt.setSize(Math.max(64,Math.round(max*Math.min(1,w/h))),Math.max(64,Math.round(max*Math.min(1,h/w))));waterMat.uniforms.reflectionTexel.value.set(1/rt.width,1/rt.height);sprayMat.uniforms.pixelRatio.value=dpr;sprayMat.uniforms.screenHeight.value=h;fireMat.uniforms.screen.value=h*dpr;waterMat.uniforms.detail.value=g.detail;lastW=w;lastH=h;lastTier=actualTier;lastDpr=dpr;reflectFrame=0;}if(now-lastStats>500){lastStats=now;$('renderStats').textContent=renderer.domElement.width+'×'+renderer.domElement.height+' / '+Math.round(fps)+' FPS / '+({low:'軽量',normal:'標準',high:'高画質',ultra:'最高画質'}[actualTier]);}
 const introVisual=introActive()?raceIntroFrame(race,raceIntro.elapsed):null,pvVisual=promoPV?pvFrame(pv):null,visualTime=introVisual?introVisual.elapsed:pvVisual?pv.scene.t+pv.elapsed:race.t;
 const visualBoats=introVisual?introVisual.boats:pvVisual?pvVisual.boats:race.boats;
-const histories=introVisual?race.boats.map(b=>introHistory(b,visualTime)):(pvVisual?pvWakeHistory(pv,race):race.boats.map((b,i)=>fxPath(b,race.wakeTrail[i],race.t))).map(fxMotionHistory);
+const histories=introVisual?race.boats.map(b=>introHistory(b,visualTime)):(pvVisual?pvWakeHistory(pv,race):race.boats.map((b,i)=>introCarryHistory(b,i,race.t))).map(fxMotionHistory);
 for(let j=0;j<6;j++){const boat=visualBoats[j],model=models[j];model.g.visible=!!(pvVisual&&boat.id===PV_VICTIM)||!boat.done;model.g.position.set(boat.x,boat.y-.16,boat.z);model.g.rotation.set(boat.roll,-boat.yaw,boat.pitch,'YXZ');animateRider(model,boat);if(promoPV)model.rider.visible=!(pvVisual&&boat.id===PV_VICTIM&&pvVisual.pilot.visible);model.motor.rotation.y=boat.steer*.35;model.prop.rotation.x=pvVisual&&boat.id===PV_VICTIM?pv.scene.t*36+36*.56*(1-Math.exp(-pvVisual.t/.56)):visualTime*36;renderWake(j,histories[j],visualTime);}
 updateHullShadows(visualBoats);updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();applyLighting();updateWaterDisturbance(histories,visualTime);updateSpray(histories,visualTime);directCamera();waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderSportScene(w,h,dpr,actualTier);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
 if(perfFrameActive&&ms>0&&ms<1000){perfRows.push({ms,cpu:performance.now()-perfTickStart,tier:actualTier,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wake:wakes.reduce((n,w)=>n+w.count,0),slots:6*FX_TIERS[actualTier].spray+IMPACT_SLOTS,fire:fireCount,width:renderer.domElement.width,height:renderer.domElement.height});if(perfRows.length>600)perfRows.shift();if(now-perfLast>750){perfLast=now;let p=fxPerfSummary(perfRows);$('perfStats').textContent=p.n+'フレーム / 平均 '+p.fps.toFixed(1)+' FPS / フレーム間隔p95 '+p.p95.toFixed(1)+'ms / CPU側p95 '+p.cpu95.toFixed(1)+'ms / 33.3ms超 '+p.slow.toFixed(1)+'% / 泡頂点 '+perfRows.at(-1).wake;}}
