@@ -14,7 +14,7 @@
 .sportView .controls button{min-height:34px;font-size:12px;border-radius:5px;font-weight:750}
 .sportView .controls #play{background:linear-gradient(125deg,#e7faff,#72d7fa);border:0;color:#0e2539;min-width:108px}
 .sportView .controls #sportSwitch{display:inline-block;margin-left:auto;background:#112c40;color:#b6d3e4;border:1px solid #5e849b}
-.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportSwitch){display:none!important}
+.sportView:not(.sportDebug) .controls>*:not(#play):not(#restart):not(#soundToggle):not(#manualGuideToggle):not(#night):not(#sportBloom):not(#sportAO):not(#sportSwitch){display:none!important}
 .sportView:not(.sportDebug) .abilityPanel,.sportView:not(.sportDebug) .views>.pane:nth-child(2),.sportView:not(.sportDebug) .tele,.sportView:not(.sportDebug) main>details,.sportView:not(.sportDebug) main>section,.sportView:not(.sportDebug) main>.note,.sportView:not(.sportDebug) #playresult,.sportView:not(.sportDebug) #result,.sportView:not(.sportDebug) .renderheading{display:none!important}
 .sportView .views{grid-template-columns:1fr}.sportView .views>.pane:first-child{border:1px solid #8bb5cf80;border-radius:12px;background:#0a1b29;box-shadow:0 12px 25px #0005}
 .sportView .views>.pane:first-child .view{width:100%;height:auto;aspect-ratio:16/9;max-height:72vh;min-height:215px}
@@ -538,7 +538,7 @@ const requestedBoat=Number(careerParams.get('boat'));
 const careerPlayerIndex=promoPV?1:impactDemo?0:careerLinked&&Number.isInteger(requestedBoat)&&requestedBoat>=1&&requestedBoat<=6?requestedBoat-1:3;
 const sportEnabled=!promoPV&&!impactDemo&&(careerLinked||oneLapDemo||manualPractice||careerParams.get('sport')==='1')&&careerParams.get('lab')!=='1';
 const sportNight=careerParams.get('style')==='night';const sportChase=careerParams.get('view')==='chase';
-let sportBloomRequested=careerParams.get('bloom')!=='0';
+let sportBloomRequested=careerParams.get('bloom')!=='0',sportAORequested=careerParams.get('ao')!=='0';
 let sportHudKey='',sportCards=[];
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
@@ -568,6 +568,7 @@ function initSportView(){
  document.querySelector('header small').textContent=(careerLinked?'サクセス ／ '+careerMonth+'月':oneLapDemo?'1周トライアル':'練習レース')+'　｜　6艇';
  const switcher=document.createElement('button');switcher.id='sportSwitch';switcher.type='button';switcher.textContent='解析画面';switcher.setAttribute('aria-pressed','false');switcher.onclick=()=>{const debug=document.body.classList.toggle('sportDebug');switcher.textContent=debug?'ゲーム画面':'解析画面';switcher.setAttribute('aria-pressed',String(debug));};document.querySelector('.controls').append(switcher);
  const bloomButton=document.createElement('button');bloomButton.id='sportBloom';bloomButton.type='button';bloomButton.textContent='発光：'+(sportBloomRequested?'ON':'OFF');bloomButton.setAttribute('aria-pressed',String(sportBloomRequested));bloomButton.onclick=()=>{sportBloomRequested=!sportBloomRequested;bloomButton.setAttribute('aria-pressed',String(sportBloomRequested));bloomButton.textContent='発光：'+(sportBloomRequested?'ON':'OFF');};switcher.before(bloomButton);
+ const aoButton=document.createElement('button');aoButton.id='sportAO';aoButton.type='button';aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.onclick=()=>{sportAORequested=!sportAORequested;aoButton.setAttribute('aria-pressed',String(sportAORequested));aoButton.textContent='陰影：'+(sportAORequested?'ON':'OFF');};switcher.before(aoButton);
  const order=$('sportOrder');for(let i=0;i<6;i++){const root=document.createElement('div'),num=document.createElement('span'),label=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small');root.className='sportBoat';num.className='sportBoatNum';label.className='sportBoatLabel';label.append(name,detail);root.append(num,label);order.append(root);sportCards.push({root,num,name,detail});}
  if(careerLinked){document.querySelector('.controls>p')?.setAttribute('hidden','');}
 }
@@ -801,18 +802,20 @@ function riderEyeFrame(b,aspect){const p=riderPose(b),eye=povLocalToWorld(b,[p.h
 function bloomPlan(w,h,dpr,tier){
  const scale=Math.min(dpr,Math.sqrt((tier==='normal'?1000000:2200000)/Math.max(1,w*h)));
  const width=Math.max(1,Math.floor(w*scale)),height=Math.max(1,Math.floor(h*scale)),div=tier==='normal'?5:4;
- return{width,height,bw:Math.max(1,Math.ceil(width/div)),bh:Math.max(1,Math.ceil(height/div)),enabled:tier!=='low',strength:tier==='normal'?.28:.36};
+ return{width,height,bw:Math.max(1,Math.ceil(width/div)),bh:Math.max(1,Math.ceil(height/div)),aw:Math.max(1,Math.ceil(width/(tier==='normal'?3:2))),ah:Math.max(1,Math.ceil(height/(tier==='normal'?3:2))),enabled:tier!=='low',strength:tier==='normal'?.28:.36,aoStrength:tier==='normal'?.42:.52};
 }
 async function setup3d(){try{const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9e2);scene.fog=new THREE.Fog(0x9dc9e2,125,370);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('three').appendChild(renderer.domElement);
 // A four-pass, linear-HDR glow. No external postprocessing bundle or extra scene lights.
-let sportBloom=null,bloomUnavailable=false,bloomStatus='';
+let sportBloom=null,bloomUnavailable=false,aoUnavailable=false,bloomStatus='',aoStatus='';
+function aoStatusUI(status){if(aoStatus===status)return;aoStatus=status;const b=$('sportAO');if(b){b.textContent='陰影：'+status;b.setAttribute('aria-pressed',String(sportAORequested));}}
 function bloomStatusUI(status){if(bloomStatus===status)return;bloomStatus=status;const b=$('sportBloom');if(b){b.textContent='発光：'+status;b.setAttribute('aria-pressed',String(sportBloomRequested));}}
 function createSportBloom(){
  if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))throw Error('HDR render targets unavailable');
  const target=depth=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:depth,stencilBuffer:false});
- const main=target(true),ping=target(false),pong=target(false),quadScene=new THREE.Scene(),quadCam=new THREE.Camera();
+ const main=target(true),ping=target(false),pong=target(false),aoTarget=target(false),quadScene=new THREE.Scene(),quadCam=new THREE.Camera();
+ main.depthTexture=new THREE.DepthTexture(1,1,THREE.UnsignedIntType);main.depthTexture.minFilter=THREE.NearestFilter;main.depthTexture.magFilter=THREE.NearestFilter;
  const vert='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
  const material=(uniforms,fragmentShader,toneMapped=false)=>new THREE.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader,depthTest:false,depthWrite:false,toneMapped});
  // Threshold in scene-linear space; white paint and water foam do not automatically glow.
@@ -828,42 +831,104 @@ function createSportBloom(){
  c+=(texture2D(source,vUv+stepUV*3.230769).rgb+texture2D(source,vUv-stepUV*3.230769).rgb)*.070270;
  gl_FragColor=vec4(c,1.);}
  `);
- const compose=material({source:{value:main.texture},glow:{value:ping.texture},amount:{value:.36}},`
- varying vec2 vUv;uniform sampler2D source,glow;uniform float amount;
- void main(){vec3 c=texture2D(source,vUv).rgb;vec3 g=texture2D(glow,vUv).rgb;gl_FragColor=vec4(c+g*amount,1.);
+ // Depth-only contact AO. View-space radius is in metres, not arbitrary screen pixels.
+ const ao=material({depthMap:{value:main.depthTexture},invProj:{value:new THREE.Matrix4()},projScale:{value:new THREE.Vector2()},texel:{value:new THREE.Vector2()},radius:{value:1.15}},`
+ varying vec2 vUv;uniform sampler2D depthMap;uniform mat4 invProj;uniform vec2 projScale,texel;uniform float radius;
+ vec3 viewAt(vec2 uv,float d){vec4 p=invProj*vec4(uv*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ vec3 at(vec2 uv){uv=clamp(uv,texel*.5,vec2(1.)-texel*.5);return viewAt(uv,texture2D(depthMap,uv).r);}
+ void main(){
+ float depth=texture2D(depthMap,vUv).r;
+ if(depth>=.999999){gl_FragColor=vec4(0.,450.,0.,1.);return;}
+ vec3 p=viewAt(vUv,depth);float z=-p.z;
+ vec3 l=p-at(vUv-vec2(texel.x,0.)),r=at(vUv+vec2(texel.x,0.))-p;
+ vec3 d=p-at(vUv-vec2(0.,texel.y)),u=at(vUv+vec2(0.,texel.y))-p;
+ vec3 dx=abs(l.z)<abs(r.z)?l:r,dy=abs(d.z)<abs(u.z)?d:u;
+ vec3 n=cross(dx,dy);float nl=length(n);
+ if(nl<.000001||length(dx)>radius||length(dy)>radius){gl_FragColor=vec4(0.,z,0.,1.);return;}
+ n/=nl;if(dot(n,-p)<0.)n=-n;
+ vec2 stepUV=radius*projScale/(2.*max(z,.10));
+ float occ=0.;
+ // Fixed directions prevent temporal flicker; reject depth discontinuities and background samples.
+ for(int i=0;i<8;i++){
+  float angle=float(i)*.7853981634;vec2 dir=vec2(cos(angle),sin(angle));
+  for(int j=0;j<2;j++){
+   float ring=j==0?.42:.84;vec2 uv=vUv+dir*stepUV*ring;
+   if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))continue;
+   vec3 v=at(uv)-p;float dist=length(v);
+   if(dist>.025&&dist<radius){
+    float facing=dot(n,v)/dist;
+    occ+=smoothstep(.07,.48,facing)*(1.-smoothstep(radius*.27,radius,dist));
+   }
+  }
+ }
+ gl_FragColor=vec4(clamp(occ*.165,0.,.88),z,0.,1.);
+ }`);
+ const compose=material({source:{value:main.texture},glow:{value:ping.texture},aoMap:{value:aoTarget.texture},depthMap:{value:main.depthTexture},aoTexel:{value:new THREE.Vector2()},amount:{value:.36},aoAmount:{value:0},aoNear:{value:.1},aoFar:{value:450}},`
+ varying vec2 vUv;uniform sampler2D source,glow,aoMap,depthMap;uniform vec2 aoTexel;uniform float amount,aoAmount,aoNear,aoFar;
+ float viewDepth(float d){return aoNear*aoFar/(aoFar-d*(aoFar-aoNear));}
+ void main(){
+ vec3 c=texture2D(source,vUv).rgb;
+ if(aoAmount>0.){
+  float z=viewDepth(texture2D(depthMap,vUv).r);
+  // Depth-aware reconstruction prevents dark outlines around foreground silhouettes.
+  vec2 xy=vUv/aoTexel-.5,base=floor(xy),f=fract(xy);float sum=0.,weights=0.;
+  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+   vec2 q=vec2(float(i),float(j));vec2 uv=clamp((base+q+.5)*aoTexel,aoTexel*.5,vec2(1.)-aoTexel*.5);
+   vec2 a=texture2D(aoMap,uv).rg;vec2 w=mix(1.-f,f,q);
+   float weight=w.x*w.y*(1.-smoothstep(.12,.65+z*.008,abs(a.g-z)));
+   sum+=a.r*weight;weights+=weight;
+  }
+  float shade=weights>.001?sum/weights:0.;
+  float protectedLight=1.-smoothstep(.9,1.7,max(c.r,max(c.g,c.b)));
+  c*=1.-shade*aoAmount*protectedLight;
+ }
+ if(amount>0.)c+=texture2D(glow,vUv).rgb*amount;
+ gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,true);
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),extract);quad.frustumCulled=false;quadScene.add(quad);
- return{main,ping,pong,quadScene,quadCam,quad,extract,blur,compose,key:''};
+ return{main,ping,pong,aoTarget,quadScene,quadCam,quad,extract,blur,ao,compose,key:''};
 }
-function disposeSportBloom(){if(!sportBloom)return;const b=sportBloom;sportBloom=null;for(const t of [b.main,b.ping,b.pong])t.dispose();for(const m of [b.extract,b.blur,b.compose])m.dispose();b.quad.geometry.dispose();}
+function disposeSportBloom(){if(!sportBloom)return;const b=sportBloom;sportBloom=null;for(const t of [b.main,b.ping,b.pong,b.aoTarget])t.dispose();for(const m of [b.extract,b.blur,b.ao,b.compose])m.dispose();b.quad.geometry.dispose();}
 function renderSportScene(w,h,dpr,tier){
  const plan=bloomPlan(w,h,dpr,tier);
- if(!sportEnabled||!sportBloomRequested||!night||!plan.enabled||bloomUnavailable){
-  bloomStatusUI(!sportBloomRequested?'OFF':bloomUnavailable?'非対応':!night?'昼間OFF':!plan.enabled?'軽量OFF':'OFF');
-  renderer.render(scene,camera);return;
- }
+ const useBloom=sportEnabled&&sportBloomRequested&&night&&plan.enabled&&!bloomUnavailable;
+ let useAO=sportEnabled&&sportAORequested&&plan.enabled&&!aoUnavailable&&!bloomUnavailable;
+ bloomStatusUI(!sportBloomRequested?'OFF':bloomUnavailable?'非対応':!night?'昼間OFF':!plan.enabled?'軽量OFF':useBloom?'ON':'OFF');
+ aoStatusUI(!sportAORequested?'OFF':aoUnavailable||bloomUnavailable?'非対応':!plan.enabled?'軽量OFF':useAO?'ON':'OFF');
+ if(!useBloom&&!useAO){renderer.render(scene,camera);return;}
  const previous=renderer.getRenderTarget(),oldAutoReset=renderer.info.autoReset,oldShaderError=renderer.debug.onShaderError;
- let compileError=false;
+ let compileError=false,stage='setup';
  try{
-  renderer.debug.onShaderError=(...args)=>{compileError=true;if(typeof oldShaderError==='function')oldShaderError(...args);else console.warn('Bloom shader compilation failed');};
+  renderer.debug.onShaderError=(...args)=>{compileError=true;if(typeof oldShaderError==='function')oldShaderError(...args);else console.warn('Postprocess shader compilation failed');};
   const b=sportBloom||(sportBloom=createSportBloom());
-  const key=[plan.width,plan.height,plan.bw,plan.bh].join('/');
-  if(key!==b.key){b.main.setSize(plan.width,plan.height);b.ping.setSize(plan.bw,plan.bh);b.pong.setSize(plan.bw,plan.bh);b.extract.uniforms.texel.value.set(1/plan.width,1/plan.height);
-   const gl=renderer.getContext();for(const t of [b.main,b.ping,b.pong]){renderer.setRenderTarget(t);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('HDR framebuffer incomplete');}b.key=key;
+  const key=[plan.width,plan.height,plan.bw,plan.bh,plan.aw,plan.ah].join('/');
+  if(key!==b.key){b.main.setSize(plan.width,plan.height);b.ping.setSize(plan.bw,plan.bh);b.pong.setSize(plan.bw,plan.bh);b.aoTarget.setSize(plan.aw,plan.ah);
+   b.extract.uniforms.texel.value.set(1/plan.width,1/plan.height);b.ao.uniforms.texel.value.set(1/plan.width,1/plan.height);b.compose.uniforms.aoTexel.value.set(1/plan.aw,1/plan.ah);
+   const gl=renderer.getContext();for(const t of [b.main,b.ping,b.pong,b.aoTarget]){renderer.setRenderTarget(t);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Postprocess framebuffer incomplete');}b.key=key;
   }
   renderer.info.autoReset=false;renderer.info.reset();
-  // Scene geometry is rendered once; the remaining four draws are fullscreen quads.
-  renderer.setRenderTarget(b.main);renderer.clear();renderer.render(scene,camera);
-  const pass=(m,t)=>{b.quad.material=m;renderer.setRenderTarget(t);renderer.clear();renderer.render(b.quadScene,b.quadCam);if(compileError)throw Error('Bloom shader error');};
-  pass(b.extract,b.ping);
-  b.blur.uniforms.source.value=b.ping.texture;b.blur.uniforms.stepUV.value.set(1/plan.bw,0);pass(b.blur,b.pong);
-  b.blur.uniforms.source.value=b.pong.texture;b.blur.uniforms.stepUV.value.set(0,1/plan.bh);pass(b.blur,b.ping);
-  b.compose.uniforms.amount.value=plan.strength;pass(b.compose,previous);bloomStatusUI('ON');
- }catch(e){bloomUnavailable=true;renderer.setRenderTarget(previous);disposeSportBloom();bloomStatusUI('非対応');console.warn('Bloom disabled; original rendering retained',e);renderer.info.autoReset=oldAutoReset;renderer.render(scene,camera);}
- finally{renderer.setRenderTarget(previous);renderer.info.autoReset=oldAutoReset;renderer.debug.onShaderError=oldShaderError;}
+  renderer.setRenderTarget(b.main);renderer.clear();renderer.render(scene,camera);if(compileError)throw Error('Scene shader error');
+  const pass=(m,t)=>{b.quad.material=m;renderer.setRenderTarget(t);renderer.clear();renderer.render(b.quadScene,b.quadCam);if(compileError)throw Error('Postprocess shader error');};
+  if(useAO){
+   stage='ao';b.ao.uniforms.invProj.value.copy(camera.projectionMatrixInverse);const e=camera.projectionMatrix.elements;b.ao.uniforms.projScale.value.set(e[0],e[5]);
+   pass(b.ao,b.aoTarget);
+  }
+  if(useBloom){
+   stage='bloom';pass(b.extract,b.ping);
+   b.blur.uniforms.source.value=b.ping.texture;b.blur.uniforms.stepUV.value.set(1/plan.bw,0);pass(b.blur,b.pong);
+   b.blur.uniforms.source.value=b.pong.texture;b.blur.uniforms.stepUV.value.set(0,1/plan.bh);pass(b.blur,b.ping);
+  }
+  stage='compose';b.compose.uniforms.amount.value=useBloom?plan.strength:0;b.compose.uniforms.aoAmount.value=useAO?plan.aoStrength:0;b.compose.uniforms.aoNear.value=camera.near;b.compose.uniforms.aoFar.value=camera.far;
+  pass(b.compose,previous);
+ }catch(e){
+  renderer.setRenderTarget(previous);renderer.info.autoReset=oldAutoReset;renderer.debug.onShaderError=oldShaderError;
+  if(stage==='ao'){aoUnavailable=true;aoStatusUI('非対応');console.warn('AO disabled; bloom retained',e);renderSportScene(w,h,dpr,tier);}
+  else{bloomUnavailable=true;disposeSportBloom();bloomStatusUI('非対応');aoStatusUI('非対応');console.warn('Postprocess disabled; original rendering retained',e);renderer.render(scene,camera);}
+ }finally{renderer.setRenderTarget(previous);renderer.info.autoReset=oldAutoReset;renderer.debug.onShaderError=oldShaderError;}
 }
+
 const camera=new THREE.PerspectiveCamera(52,1,.1,450);scene.add(new THREE.HemisphereLight(0xe8f6ff,0x496b7e,2.4));let sun=new THREE.DirectionalLight(0xfff2d4,2);sun.position.set(-50,80,30);scene.add(sun);const hemi=scene.children.find(o=>o.isHemisphereLight);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65}),white=mat(0xf1f1ee),dark=mat(0x233744),gray=mat(0x667b8c),colors=[0xf3f5f5,0x24272d,0xed3844,0x2679ef,0xffce27,0x35bd70];function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;}
 // Original procedural hydroplane model: +X is forward; Y is up.
