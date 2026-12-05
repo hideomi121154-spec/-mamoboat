@@ -602,7 +602,7 @@ let raceIntro=null;
 const startClockEnabled=sportEnabled&&careerParams.get('clock')!=='0';
 const PIT_REAR_OFFSET=56,PIT_REAR_LIMIT=L+112;
 const INTRO_LINEUP=3.2,INTRO_PIT=6.5,INTRO_PIT_END=INTRO_LINEUP+INTRO_PIT,INTRO_ENTRY=L===150?35:31;
-const FAST_PIT=L===150,FAST_RUN=10,FAST_ARC1=5,FAST_ARC2=6,FAST_FINAL=3.8,FAST_TOTAL=FAST_RUN+FAST_ARC1+FAST_ARC2+FAST_FINAL;
+const FAST_PIT=L===150,FAST_RUN=10,FAST_ARC1=6,FAST_RETURN=4,FAST_RETURN_STEP=1,FAST_REENTRY=4.5,FAST_TOTAL=43;
 const INTRO_END=FAST_PIT?INTRO_LINEUP+FAST_TOTAL:INTRO_PIT_END+INTRO_ENTRY;
 function rearPitSlot(id){return{x:-L-100,z:-(14+(id-1)*3.6)};}
 function introActive(){return !!raceIntro&&!raceIntro.done;}
@@ -634,16 +634,20 @@ function entryBoatPose(b,t){
  const rate=clamp((p.vx*p.az-p.vz*p.ax)/Math.max(.01,speed*speed),-1.4,1.4)*onset*(1-handoff);
  return{...b,x:p.x,z:p.z,y:lerp(.16+.015*Math.sin((INTRO_PIT_END+t)*2+b.id),b.y,handoff),yaw,course:yaw,v:speed,u:speed,sideV:0,throttle:lerp(clamp(.16+speed*.035,.16,.75),b.throttle,handoff),steer:rate*.55,r:rate,yawRate:rate,roll:rate*.065,pitch:lerp(.018+.025*smooth(5,18,speed),b.pitch,handoff),cgSide:0,cgFore:0,wake:0,done:false};
 }
-// Video-inspired rear-wall launch: accelerate together beyond turn two, sweep across its far side,
-// then form six courses. This is a scripted preview, not a physical free-course contest.
+// Preview: turn around mark two, return to the rear basin, and split into distinct run-ups.
 function fastPitHermite(a,b,v0,v1,t,d){const q=clamp(t/d,0,1),q2=q*q,q3=q2*q;return{p:(2*q3-3*q2+1)*a+(q3-2*q2+q)*d*v0+(-2*q3+3*q2)*b+(q3-q2)*d*v1,v:((6*q2-6*q)*a+(3*q2-4*q+1)*d*v0+(-6*q2+6*q)*b+(3*q2-2*q)*d*v1)/d};}
+function fastPitEntryPlan(b){
+ const i=b.id-1,slot=rearPitSlot(b.id),cx=-L+5,zr=8+3*i,r=(zr-slot.z)/2,cz=(zr+slot.z)/2,rr=(b.z-zr)/2,retX=-L-25-13*i,bt=FAST_RETURN+FAST_RETURN_STEP*i;
+ return{slot,cx,zr,r,cz,rr,retX,bt,vs:r*Math.PI/FAST_ARC1,vu:rr*Math.PI/FAST_REENTRY,launchAt:FAST_RUN+FAST_ARC1+bt+FAST_REENTRY};
+}
 function fastPitKinematics(b,t){
- const slot=rearPitSlot(b.id),r=-slot.z,rr=b.z,cx=-L+2,v1=r*Math.PI/2/FAST_ARC1,exit=5;let x,z,vx,vz;
+ const p=fastPitEntryPlan(b),{slot,cx,zr,r,cz,rr,retX,bt,vs,vu,launchAt}=p;let x,z,vx,vz;
  t=clamp(t,0,FAST_TOTAL);
- if(t<=FAST_RUN){const p=fastPitHermite(slot.x,cx,0,v1,t,FAST_RUN);x=p.p;z=slot.z;vx=p.v;vz=0;}
- else if(t<=FAST_RUN+FAST_ARC1){const a=(t-FAST_RUN)/FAST_ARC1*Math.PI/2;x=cx+r*Math.sin(a);z=-r*Math.cos(a);vx=v1*Math.cos(a);vz=v1*Math.sin(a);}
- else if(t<=FAST_RUN+FAST_ARC1+FAST_ARC2){const p=fastPitHermite(0,Math.PI/2,v1/rr,exit/rr,t-FAST_RUN-FAST_ARC1,FAST_ARC2),a=p.p;x=cx+r+rr*(1-Math.cos(a));z=rr*Math.sin(a);vx=rr*p.v*Math.sin(a);vz=rr*p.v*Math.cos(a);}
- else{const p=fastPitHermite(cx+r+rr,b.x,exit,b.v,t-FAST_RUN-FAST_ARC1-FAST_ARC2,FAST_FINAL);x=p.p;z=b.z;vx=p.v;vz=0;}
+ if(t<=FAST_RUN){const q=fastPitHermite(slot.x,cx,0,vs,t,FAST_RUN);x=q.p;z=slot.z;vx=q.v;vz=0;}
+ else if(t<=FAST_RUN+FAST_ARC1){const a=(t-FAST_RUN)/FAST_ARC1*Math.PI;x=cx+r*Math.sin(a);z=cz-r*Math.cos(a);vx=vs*Math.cos(a);vz=vs*Math.sin(a);}
+ else if(t<=FAST_RUN+FAST_ARC1+bt){const q=fastPitHermite(cx,retX,-vs,-vu,t-FAST_RUN-FAST_ARC1,bt);x=q.p;z=zr;vx=q.v;vz=0;}
+ else if(t<=launchAt){const a=(t-FAST_RUN-FAST_ARC1-bt)/FAST_REENTRY*Math.PI;x=retX-rr*Math.sin(a);z=zr+rr*(1-Math.cos(a));vx=-vu*Math.cos(a);vz=vu*Math.sin(a);}
+ else{const q=fastPitHermite(retX,b.x,vu,b.v,t-launchAt,FAST_TOTAL-launchAt);x=q.p;z=b.z;vx=q.v;vz=0;}
  const v=Math.hypot(vx,vz),yaw=v>.00001?Math.atan2(vz,vx):0;return{x,z,v,yaw};
 }
 function fastPitPose(b,t){
@@ -651,9 +655,9 @@ function fastPitPose(b,t){
  return{...b,x:p.x,z:p.z,v:p.v,u:p.v,yaw:p.yaw,course:p.yaw,y:lerp(.16+.012*Math.sin(t*2+b.id),b.y,handoff),sideV:0,r:rate,yawRate:rate,roll:rate*.065,pitch:lerp(.035*smooth(0,14,p.v),b.pitch,handoff),throttle:lerp(clamp(p.v/22,0,.85),b.throttle,handoff),steer:rate*.55,cgSide:0,cgFore:0,wake:0,done:false};
 }
 function introBoatPose(b,t){return FAST_PIT?fastPitPose(b,t):t<=INTRO_PIT_END?pitBoatPose(b,t):entryBoatPose(b,t-INTRO_PIT_END);}
-function introPhaseAt(q){if(q<INTRO_LINEUP)return'lineup';if(FAST_PIT){const t=q-INTRO_LINEUP;return t<FAST_RUN?'pit':t<FAST_RUN+FAST_ARC1?'sweep':t<FAST_RUN+FAST_ARC1+FAST_ARC2?'entry':'approach';}const e=q-INTRO_PIT_END;return q<INTRO_PIT_END?'pit':e<18?'waiting':e<23?'entry':'approach';}
+function introPhaseAt(q){if(q<INTRO_LINEUP)return'lineup';if(FAST_PIT){const t=q-INTRO_LINEUP;return t<FAST_RUN?'pit':t<FAST_RUN+FAST_ARC1?'sweep':t<FAST_RUN+FAST_ARC1+FAST_RETURN?'return':t<FAST_RUN+FAST_ARC1+FAST_RETURN+FAST_RETURN_STEP*5+FAST_REENTRY?'entry':'approach';}const e=q-INTRO_PIT_END;return q<INTRO_PIT_END?'pit':e<18?'waiting':e<23?'entry':'approach';}
 function raceIntroFrame(r,t){const q=clamp(t,0,INTRO_END),e=q-INTRO_PIT_END,phase=introPhaseAt(q),boats=r.boats.map(b=>introBoatPose(b,q));return{phase,boats,elapsed:q,progress:q/INTRO_END};}
-const INTRO_PHASE={lineup:['01 / STARTING LINEUP','選手紹介','出走準備'],pit:['02 / PIT OUT','ピットアウト','ピット出発'],waiting:['03 / STANDBY','待機行動','低速航行'],sweep:['03 / TURN TWO','2マーク先で旋回','集団旋回'],entry:['04 / COURSE ENTRY','進入・整列','コース整列'],approach:['05 / APPROACH','助走開始','加速中']};
+const INTRO_PHASE={lineup:['01 / STARTING LINEUP','選手紹介','出走準備'],pit:['02 / PIT OUT','ピットアウト','ピット出発'],waiting:['03 / STANDBY','待機行動','低速航行'],sweep:['03 / TURN TWO','2マーク先で旋回','集団旋回'],return:['04 / RETURN','ピット側へ戻る','後方へ移動'],entry:['04 / COURSE ENTRY','進入・整列','コース整列'],approach:['05 / APPROACH','助走開始','加速中']};
 function introPhaseText(f){return INTRO_PHASE[f.phase];}
 // One authoritative countdown. Sequence time is translated to the existing simulation clock (handoff at -3).
 function startClockFrame(r,intro){
@@ -681,11 +685,11 @@ function introCameraFrame(f,aspect){
  aspect=clamp(aspect,.38,4);const cx=f.boats.reduce((s,b)=>s+b.x,0)/6,cz=f.boats.reduce((s,b)=>s+b.z,0)/6;
  const target={x:cx,y:1,z:cz},spread=Math.max(...f.boats.map(b=>Math.hypot(b.x-cx,b.z-cz)))+4;
  // Smooth pack-centered tracking; distance scales with the formation rather than cutting between racers.
- const radius=Math.max(43,spread*1.8/Math.min(aspect,1));
+ const radius=Math.max(43,spread*(FAST_PIT?2.2:1.8)/Math.min(aspect,1));
  const position={x:cx-4,y:radius*.65,z:cz+radius*.85};
  return{position,target,fov:60};
 }
-function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?(FAST_PIT?'後方ピットから6艇が加速、2マーク先へ':'2マーク後方のピットから6艇が出発'):f.phase==='sweep'?'2マークを越えて集団旋回':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?'枠なり進入（試作） ／ 1・2・3・4・5・6':own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
+function renderRaceIntro(){const panel=$('raceIntroPanel'),skip=$('introSkip');if(!panel)return;const active=introActive();panel.hidden=!active;skip.hidden=!active;panel.parentElement.classList.toggle('introActive',active);if(!active)return;const f=raceIntroFrame(race,raceIntro.elapsed);const own=f.boats[race.playerIndex];const labels=introPhaseText(f);panel.querySelector('small').textContent=labels[0];panel.querySelector('strong').textContent=labels[1];panel.querySelector('span').textContent=f.phase==='lineup'?own.id+'号艇 天海蓮 ／ モーター '+Math.round(own.ability.motor)+' ／ 旋回 '+Math.round(own.ability.turn)+' ／ 全6艇':f.phase==='pit'?(FAST_PIT?'後方ピットから6艇が加速、2マーク先へ':'2マーク後方のピットから6艇が出発'):f.phase==='sweep'?'2マークを越えて集団旋回':f.phase==='return'?'6艇がピット側へ戻る':f.phase==='waiting'?'2マーク側へ回り込み、低速で待機':f.phase==='entry'?(FAST_PIT?'インは手前から・アウトはピット付近から助走へ':'枠なり進入（試作） ／ 1・2・3・4・5・6'):own.id+'コース ／ スタートラインまで '+Math.ceil(-own.x)+'m';panel.querySelector('i').style.width=(f.progress*100)+'%';}
 function sportSnapshot(r,one){
  const p=r.boats[r.playerIndex],crossings=r.lapDemo?.crossings,total=one?1:3;
  const official=b=>Number.isFinite(b.st)&&b.st>=0&&b.st<1;
