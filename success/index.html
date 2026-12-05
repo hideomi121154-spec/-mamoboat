@@ -33,7 +33,7 @@ function careerRaceDetails(value){
  const turnGrades=Array.from({length:6},(_,i)=>grade(Array.isArray(x.turnGrades)?x.turnGrades[i]:null));
  const names=new Set(['天城美海','陽川大和','東雲玲','黒崎龍一','桜井凛']),used=new Set(),reactions=[];
  if(Array.isArray(x.reactions))for(const r of x.reactions.slice(0,5)){if(r&&names.has(r.name)&&!used.has(r.name)&&typeof r.line==='string'&&r.line.length<=100){used.add(r.name);reactions.push({name:r.name,line:r.line});}}
- return {startGrade:grade(x.startGrade),turnGrades,finish:Number.isFinite(x.finish)&&x.finish>=0&&x.finish<=151?x.finish:null,reactions};
+ return {startGrade:grade(x.startGrade),turnGrades,finish:Number.isFinite(x.finish)&&x.finish>=0&&x.finish<=151?x.finish:null,contacts:Number.isInteger(x.contacts)&&x.contacts>=0&&x.contacts<=1000?x.contacts:null,reactions};
 }
 function careerRaceXP(rank,details){
  if(!Number.isInteger(rank)||rank<1||rank>6||!details.startGrade||details.turnGrades.some(x=>!x))return 0;
@@ -424,6 +424,7 @@ function renderCareer3DResult(session,result){
  const rewards=add('div','',panel,'careerFinishGrid');
  for(const [label,val] of [['賞金','＋'+result.prize.toLocaleString()+'円'],['ファン','＋'+result.fans+'人'],['経験点','＋'+result.xp+'pt'],['体力','−'+result.hpLoss]]){const cell=add('div','',rewards,'careerFinishTile');add('small',label,cell);add('strong',val,cell);}
  add('h3','レース評価');
+ if(result.details.contacts!==null)add('p','自艇の接触：'+result.details.contacts+'回'+(result.details.contacts?' ／ 接触後も競走を継続':' ／ 接触なし'));
  add('p','ST '+(Number.isFinite(result.st)?result.st.toFixed(2)+'秒':'—')+'　／　タイム '+(result.details.finish!==null?result.details.finish.toFixed(2)+'秒':'—'));
  const grades=add('div','',panel,'careerFinishGrades');
  for(const [label,grade] of [['START',result.details.startGrade],...result.details.turnGrades.map((g,i)=>[(Math.floor(i/2)+1)+'周 '+(i%2+1)+'T',g])]){const cell=add('div','',grades,'careerGrade');cell.dataset.grade=grade||'none';add('small',label,cell);add('strong',grade||'—',cell);}
