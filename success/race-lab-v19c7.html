@@ -596,10 +596,23 @@ let height=.08+launch*age-2.65*age*age;if(height<.045)return null;let alpha=clam
 const RIG_ARM=[.37,.38];
 function rigDist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
 function rigElbow(a,b,l1,l2,bias){let delta=b.map((x,i)=>x-a[i]),d=Math.max(1e-6,Math.hypot(...delta)),n=delta.map(x=>x/d),dot=bias.reduce((v,x,i)=>v+x*n[i],0),p=bias.map((x,i)=>x-dot*n[i]),pLen=Math.hypot(...p);if(pLen<1e-6){p=[-n[1],n[0],0];pLen=Math.hypot(...p)||1;}let reach=clamp(d,Math.abs(l1-l2)+.0001,l1+l2-.0001),along=(l1*l1-l2*l2+reach*reach)/(2*reach),bend=Math.sqrt(Math.max(0,l1*l1-along*along));return a.map((x,i)=>x+n[i]*along+p[i]/pLen*bend);}
-function riderPose(b){let speed=clamp(b.v/26,0,1),fore=clamp(b.cgFore||0,-.12,.12),side=clamp(b.cgSide||0,-.16,.16),steer=clamp(b.steer||0,-1,1),bank=clamp(b.roll||0,-.3,.3),slip=clamp(Math.abs(wrap(b.yaw-b.course)),0,.4),turn=clamp(Math.abs(steer)*.7+slip*.9,0,1),crouch=.04*speed+.04*turn;
-let hip=[-.62+fore,.83-crouch,side*.82],chest=[-.12+fore*.55+.12*speed,1.17-crouch-.055*turn,side*1.15-bank*.11],head=[chest[0]+.33+.06*speed,chest[1]+.22,chest[2]+side*.12];
-let legs=[],arms=[];for(let q of [-1,1]){let hipJoint=[hip[0],hip[1]-.03,hip[2]+q*.19],knee=[-.03,.615,q*.235],ankle=[-.81,.565,q*.245],shoulder=[chest[0]+.09,chest[1]-.01,chest[2]+q*.245],hand=[.51,.94,q*.183],elbow=rigElbow(shoulder,hand,RIG_ARM[0],RIG_ARM[1],[-.1,-.85,q*.75]);legs.push({hip:hipJoint,knee,ankle});arms.push({shoulder,elbow,hand});}
-return{hip,chest,head,legs,arms,steer,bank,turn,speed,helmetYaw:clamp(-steer*.16,-.16,.16),helmetPitch:clamp(.08+turn*.09-(b.pitch||0)*.5,-.10,.22)};}
+function riderPose(b){
+ const speed=clamp(b.v/26,0,1),fore=clamp(b.cgFore||0,-.12,.12),side=clamp(b.cgSide||0,-.16,.16),steer=clamp(b.steer||0,-1,1),bank=clamp(b.roll||0,-.3,.3),slip=clamp(Math.abs(wrap(b.yaw-b.course)),0,.4);
+ // Body lean follows signed yaw rate, not the sign of the visual camera.
+ const yawRate=clamp(b.r??b.yawRate??0,-1.25,1.25),turn=clamp(Math.max(Math.abs(yawRate)*.9,Math.abs(steer)*.58+slip*.65)*speed,0,1),lean=clamp(yawRate*.25+side*.45,-.27,.27)*speed;
+ const crouch=.045*speed+.065*turn,hip=[-.62+fore,.83-crouch,side*.65+lean*.30];
+ const chest=[-.12+fore*.55+.10*speed-.055*turn,1.19-crouch-.04*turn,side*.55+lean*.78-bank*.06];
+ const head=[chest[0]+.29+.055*speed,chest[1]+.23,chest[2]+lean*.25];
+ let legs=[],arms=[];for(let q of [-1,1]){
+  const hipJoint=[hip[0],hip[1]-.03,hip[2]+q*.17],knee=[-.03,.615,q*.235+lean*.12],ankle=[-.81,.565,q*.245];
+  const shoulder=[chest[0]+.025,chest[1]-.01,chest[2]+q*.212],hand=[.51,.94,q*.183];
+  // Enforce the articulated arm reach without moving either hand off the bar.
+  const d=rigDist(shoulder,hand),reach=RIG_ARM[0]+RIG_ARM[1]-.006;
+  if(d>reach){for(let k=0;k<3;k++)shoulder[k]=hand[k]+(shoulder[k]-hand[k])*reach/d;}
+  const elbow=rigElbow(shoulder,hand,RIG_ARM[0],RIG_ARM[1],[-.1,-.85,q*.75]);legs.push({hip:hipJoint,knee,ankle});arms.push({shoulder,elbow,hand});
+ }
+ return{hip,chest,head,legs,arms,steer,bank,turn,speed,lean,helmetYaw:clamp(-yawRate*.22-steer*.07,-.28,.28),helmetPitch:clamp(.06+turn*.14-(b.pitch||0)*.5,-.10,.25)};
+}
 
 
 // P5 tiered geometry, allocation-free output buffers and bounded frame diagnostics.
@@ -659,11 +672,11 @@ const sphereGeo=new THREE.SphereGeometry(1,28,20);
 const limbGeo=new THREE.CapsuleGeometry(1,1,8,14);
 function oval(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(sphereGeo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
 function rod(parent,m,a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(limbGeo,m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());o.scale.set(r,Math.max(.01,d.length()/3),r);parent.add(o);return o}
-const hullRows=[[-1.94,.72,.39,.14],[-1.45,.79,.46,.12],[-.5,.82,.48,.10],[.52,.79,.46,.12],[1.25,.63,.45,.17],[1.88,.35,.42,.26],[2.17,.035,.37,.34]];
+const hullRows=[[-1.94,.72,.39,.14],[-1.70,.77,.435,.125],[-1.45,.79,.46,.12],[-.5,.82,.48,.10],[.52,.79,.46,.12],[1.25,.63,.45,.17],[1.65,.48,.445,.22],[1.88,.35,.42,.26],[2.17,.035,.37,.34]];
 function deckHeight(x){for(let i=1;i<hullRows.length;i++)if(x<=hullRows[i][0]){let a=hullRows[i-1],b=hullRows[i],t=clamp((x-a[0])/(b[0]-a[0]),0,1);return lerp(a[2],b[2],t*t*(3-2*t));}return hullRows.at(-1)[2];}
 let hullGeo=null;function hydroHull(parent){const rows=hullRows;
  // Interpolated longitudinal sections with rounded chines and a broad, nearly flat deck.
- const ring=[[-1,0],[-.98,.14],[-.92,.45],[-.82,.84],[-.69,1],[-.36,1.04],[0,1.06],[.36,1.04],[.69,1],[.82,.84],[.92,.45],[.98,.14],[1,0],[.72,-.015],[.35,-.024],[0,-.027],[-.35,-.024],[-.72,-.015]];
+ const ring=[[-1,0],[-.985,.11],[-.96,.31],[-.91,.54],[-.84,.80],[-.72,.98],[-.53,1.02],[-.30,1.04],[0,1.06],[.30,1.04],[.53,1.02],[.72,.98],[.84,.80],[.91,.54],[.96,.31],[.985,.11],[1,0],[.80,-.012],[.60,-.019],[.40,-.024],[.20,-.027],[0,-.028],[-.20,-.027],[-.40,-.024],[-.60,-.019],[-.80,-.012]];
  let p=[],idx=[],sections=[];for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];for(let k=0;k<5;k++){let t=k/5,e=t*t*(3-2*t);sections.push([lerp(a[0],b[0],t),lerp(a[1],b[1],e),lerp(a[2],b[2],e),lerp(a[3],b[3],e)]);}}sections.push(rows.at(-1));
  for(const [x,w,top,bot] of sections)for(const [z,d] of ring)p.push(x,lerp(top,bot,d),z*w);
  const n=ring.length;for(let i=0;i<sections.length-1;i++)for(let j=0;j<n;j++){let a=i*n+j,b=(i+1)*n+j,c=(i+1)*n+(j+1)%n,d=i*n+(j+1)%n;idx.push(a,b,c,a,c,d);}
@@ -676,16 +689,23 @@ function deckPatch(parent,m,points,y){const shape=new THREE.Shape();shape.moveTo
 function numberMaterial(i){const cv=document.createElement('canvas');cv.width=512;cv.height=512;const ctx=cv.getContext('2d');ctx.fillStyle='#f4f6f2';ctx.fillRect(0,0,512,512);ctx.strokeStyle='#b9c0c6';ctx.lineWidth=10;ctx.strokeRect(9,9,494,494);ctx.fillStyle='#131e28';ctx.font='bold 418px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),256,276);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false});}
 function numberPlate(parent,m,x,y,z,angle,w=.45,h=.36){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=angle;parent.add(o);}
 function makeHull(i){
- const g=new THREE.Group();g.rotation.order='YXZ';const col=new THREE.MeshPhysicalMaterial({color:colors[i],roughness:.35,clearcoat:.35,clearcoatRoughness:.26});const num=numberMaterial(i);
+ const g=new THREE.Group();g.rotation.order='YXZ';const col=new THREE.MeshPhysicalMaterial({color:colors[i],roughness:.30,clearcoat:.70,clearcoatRoughness:.19});const num=numberMaterial(i);
  hydroHull(g);
  // Broad flat nose, colored side panels and dark recessed-looking cockpit.
  for(const side of [-1,1]){
    deckPatch(g,col,[[-1.78,side*.66],[-.40,side*.77],[.65,side*.71],[1.69,side*.37],[.85,side*.27],[-.78,side*.39],[-1.78,side*.45]],.491);
    box(1.62,.13,.105,col,-.65,.51,side*.65,g);
    numberPlate(g,num,-.72,.48,side*.79,side>0?0:Math.PI,.45,.32);
+   // Protective gunwale trim and narrow, flush racing stripe.
+   const edge=[[-1.78,side*.70],[-.55,side*.79],[.52,side*.76],[1.25,side*.60],[1.87,side*.32],[2.10,side*.05]];
+   for(let k=1;k<edge.length;k++){const [x0,z0]=edge[k-1],[x1,z1]=edge[k];rod(g,rubber,[x0,deckHeight(x0)+.008,z0],[x1,deckHeight(x1)+.008,z1],.018);}
+   deckPatch(g,white,[[.69,side*.46],[1.69,side*.32],[1.88,side*.23],[1.63,side*.27],[.65,side*.40]],.506);
  }
  deckPatch(g,col,[[.38,-.28],[1.77,-.29],[2.09,0],[1.77,.29],[.38,.28]],.491);
  box(1.62,.045,.76,rubber,-.52,.495,0,g);
+ const floorMat=new THREE.MeshStandardMaterial({color:0x5d6870,roughness:.93});
+ for(let k=0;k<7;k++)box(.075,.018,.61,floorMat,-1.13+k*.18,.526,0,g);
+ for(const z of [-.30,.30]){box(.30,.018,.14,metal,-1.06,.539,z,g);box(.32,.017,.15,rubber,-.30,.543,z,g);}
  const cockpitEdge=mat(0x344957);for(const z of [-.405,.405]){box(1.65,.055,.052,cockpitEdge,-.52,.526,z,g);box(.56,.025,.065,metal,-1.51,.426,z*1.3,g);}for(let k=0;k<4;k++)for(const z of [-.31,.31])oval(g,metal,-1.27+k*.44,.526,z,.027,.014,.027);
  // Narrow bow deck accent follows the curved deck instead of floating above it.
  deckPatch(g,metal,[[.74,-.037],[1.85,-.037],[2.10,0],[1.85,.037],[.74,.037]],.503);
@@ -694,6 +714,8 @@ function makeHull(i){
  const motor=new THREE.Group();motor.position.set(-1.99,.24,0);g.add(motor);
  box(.19,.49,.56,metal,.12,.24,0,motor);
  oval(motor,motorCover,-.20,.60,0,.32,.36,.32);
+ const motorTrim=new THREE.MeshPhysicalMaterial({color:0x394653,metalness:.24,roughness:.30,clearcoat:.5});
+ oval(motor,motorTrim,-.19,.775,0,.29,.16,.29);
  box(.43,.40,.49,motorCover,-.18,.52,0,motor);
  box(.48,.08,.52,metal,-.17,.32,0,motor);
  box(.17,.47,.18,metal,-.22,.08,0,motor);
@@ -701,23 +723,34 @@ function makeHull(i){
  box(.43,.05,.40,metal,-.23,.05,0,motor);
  const prop=new THREE.Group();prop.position.set(-.48,-.10,0);motor.add(prop);
  for(let k=0;k<3;k++){const blade=box(.04,.15,.07,metal,0,0,0,prop);const theta=k*Math.PI*2/3;blade.position.set(0,Math.cos(theta)*.115,Math.sin(theta)*.115);blade.rotation.x=theta;}
- for(let k=0;k<4;k++)box(.012,.027,.30,rubber,-.505,.52+k*.069,0,motor);
+ for(let k=0;k<5;k++)box(.012,.025,.30,rubber,-.505,.52+k*.061,0,motor);
+ for(const q of [-1,1]){for(let k=0;k<4;k++)box(.18,.021,.014,rubber,-.18,.54+k*.048,q*.264,motor);box(.33,.045,.012,col,-.18,.71,q*.278,motor);rod(motor,metal,[.02,.18,q*.16],[.14,.48,q*.21],.023);}
+ rod(motor,rubber,[.07,.45,.18],[.31,.55,.25],.027);rod(motor,rubber,[.31,.55,.25],[.42,.37,.23],.026);
  const trim=mat(0xb9c5cb);for(let q of [-1,1]){box(.30,.038,.012,trim,-.21,.70,q*.285,motor);oval(motor,metal,.08,.33,q*.23,.043,.043,.024);rod(motor,rubber,[.04,.44,q*.21],[.20,.63,q*.26],.028);}oval(motor,metal,-.49,-.1,0,.11,.055,.055);
  // Articulated pilot: knees and ankles stay on deck, hands grip the fixed steering bar.
  const rider=new THREE.Group();g.add(rider);
- const suit=col,stitch=mat(0x526171),boot=mat(0x17232d),helmetMat=new THREE.MeshPhysicalMaterial({color:colors[i],roughness:.22,clearcoat:.9,clearcoatRoughness:.12}),visorGlass=new THREE.MeshPhysicalMaterial({color:0x182e40,metalness:.35,roughness:.14,clearcoat:1});
+ const suit=new THREE.MeshStandardMaterial({color:colors[i],roughness:.88}),stitch=mat(0x526171),boot=mat(0x17232d),helmetMat=new THREE.MeshPhysicalMaterial({color:colors[i],roughness:.22,clearcoat:.9,clearcoatRoughness:.12}),visorGlass=new THREE.MeshPhysicalMaterial({color:0x182e40,metalness:.35,roughness:.14,clearcoat:1});
  const limb=(material)=>new THREE.Mesh(limbGeo,material);
  function segment(material){let o=limb(material);rider.add(o);return o;}
  const hips=oval(rider,suit,0,0,0,.28,.235,.30),upper= new THREE.Group();rider.add(upper);
  const torso=oval(upper,suit,0,0,0,.255,.35,.275);
  const jacket=oval(upper,vest,-.045,.04,0,.264,.31,.294);
+ const vestPanel=mat(colors[i]),reflective=new THREE.MeshStandardMaterial({color:0xd4dce3,roughness:.45,metalness:.08});
+ for(const q of [-1,1]){oval(upper,vestPanel,-.045,.045,q*.235,.215,.275,.079);rod(upper,stitch,[-.23,.24,q*.10],[.19,.24,q*.10],.037);rod(upper,reflective,[-.15,.14,q*.28],[.12,.14,q*.28],.019);rod(upper,boot,[-.17,-.09,q*.29],[.15,-.09,q*.29],.025);}
+ box(.035,.065,.075,metal,.205,-.09,0,upper);rod(upper,boot,[.218,-.16,0],[.218,.21,0],.012);
  const chestStripe=oval(upper,suit,.195,.035,0,.075,.21,.252);
  numberPlate(upper,num,-.305,.04,0,-Math.PI/2,.30,.28);
  const legs=[-1,1].map(q=>({q,thigh:segment(suit),shin:segment(suit),pad:oval(rider,vest,0,0,0,.14,.095,.125),boot:oval(rider,boot,0,0,0,.16,.073,.105),heel:oval(rider,stitch,0,0,0,.045,.035,.095)}));
  const arms=[-1,1].map(q=>({q,upper:segment(suit),lower:segment(suit),shoulder:oval(rider,suit,0,0,0,.125,.12,.135),elbow:oval(rider,vest,0,0,0,.095,.095,.09),glove:oval(rider,boot,0,0,0,.093,.074,.084)}));
  const helmet=new THREE.Group();rider.add(helmet);
  oval(helmet,helmetMat,0,0,0,.269,.28,.251);
- oval(helmet,visorGlass,.164,.034,0,.143,.123,.232);
+ oval(helmet,boot,.157,.031,0,.154,.137,.244);
+ oval(helmet,visorGlass,.174,.038,0,.145,.117,.231);
+ // Recessed visor edge, crown stripe, side vents and helmet collar.
+ const helmetAccent=mat(i===0?0x274c72:0xe7e9ed);
+ oval(helmet,helmetAccent,-.035,.257,0,.145,.020,.049);
+ for(const q of [-1,1]){oval(helmet,boot,.125,.158,q*.140,.058,.023,.035);oval(helmet,helmetAccent,-.14,.015,q*.208,.055,.055,.019);}
+ oval(helmet,boot,-.02,-.218,0,.15,.043,.16);
  oval(helmet,helmetMat,.158,-.127,0,.153,.091,.195);
  for(const q of [-1,1]){oval(helmet,metal,.018,.023,q*.249,.048,.052,.018);oval(helmet,boot,.133,-.087,q*.183,.071,.022,.042);}
  oval(helmet,stitch,-.014,-.208,0,.139,.053,.143);
@@ -733,7 +766,7 @@ function makeHull(i){
 // Pose update uses the same endpoints at every quality level; no physical feedback.
 const rigA=new THREE.Vector3(),rigB=new THREE.Vector3(),rigD=new THREE.Vector3(),rigUp=new THREE.Vector3(0,1,0);
 function aimSegment(mesh,a,b,r){rigA.set(...a);rigB.set(...b);rigD.copy(rigB).sub(rigA);let d=rigD.length();mesh.position.copy(rigA).add(rigB).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(rigUp,rigD.normalize());mesh.scale.set(r,Math.max(.015,d/3),r);}
-function animateRider(model,b){let p=riderPose(b),r=model.rig;r.hips.position.set(...p.hip);rigA.set(...p.hip);rigB.set(...p.chest);rigD.copy(rigB).sub(rigA);r.upper.position.copy(rigA).add(rigB).multiplyScalar(.5);r.upper.quaternion.setFromUnitVectors(rigUp,rigD.normalize());for(let i=0;i<2;i++){let l=r.legs[i],v=p.legs[i];aimSegment(l.thigh,v.hip,v.knee,.13);aimSegment(l.shin,v.knee,v.ankle,.105);l.pad.position.set(...v.knee);l.boot.position.set(v.ankle[0]-.055,v.ankle[1],v.ankle[2]);l.heel.position.set(v.ankle[0]-.18,v.ankle[1],v.ankle[2]);let a=r.arms[i],w=p.arms[i];aimSegment(a.upper,w.shoulder,w.elbow,.10);aimSegment(a.lower,w.elbow,w.hand,.083);a.shoulder.position.set(...w.shoulder);a.elbow.position.set(...w.elbow);a.glove.position.set(...w.hand);}r.helmet.position.set(...p.head);r.helmet.rotation.set(-p.bank*.30,p.helmetYaw,-p.helmetPitch,'YXZ');}
+function animateRider(model,b){let p=riderPose(b),r=model.rig;r.hips.position.set(...p.hip);rigA.set(...p.hip);rigB.set(...p.chest);rigD.copy(rigB).sub(rigA);r.upper.position.copy(rigA).add(rigB).multiplyScalar(.5);r.upper.quaternion.setFromUnitVectors(rigUp,rigD.normalize());for(let i=0;i<2;i++){let l=r.legs[i],v=p.legs[i];aimSegment(l.thigh,v.hip,v.knee,.13);aimSegment(l.shin,v.knee,v.ankle,.105);l.pad.position.set(...v.knee);l.boot.position.set(v.ankle[0]-.055,v.ankle[1],v.ankle[2]);l.heel.position.set(v.ankle[0]-.18,v.ankle[1],v.ankle[2]);let a=r.arms[i],w=p.arms[i];aimSegment(a.upper,w.shoulder,w.elbow,.10);aimSegment(a.lower,w.elbow,w.hand,.083);a.shoulder.position.set(...w.shoulder);a.elbow.position.set(...w.elbow);a.glove.position.set(...w.hand);}r.helmet.position.set(...p.head);r.helmet.rotation.set(clamp(p.lean*.55-p.bank*.30,-.24,.24),p.helmetYaw,-p.helmetPitch,'YXZ');}
 // Small generated environment texture, no external assets. PMREM prefilters for glossy hull/helmet.
 try{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d'),gradient=g.createLinearGradient(0,0,0,256);gradient.addColorStop(0,'#b8cce0');gradient.addColorStop(.42,'#edf3fa');gradient.addColorStop(.53,'#68869a');gradient.addColorStop(1,'#233848');g.fillStyle=gradient;g.fillRect(0,0,512,256);g.fillStyle='#ffffff';g.fillRect(34,52,100,12);g.fillRect(294,65,106,10);const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromEquirectangular(t);scene.environment=env.texture;t.dispose();pmrem.dispose();}catch(e){console.warn('environment fallback',e);}
 const models=Array.from({length:6},(_,i)=>makeHull(i));
