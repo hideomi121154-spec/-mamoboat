@@ -1174,7 +1174,7 @@ void main(){
   float along=dot(d,axis),across=dot(d,crossAxis);
   float spread=1.1+dist*.019+1.9*wake,stretch=5.+dist*.12;
   across+=sin(along*.83-time*2.1)*spread*.38+sin(along*2.2+time*2.8)*.38;
-  float mask=exp(-2.*pow(across/spread,2.)-1.45*pow(along/stretch,2.));
+  float ac=across/spread,al=along/stretch;float mask=exp(-2.*ac*ac-1.45*al*al);
   float bands=.22+.78*pow(.5+.5*sin(along*4.1+across*1.5-time*3.1+warp.x*2.),3.);
   col+=vec3(.63,.81,1.)*mask*bands*(.32+.4*f)*(1.-.46*mixRef)*(1.-.35*wake);
  }
