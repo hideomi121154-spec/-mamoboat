@@ -119,9 +119,12 @@ function v5Sample(path,value,key){
 function v5Route(s,lane=0){const i=clamp(Math.round((lane+3)/3),0,5),q=v5Sample(V5_PATHS[i],s,"s"),delta=lane-LANES[i];return{x:q.x-Math.sin(q.h)*delta,z:q.z+Math.cos(q.h)*delta,h:q.h};}
 function v5Gap(b,mark){let dx=mark-b.x,dz=-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw),u=dx*c+dz*s,v=-dx*s+dz*c,a=Math.abs(u)-2.15,k=Math.abs(v)-.82;return Math.hypot(Math.max(a,0),Math.max(k,0))+Math.min(Math.max(a,k),0)-.55;}
 function v5Init(r){r.mode="auto";r.controlMode="auto";r.v5=true;r.v5Min=Infinity;for(let i=0;i<6;i++){let b=r.boats[i],path=V5_PATHS[i],d=-18*(3+.08+i*.035),q=v5Sample(path,d,"d");Object.assign(b,{v5d:d,x:q.x,z:q.z,s:q.s,yaw:q.h,course:q.h,v:18,u:18,sideV:0,r:0,yawRate:0,v5Clear:Infinity,turnResults:undefined});}return r;}
+// Fixed six-boat PV profiles: straight/turn speed offsets (m/s), acceleration and braking (m/s²).
+const PV4_RACE_PROFILES=Object.freeze([[-.35,-.2,3.8,5],[.1,.25,4,5],[-.5,-.65,3.7,5],[1.05,.8,4.6,5],[1.1,.35,4.5,5],[.5,.1,4.1,5]].map(Object.freeze));
+function pv4RaceTarget(b,q){const f=PV4_RACE_PROFILES[b.id-1],bend=1-smooth(21,23.1,q.v);return q.v+f[0]*(1-bend)+f[1]*bend;}
 function v5Advance(r,dt=DT){
  if(r.done)return;sampleWake(r);
- for(const b of r.boats){if(b.done)continue;const path=V5_PATHS[b.id-1],old=b.s,oldD=b.v5d,prev=v5Sample(path,oldD,"d"),target=b.st===null?18:prev.v,vel=b.v+clamp(target-b.v,-5*dt,4.2*dt),d=oldD+(b.v+vel)*.5*dt,q=v5Sample(path,d,"d"),rate=wrap(q.h-b.course)/dt;
+ for(const b of r.boats){if(b.done)continue;const path=V5_PATHS[b.id-1],old=b.s,oldD=b.v5d,prev=v5Sample(path,oldD,"d"),target=b.st===null?18:pv4RaceTarget(b,prev),perf=PV4_RACE_PROFILES[b.id-1],vel=b.v+clamp(target-b.v,-perf[3]*dt,perf[2]*dt),d=oldD+(b.v+vel)*.5*dt,q=v5Sample(path,d,"d"),rate=wrap(q.h-b.course)/dt;
   b.v5d=d;b.x=q.x;b.z=q.z;b.s=q.s;b.v=vel;b.u=vel;b.sideV=0;b.course=q.h;b.yaw=q.h;b.r=rate;b.yawRate=rate;b.steer=clamp(rate/1.8,-1,1);b.throttle=clamp(.75+(vel-b.v)*.2,0,1);
   b.roll+= (clamp(rate*.13,-.24,.24)-b.roll)*(1-Math.exp(-7*dt));b.pitch+=(.035-b.pitch)*(1-Math.exp(-5*dt));b.y+=(.08-b.y)*(1-Math.exp(-5*dt));b.planing=1;b.tactic=q.phase==="主旋回"?"escape":q.phase==="出口加速"?"exit":"hold";
   if(b.st===null&&old<0&&b.s>=0)b.st=r.t+dt*(-old)/Math.max(1e-9,b.s-old);
@@ -610,7 +613,7 @@ function audioOnce(key,cue){if(audioEvents.has(key))return;audioEvents.add(key);
 // PV-only engine response derived from the V5 target-speed curve, without changing throttle or physics.
 function pv4EngineResponse(b){
  const speed=clamp((b.v||0)/24,0,1.2),turn=clamp(Math.abs(b.r??b.yawRate??0)/1.2,0,1);
- let accel=0;if(Number.isFinite(b.v5d)&&b.st!==null){const q=v5Sample(V5_PATHS[b.id-1],b.v5d,'d');accel=clamp((q.v-b.v)*8,-5,4.2);}
+ let accel=0;if(Number.isFinite(b.v5d)&&b.st!==null){const q=v5Sample(V5_PATHS[b.id-1],b.v5d,'d');accel=clamp((pv4RaceTarget(b,q)-b.v)*8,-5,PV4_RACE_PROFILES[b.id-1][2]);}
  const lift=smooth(.12,1.6,accel),brake=smooth(.12,1.8,-accel);
  return {throttle:clamp(.76+.22*lift-.38*brake-.12*turn,.25,1),lift,brake,speed};
 }
@@ -1913,7 +1916,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v15・エンジン音強化';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v16・6艇の競り合い';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
