@@ -919,7 +919,8 @@ function fxSpray(a,t,j,k,count,enhanced=false){
  const q=age/life,speed=clamp(p.v/25,0,1.2),{strength:turn,outer}=fxTurn(p);
  const side=k%2?1:-1,fan=side===outer?turn:turn*.22,load=enhanced?turnVisualLoad(p):0,outerLoad=side===outer?load*(pv4Active?1.35:1):load*.08;
  const heading=p.yaw??p.course,fx=Math.cos(heading),fz=Math.sin(heading),sx=-fz,sz=fx;
- const forward=bow?2.75:-.30,spread=(bow?1.35+outerLoad*.7:1.65+fan*5.8+outerLoad*4.5)*(.65+.7*rand)*speed,back=(bow?-1.4:-3.9-fan*1.7-outerLoad*.75)*speed;
+ const prev=pv4Active&&!bow?fxAt(a,birth-.25):null,accel=prev?smooth(.15,1.0,p.v-prev.v):0;
+ const forward=bow?2.75:-.30,spread=(bow?1.35+outerLoad*.7:1.65+fan*5.8+outerLoad*4.5)*(.65+.7*rand)*speed,back=(bow?-1.4:-3.9-fan*1.7-outerLoad*.75-1.4*accel)*speed;
  const launch=(bow?1.4+outerLoad*.6:2.1+fan*4.3+outerLoad*1.65)*(.7+.6*rand)*speed;
  const y=.09+launch*age-(mist?2.8:4.9)*age*age;if(y<.045)return null;
  const alpha=clamp(Math.pow(1-q,mist?1.55:1.05)*(.55+.44*rand)*speed*(mist?.65:1)*(bow?.60:1)*(1+outerLoad*.23),0,1);
@@ -1040,7 +1041,7 @@ function stableChaseFrame(b,previous,dt,aspect,manual=false,fast=false){
 }
 // Rider-eye camera uses the same YXZ hull transform as the visual model.
 function povLocalToWorld(b,p){let [x,y,z]=p,cr=Math.cos(b.pitch),sr=Math.sin(b.pitch),cx=Math.cos(b.roll),sx=Math.sin(b.roll),cy=Math.cos(-b.yaw),sy=Math.sin(-b.yaw);let x1=cr*x-sr*y,y1=sr*x+cr*y,z1=z,y2=cx*y1-sx*z1,z2=sx*y1+cx*z1;return{x:b.x+cy*x1+sy*z2,y:b.y-.16+y2,z:b.z-sy*x1+cy*z2};}
-function riderEyeFrame(b,aspect){const p=riderPose(b),eye=povLocalToWorld(b,[p.head[0]-.15,p.head[1]+.06,p.head[2]]),look=Number.isFinite(b.v5d)?v5Sample(V5_PATHS[b.id-1],b.v5d+clamp(b.v*.62,7,16),'d'):route(b.s+clamp(b.v*.62,7,16),b.command),ahead=Math.atan2(look.z-b.z,look.x-b.x),anticipate=clamp(wrap(ahead-b.yaw),-.50,.50),slip=clamp(wrap(b.course-b.yaw),-.30,.30),heading=wrap(b.yaw+anticipate*.72+slip*.12),tilt=clamp(-.30+b.pitch*.30,-.38,-.20),roll=clamp(b.roll*.50,-.16,.16),ct=Math.cos(tilt),dir={x:Math.cos(heading)*ct,y:Math.sin(tilt),z:Math.sin(heading)*ct},up={x:-Math.sin(heading)*Math.sin(roll),y:Math.cos(roll),z:Math.cos(heading)*Math.sin(roll)};let fov=clamp(72+Math.max(0,1.35-aspect)*16,72,84);return{eye,dir,up,fov,heading,tilt,roll,target:{x:eye.x+dir.x*18,y:eye.y+dir.y*18,z:eye.z+dir.z*18}};}
+function riderEyeFrame(b,aspect,enhanced=false){const p=riderPose(b,enhanced),eye=povLocalToWorld(b,[p.head[0]-.15,p.head[1]+.06,p.head[2]]),look=Number.isFinite(b.v5d)?v5Sample(V5_PATHS[b.id-1],b.v5d+clamp(b.v*.62,7,16),'d'):route(b.s+clamp(b.v*.62,7,16),b.command),ahead=Math.atan2(look.z-b.z,look.x-b.x),anticipate=clamp(wrap(ahead-b.yaw),-.50,.50),slip=clamp(wrap(b.course-b.yaw),-.30,.30),heading=wrap(b.yaw+anticipate*.72+slip*.12),tilt=clamp(-.30+b.pitch*.30,-.38,-.20),roll=clamp(b.roll*.50,-.16,.16),ct=Math.cos(tilt),dir={x:Math.cos(heading)*ct,y:Math.sin(tilt),z:Math.sin(heading)*ct},up={x:-Math.sin(heading)*Math.sin(roll),y:Math.cos(roll),z:Math.cos(heading)*Math.sin(roll)};let fov=clamp(72+Math.max(0,1.35-aspect)*16,72,84);return{eye,dir,up,fov,heading,tilt,roll,target:{x:eye.x+dir.x*18,y:eye.y+dir.y*18,z:eye.z+dir.z*18}};}
 
 // Presentation-only bloom sizing: bounded pixel budgets on mobile, disabled at the lightest tier.
 // Visual-only disturbance segments; no changes to the race or the physical wake forces.
@@ -1764,7 +1765,7 @@ function directCamera(){
  // Re-evaluate focus each frame, never retain an outdated boat snapshot.
  const f=shot.focus,fx=Math.cos(f.course),fz=Math.sin(f.course),sx=-fz,sz=fx;let focal=48;
  aim.set(f.x+fx*6,.7,f.z+fz*6);
- let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=pv4Active?pv4EyeFrame(f,camera.aspect,race.t):riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov+(pv4Active?pv4MotionCue(f).fov:0);break;
+ let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=pv4Active?pv4EyeFrame(pv4VisualBoats?.[f.id-1]||f,camera.aspect,race.t):riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov+(pv4Active?pv4MotionCue(f).fov:0);break;
  case 'aerial':aerial=aerialFrame(race,camera.aspect);pos.set(aerial.position.x,aerial.position.y,aerial.position.z);aim.set(aerial.target.x,aerial.target.y,aerial.target.z);focal=aerial.fov;break;
  case 'festival':pos.set(clamp(f.x,-100,100)-8,9,f.z+50);aim.set(f.x+4,11,f.z-12);focal=57;break;
  case 'wide':pos.set(0,145,160);aim.set(0,0,0);focal=52;break;
@@ -1789,9 +1790,11 @@ function directCamera(){
 let lastShot='',lastCameraMode='',lastCamTime=-Infinity,lastAerialSide=0,fxFrameMs=16.7,stableChase=null;
 let lastW=0,lastH=0;render3d=()=>{let w=$('three').clientWidth,h=$('three').clientHeight;if(!w||!h)return;const now=performance.now(),ms=lastRender?now-lastRender:16.7;if(perfLastRace!==race){perfRows=[];perfLastRace=race;perfLast=0;}fxFrameMs=ms;chooseTier(now,ms);if(ms>0&&ms<250)fps=fps?fps*.93+1000/ms*.07:1000/ms;lastRender=now;const g=GRAPHICS[actualTier],dpr=Math.min(g.ratio,devicePixelRatio||1,Math.sqrt(6000000/(w*h)));if(w!==lastW||h!==lastH||lastTier!==actualTier||Math.abs(lastDpr-dpr)>.01){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const max=g.ref;rt.setSize(Math.max(64,Math.round(max*Math.min(1,w/h))),Math.max(64,Math.round(max*Math.min(1,h/w))));waterMat.uniforms.reflectionTexel.value.set(1/rt.width,1/rt.height);sprayMat.uniforms.pixelRatio.value=dpr;sprayMat.uniforms.screenHeight.value=h;fireMat.uniforms.screen.value=h*dpr;waterMat.uniforms.detail.value=g.detail;lastW=w;lastH=h;lastTier=actualTier;lastDpr=dpr;reflectFrame=0;}if(now-lastStats>500){lastStats=now;$('renderStats').textContent=renderer.domElement.width+'×'+renderer.domElement.height+' / '+Math.round(fps)+' FPS / '+({low:'軽量',normal:'標準',high:'高画質',ultra:'最高画質'}[actualTier]);}
 const introVisual=introActive()?raceIntroFrame(race,raceIntro.elapsed):null,pvVisual=promoPV?pvFrame(pv):null,visualTime=introVisual?introVisual.elapsed:pvVisual?pv.scene.t+pv.elapsed:race.t;
-const visualBoats=introVisual?introVisual.boats:pvVisual?pvVisual.boats:race.boats;
+const sourceBoats=introVisual?introVisual.boats:pvVisual?pvVisual.boats:race.boats;
+const visualBoats=pv4Active?sourceBoats.map((b,j)=>pv4HullPose(b,j,visualTime)):sourceBoats;
+pv4VisualBoats=pv4Active?visualBoats:null;
 const histories=introVisual?race.boats.map(b=>introHistory(b,visualTime)):(pvVisual?pvWakeHistory(pv,race):race.boats.map((b,i)=>introCarryHistory(b,i,race.t))).map(fxMotionHistory);
-for(let j=0;j<6;j++){const boat=visualBoats[j],model=models[j];model.g.visible=race.v5||!!(pvVisual&&boat.id===PV_VICTIM)||!boat.done;model.g.position.set(boat.x,boat.y-.16,boat.z);const enhancedTurn=sportEnabled&&sportTurnRequested&&!promoPV&&!impactDemo,visualLoad=enhancedTurn?turnVisualLoad(boat):0,visualBank=boat.roll+Math.sign(boat.r??boat.yawRate??0)*visualLoad*.036;
+for(let j=0;j<6;j++){const boat=visualBoats[j],model=models[j];model.g.visible=race.v5||!!(pvVisual&&boat.id===PV_VICTIM)||!boat.done;model.g.position.set(boat.x,boat.y-.16,boat.z);const enhancedTurn=sportEnabled&&sportTurnRequested&&!promoPV&&!impactDemo,visualLoad=enhancedTurn?turnVisualLoad(boat):0,visualBank=boat.roll+(pv4Active?0:Math.sign(boat.r??boat.yawRate??0)*visualLoad*.036);
 model.g.rotation.set(visualBank,-boat.yaw,boat.pitch,'YXZ');animateRider(model,boat,enhancedTurn);if(promoPV)model.rider.visible=!(pvVisual&&boat.id===PV_VICTIM&&pvVisual.pilot.visible);model.motor.rotation.y=boat.steer*.35;model.prop.rotation.x=pvVisual&&boat.id===PV_VICTIM?pv.scene.t*36+36*.56*(1-Math.exp(-pvVisual.t/.56)):visualTime*36;renderWake(j,histories[j],visualTime);}
 updateHullShadows(visualBoats);updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();updateVenueStartClock();applyLighting();updateWaterDisturbance(histories,visualTime);updateSpray(histories,visualTime);directCamera();const ownVisual=visualBoats[race.playerIndex];waterMat.uniforms.speedCue.value=sportEnabled&&sportSpeedRequested&&!promoPV&&actualTier!=='low'&&camera.position.y<6?(pv4Active?pv4MotionCue(ownVisual).water:smooth(5,26,ownVisual.v)):0;waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderSportScene(w,h,dpr,actualTier);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
 pv4Draw(renderer.domElement,venueBoardPainted&&!venueBoardArtFailed,venueBoardArtFailed);
@@ -1819,9 +1822,19 @@ function pv4RivalProximity(own,rival){
  const forward=(dx*Math.cos(heading)+dz*Math.sin(heading))/Math.max(.1,d);
  return (1-smooth(3,16,d))*(.45+.55*smooth(-.8,.15,forward))*smooth(3,14,rival.v||0);
 }
+// PV-only hull attitude; filtered visual offsets never mutate race boats.
+let pv4VisualBoats=null,pv4HullStates=[];
+function pv4HullPose(b,j,t){
+ const speed=smooth(9,24,b.v||0),load=turnVisualLoad(b),sign=Math.sign(b.r??b.yawRate??0),wave=b.waveField||{},f=Math.cos(b.yaw),g=Math.sin(b.yaw),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const h=clamp(wave.h||0,-.075,.075),dx=clamp(wave.dx||0,-.18,.18),dz=clamp(wave.dz||0,-.18,.18);
+ const target={y:.025*speed+(reduced?0:.55*h),pitch:.045*speed*(1-.65*load)+(reduced?0:clamp((dx*f+dz*g)*.30,-.035,.035)),roll:sign*load*.065+(reduced?0:clamp((-dx*g+dz*f)*.35,-.045,.045))};
+ let old=pv4HullStates[j];if(!old||t<old.t)old={...target,t};
+ const k=1-Math.exp(-Math.min(.15,Math.max(0,t-old.t))*10),v={t,y:lerp(old.y,target.y,k),pitch:lerp(old.pitch,target.pitch,k),roll:lerp(old.roll,target.roll,k)};pv4HullStates[j]=v;
+ return {...b,y:b.y+v.y,pitch:clamp(b.pitch+v.pitch,-.16,.16),roll:clamp(b.roll+v.roll,-.32,.32),cgFore:clamp((b.cgFore||0)-.045*speed*(1-load),-.12,.12),cgSide:clamp((b.cgSide||0)+sign*load*.07,-.16,.16)};
+}
 // PV-only head camera: small deterministic motion tied to the hull, not a random screen shake.
 function pv4EyeFrame(b,aspect,t){
- const base=riderEyeFrame(b,aspect),speed=smooth(7,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0),0,1),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const base=riderEyeFrame(b,aspect,sportEnabled&&sportTurnRequested),speed=smooth(7,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0),0,1),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const travel=Number.isFinite(b.v5d)?b.v5d:b.s,phase=Number.isFinite(travel)?travel:0;
  const bob=reduced?0:speed*(.012*Math.sin(phase*.83)+.008*Math.sin(phase*1.47+.8));
  const eye={x:base.eye.x+.045*Math.cos(b.yaw),y:Math.max(.82,base.eye.y-.045*speed+bob),z:base.eye.z+.045*Math.sin(b.yaw)};
@@ -1837,7 +1850,7 @@ function pv4MotionCue(b){
  const finalStraight=smooth(LAP-65,LAP-15,b.s||0)*(1-turn)*speed;
  return {fov:4*speed*(1-.55*turn)+1.4*finalStraight,water:clamp((.25+.95*speed)*(1-.22*turn)+.12*finalStraight,0,1)};
 }
-function pv4Seek(){reset(false);setCameraMode('pov');night=true;fireworksEnabled=false;while(race.t<pv4Start-DT/2&&!race.done){v5Advance(race);if(race.t-lastSample>=.10)sample();}sample();last=performance.now();acc=0;}
+function pv4Seek(){pv4HullStates=[];pv4VisualBoats=null;reset(false);setCameraMode('pov');night=true;fireworksEnabled=false;while(race.t<pv4Start-DT/2&&!race.done){v5Advance(race);if(race.t-lastSample>=.10)sample();}sample();last=performance.now();acc=0;}
 async function pv4Run(record){
  if(!pv4Ready||pv4Active||pv4Rec)return;
  $('pv4Play').disabled=$('pv4Save').disabled=true;$('pv4Stop').disabled=false;$('pv4Download').hidden=true;
@@ -1863,7 +1876,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v11・選手目線カメラ';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v12・艇体と重心移動';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
