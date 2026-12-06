@@ -547,7 +547,7 @@ function makeRaceAudio(){
  const ambience=ctx.createGain(),ambienceFilter=ctx.createBiquadFilter();ambience.gain.value=0;ambienceFilter.type='bandpass';ambienceFilter.frequency.value=460;ambienceFilter.Q.value=.6;noise.connect(ambienceFilter);ambienceFilter.connect(ambience);ambience.connect(master);
  const spray=ctx.createGain(),sprayFilter=ctx.createBiquadFilter();spray.gain.value=0;sprayFilter.type='highpass';sprayFilter.frequency.value=1800;noise.connect(sprayFilter);sprayFilter.connect(spray);spray.connect(master);
  const rivals=Array.from({length:5},()=>{const gain=ctx.createGain(),filter=ctx.createBiquadFilter();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=700;filter.Q.value=.65;const tone=osc('sawtooth',95,.42,filter),upper=osc('triangle',190,.26,filter);filter.connect(gain);let pan=null;if(ctx.createStereoPanner){pan=ctx.createStereoPanner();gain.connect(pan);pan.connect(master);}else gain.connect(master);return{gain,filter,tone,upper,pan};});
- return {ctx,master,engine,water,rival,fx,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter,mechanical,mechanicalFilter,spray,sprayFilter,ambience,rivals,noiseBuffer:buffer,shots:new Set()};
+ return {ctx,master,limiter,engine,water,rival,fx,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter,mechanical,mechanicalFilter,spray,sprayFilter,ambience,rivals,noiseBuffer:buffer,shots:new Set()};
 
 }
 function applyAudioMaster(){
@@ -607,16 +607,24 @@ function soundCue(kind){
 }
 function audioOnce(key,cue){if(audioEvents.has(key))return;audioEvents.add(key);soundCue(cue);}
 
+// PV-only engine response derived from the V5 target-speed curve, without changing throttle or physics.
+function pv4EngineResponse(b){
+ const speed=clamp((b.v||0)/24,0,1.2),turn=clamp(Math.abs(b.r??b.yawRate??0)/1.2,0,1);
+ let accel=0;if(Number.isFinite(b.v5d)&&b.st!==null){const q=v5Sample(V5_PATHS[b.id-1],b.v5d,'d');accel=clamp((q.v-b.v)*8,-5,4.2);}
+ const lift=smooth(.12,1.6,accel),brake=smooth(.12,1.8,-accel);
+ return {throttle:clamp(.76+.22*lift-.38*brake-.12*turn,.25,1),lift,brake,speed};
+}
 // Read-only synthesis parameters derived from physics; frequencies are illustrative, not measured motor RPM.
 function sportAudioFrame(boats,ownIndex,active,cinematic=false){
- const p=boats[ownIndex],speed=clamp(p.v/29,0,1.2),throttle=clamp(p.throttle??.45,0,1),turn=clamp(Math.abs(p.r??p.yawRate??0)/.9,0,1),slip=clamp(Math.abs(wrap(p.yaw-p.course))/.35,0,1),wake=clamp(p.wake??0,0,1);
+ const p=boats[ownIndex],speed=clamp(p.v/29,0,1.2),throttle=cinematic?pv4EngineResponse(p).throttle:clamp(p.throttle??.45,0,1),turn=clamp(Math.abs(p.r??p.yawRate??0)/.9,0,1),slip=clamp(Math.abs(wrap(p.yaw-p.course))/.35,0,1),wake=clamp(p.wake??0,0,1);
  const rpm=55+speed*78+throttle*46,load=throttle*(.3+.7*speed),gain=active?1:0;
  const main={rpm,engine:gain*(.045+.070*speed+.065*load),filter:420+speed*680+throttle*1020,mechanical:gain*(.012+.035*load),mechanicalFreq:900+rpm*7,water:gain*(.018+.088*speed+.042*turn+.018*wake),waterFreq:550+speed*1150+turn*480,spray:gain*speed*(.012+.052*turn+.025*slip+.015*wake),sprayFreq:1250+speed*1050};
+ if(cinematic){const response=pv4EngineResponse(p);main.rpm=clamp(rpm-9*response.brake+7*response.lift,45,220);main.engine*=1+.16*response.lift-.10*response.brake;main.filter*=1+.20*response.lift-.22*response.brake;main.mechanical*=1+.18*response.lift;main.mechanicalFreq=900+main.rpm*7;main.water*=1+.10*response.speed;main.spray*=1+.22*turn;}
  const heading=p.course,fx=Math.cos(heading),fz=Math.sin(heading),pvx=p.v*fx,pvz=p.v*fz;
  const rivals=boats.filter((_,i)=>i!==ownIndex).map(b=>{
   const dx=b.x-p.x,dz=b.z-p.z,d=Math.max(.1,Math.hypot(dx,dz)),along=(dx*fx+dz*fz)/d,side=(-dx*fz+dz*fx)/d;
   const bvx=b.v*Math.cos(b.course),bvz=b.v*Math.sin(b.course),radial=((bvx-pvx)*dx+(bvz-pvz)*dz)/d;
-  const doppler=clamp(343/(343+radial),.88,1.14),v=clamp(b.v/29,0,1.2),th=clamp(b.throttle??.45,0,1),falloff=1/(1+(d/13)**2),audible=1-smooth(35,75,d);
+  const doppler=clamp(343/(343+radial),.88,1.14),v=clamp(b.v/29,0,1.2),th=cinematic?pv4EngineResponse(b).throttle:clamp(b.throttle??.45,0,1),falloff=1/(1+(d/13)**2),audible=1-smooth(35,75,d);
   const close=cinematic?pv4RivalProximity(p,b):0;
   return{id:b.id,gain:active&&!b.done?.059*falloff*audible*(.4+.6*clamp(b.v/12,0,1))*(1+.55*close):0,frequency:(55+78*v+46*th)*doppler,filter:240+1350*falloff,pan:clamp(side*(.72+.28*Math.abs(along)),-.92,.92)};
  });
@@ -1889,7 +1897,7 @@ async function pv4Run(record){
   try{
    if(!pv4Canvas.captureStream||typeof MediaRecorder==='undefined')throw Error('動画収録非対応');
    pv4Stream=pv4Canvas.captureStream(30);
-   if(audio&&audio.ctx.state==='running'&&audio.ctx.createMediaStreamDestination){pv4Audio=audio.ctx.createMediaStreamDestination();audio.master.connect(pv4Audio);for(const tr of pv4Audio.stream.getAudioTracks())pv4Stream.addTrack(tr)}
+   if(audio&&audio.ctx.state==='running'&&audio.ctx.createMediaStreamDestination){pv4Audio=audio.ctx.createMediaStreamDestination();audio.limiter.connect(pv4Audio);for(const tr of pv4Audio.stream.getAudioTracks())pv4Stream.addTrack(tr)}
    const options=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];let mime=options.find(m=>MediaRecorder.isTypeSupported(m));pv4Parts=[];
    try{pv4Rec=new MediaRecorder(pv4Stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:7000000,audioBitsPerSecond:128000})}catch(e){pv4Rec=new MediaRecorder(pv4Stream)}
    pv4Rec.ondataavailable=e=>{if(e.data.size)pv4Parts.push(e.data)};
@@ -1900,12 +1908,12 @@ async function pv4Run(record){
  }
  pv4Active=true;pv4Wall=performance.now();playing=true;last=performance.now();$('pv4Status').textContent=record?'収録中…':'PV再生中…';
 }
-function pv4Clean(){if(pv4Audio&&audio)try{audio.master.disconnect(pv4Audio)}catch{};if(pv4Stream)for(const tr of pv4Stream.getTracks())tr.stop();pv4Stream=null;pv4Audio=null;}
+function pv4Clean(){if(pv4Audio&&audio)try{audio.limiter.disconnect(pv4Audio)}catch{};if(pv4Stream)for(const tr of pv4Stream.getTracks())tr.stop();pv4Stream=null;pv4Audio=null;}
 function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Play').disabled=$('pv4Save').disabled=!!pv4Rec;$('pv4Stop').disabled=true;$('pv4Status').textContent=msg;if(pv4Rec&&pv4Rec.state!=='inactive')pv4Rec.stop();else if(!pv4Rec)pv4Clean();}
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v14・競艇場の空間演出';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v15・エンジン音強化';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
