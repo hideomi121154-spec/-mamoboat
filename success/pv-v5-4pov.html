@@ -1678,7 +1678,7 @@ for(const side of [-1,1]){
 }
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=Math.round(352*42*(L/85)/14.45);venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
 const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex,color:0xffffff,toneMapped:false}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
-// PV v7: one portrait artwork across the LED billboard, repeated as full-height
+// PV v8: one portrait artwork across the LED billboard, repeated as full-height
 // panels so that the near end never shows only a cropped arm during the fly-by.
 const venueBoardPortrait=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
 venueBoardPortrait.onload=()=>{venueBoardPainted=false;venueBoardArtFailed=false;updateVenueBoard();};
@@ -1695,16 +1695,26 @@ function updateVenueBoard(){
  c.restore();
  const p=venueBoardPortrait;
  if(p.complete&&p.naturalWidth>0){
-  const panels=3,panelW=W/panels;
+  const panels=3,edge=Math.round(H*.045),panelW=(W-2*edge)/panels;
   const fit=Math.min((panelW-12)/p.naturalWidth,(H-8)/p.naturalHeight);
   const dw=p.naturalWidth*fit,dh=p.naturalHeight*fit;
   for(let i=0;i<panels;i++){
-   const x=i*panelW+(panelW-dw)/2;
+   const x=edge+i*panelW+(panelW-dw)/2;
    // Contain, never cover or crop: hair, face, fist and chest logo remain intact.
    c.drawImage(p,x,(H-dh)/2,dw,dh);
   }
   venueBoardPainted=true;
  }else if(venueBoardArtFailed){venueBoardPainted=true;}
+ // Side LED strips are independent of the artwork and stay lit throughout the race.
+ const edge=Math.round(H*.045),glow=Math.round(H*.085);
+ for(const side of [0,1]){
+  const x=side?W-edge:0,inner=side?W-glow:0;
+  const halo=c.createLinearGradient(side?W:0,0,side?W-glow:glow,0);
+  halo.addColorStop(0,'rgba(126,231,255,.65)');halo.addColorStop(1,'rgba(38,143,235,0)');
+  c.fillStyle=halo;c.fillRect(inner,0,glow,H);
+  c.fillStyle='#3abfff';c.fillRect(x,0,edge,H);
+  c.fillStyle='#d5faff';c.fillRect(side?W-4:0,0,4,H);
+ }
  c.fillStyle='#90d7ff';c.fillRect(0,0,W,2);c.fillRect(0,H-2,W,2);
  venueBoardTex.needsUpdate=true;
 }
@@ -1826,7 +1836,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v7・掲示板更新済み';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v8・左右LED発光';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
