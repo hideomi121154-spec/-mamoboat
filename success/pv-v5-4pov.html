@@ -1469,7 +1469,7 @@ void main(){
    vec2 d=x-(cameraPosition.xz+delta*k);float along=dot(d,axis),across=dot(d,acrossAxis);
    float spread=.55+dist*.012+wake*.75,stretch=3.5+dist*.08;
    across+=sin(along*1.7-time*2.3)*spread*.33;
-   float mask=exp(-2.*pow(across/spread,2.)-1.5*pow(along/stretch,2.));
+   float ac=across/spread,al=along/stretch;float mask=exp(-2.*ac*ac-1.5*al*al);
    float bands=.18+.82*pow(.5+.5*sin(along*5.1+across*2.2+time*3.1),3.);
    col+=vec3(.045,.24,.39)*mask*bands*pvBoardGlow*(.35+.65*f)*(1.-.48*mixRef)*(1.-.4*wake);
   }
