@@ -607,7 +607,7 @@ function soundCue(kind){
 function audioOnce(key,cue){if(audioEvents.has(key))return;audioEvents.add(key);soundCue(cue);}
 
 // Read-only synthesis parameters derived from physics; frequencies are illustrative, not measured motor RPM.
-function sportAudioFrame(boats,ownIndex,active){
+function sportAudioFrame(boats,ownIndex,active,cinematic=false){
  const p=boats[ownIndex],speed=clamp(p.v/29,0,1.2),throttle=clamp(p.throttle??.45,0,1),turn=clamp(Math.abs(p.r??p.yawRate??0)/.9,0,1),slip=clamp(Math.abs(wrap(p.yaw-p.course))/.35,0,1),wake=clamp(p.wake??0,0,1);
  const rpm=55+speed*78+throttle*46,load=throttle*(.3+.7*speed),gain=active?1:0;
  const main={rpm,engine:gain*(.045+.070*speed+.065*load),filter:420+speed*680+throttle*1020,mechanical:gain*(.012+.035*load),mechanicalFreq:900+rpm*7,water:gain*(.018+.088*speed+.042*turn+.018*wake),waterFreq:550+speed*1150+turn*480,spray:gain*speed*(.012+.052*turn+.025*slip+.015*wake),sprayFreq:1250+speed*1050};
@@ -616,9 +616,10 @@ function sportAudioFrame(boats,ownIndex,active){
   const dx=b.x-p.x,dz=b.z-p.z,d=Math.max(.1,Math.hypot(dx,dz)),along=(dx*fx+dz*fz)/d,side=(-dx*fz+dz*fx)/d;
   const bvx=b.v*Math.cos(b.course),bvz=b.v*Math.sin(b.course),radial=((bvx-pvx)*dx+(bvz-pvz)*dz)/d;
   const doppler=clamp(343/(343+radial),.88,1.14),v=clamp(b.v/29,0,1.2),th=clamp(b.throttle??.45,0,1),falloff=1/(1+(d/13)**2),audible=1-smooth(35,75,d);
-  return{id:b.id,gain:active&&!b.done?.059*falloff*audible*(.4+.6*clamp(b.v/12,0,1)):0,frequency:(55+78*v+46*th)*doppler,filter:240+1350*falloff,pan:clamp(side*(.72+.28*Math.abs(along)),-.92,.92)};
+  const close=cinematic?pv4RivalProximity(p,b):0;
+  return{id:b.id,gain:active&&!b.done?.059*falloff*audible*(.4+.6*clamp(b.v/12,0,1))*(1+.55*close):0,frequency:(55+78*v+46*th)*doppler,filter:240+1350*falloff,pan:clamp(side*(.72+.28*Math.abs(along)),-.92,.92)};
  });
- const total=rivals.reduce((s,b)=>s+b.gain,0),scale=Math.min(1,.14/Math.max(.001,total));for(const b of rivals)b.gain*=scale;
+ const total=rivals.reduce((s,b)=>s+b.gain,0),scale=Math.min(1,(cinematic?.18:.14)/Math.max(.001,total));for(const b of rivals)b.gain*=scale;
  return{main,rivals};
 }
 function applySportAudio(a,frame){
@@ -630,7 +631,7 @@ function applySportAudio(a,frame){
 }
 function updateGameAudio(now){const intro=introActive()?raceIntroFrame(race,raceIntro.elapsed):null,scene=promoPV?pvFrame(pv):null,boats=intro?intro.boats:scene?scene.boats:race.boats;let p=boats[race.playerIndex];if(playing&&!intro&&!promoPV&&soundEnabled&&audio?.ctx.state==='running'&&!document.hidden){if(race.t<0)audioOnce('count'+Math.ceil(-race.t),'count');else audioOnce('start','start');const opportunity=playerChance(race);if(opportunity?.kind==='turn')audioOnce('turnChance'+(opportunity.index??0),'chance');if(p.st!==null&&p.st<0)audioOnce('flying','flying');if(p.done)audioOnce('finish','finish');}
 if(!audio||audio.ctx.state!=='running'||now-audioLast<65)return;audioLast=now;
- if(sportEnabled&&(sportAudioRequested||intro)&&!promoPV){applySportAudio(audio,sportAudioFrame(boats,race.playerIndex,playing&&!p.done&&!document.hidden&&soundEnabled));return;}
+ if(sportEnabled&&(sportAudioRequested||intro)&&!promoPV){applySportAudio(audio,sportAudioFrame(boats,race.playerIndex,playing&&!p.done&&!document.hidden&&soundEnabled,pv4Active));return;}
  for(const g of [audio.mechanical,audio.spray,...audio.rivals.map(v=>v.gain)])setAudioParam(g.gain,0,audio.ctx,.045);
  let {ctx,engine,water,rival,motorFilter,motor,harmonic,pulse,rivalOsc,waterFilter}=audio;let run=playing&&!p.done&&!document.hidden&&soundEnabled,v=clamp(p.v/29,0,1.3),c=corner(p.s).c,rpm=65+v*103-c*12;setAudioParam(engine.gain,run?.065+.095*v:0,ctx);setAudioParam(motor.frequency,rpm,ctx);setAudioParam(harmonic.frequency,rpm*2.02,ctx);setAudioParam(pulse.frequency,rpm*.51,ctx);setAudioParam(motorFilter.frequency,380+v*950+c*120,ctx);setAudioParam(water.gain,run?.032+.09*v+.044*c+p.wake*.035:0,ctx);setAudioParam(waterFilter.frequency,620+v*950+c*280,ctx);let closest=boats.filter(b=>b!==p&&!b.done).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];setAudioParam(rival.gain,run&&closest?Math.max(0,1-Math.hypot(closest.x-p.x,closest.z-p.z)/45)*.045*clamp(closest.v/12,0,1):0,ctx);if(closest)setAudioParam(rivalOsc.frequency,69+closest.v/29*96,ctx);if(scene?.shot==='side'){const rescue=scene.rescue,dist=Math.hypot(rescue.x-scene.victim.x,rescue.z-scene.victim.z);setAudioParam(engine.gain,run?.018:0,ctx);setAudioParam(water.gain,run?.035:0,ctx);setAudioParam(rival.gain,run&&rescue.visible?(.025+.045*clamp(rescue.v/5,0,1))*clamp(1-dist/55,.1,1):0,ctx);setAudioParam(rivalOsc.frequency,62+rescue.v*13,ctx);}}
 function drawMap(){let canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}let c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);let sc=Math.min((w-20)/(2*L+170),(h-20)/100),X=x=>w/2+(x+30)*sc,Y=z=>h/2+z*sc;c.fillStyle='#23607a';c.fillRect(0,0,w,h);
@@ -1729,7 +1730,7 @@ const SPRAY=FX_SPRAY_MAX,IMPACT_SLOTS=96,sprayGeo=new THREE.BufferGeometry(),spr
 for(const [key,array,n] of [['position',sprayPos,3],['alpha',sprayAlpha,1],['size',spraySize,1]])sprayGeo.setAttribute(key,new THREE.BufferAttribute(array,n).setUsage(THREE.DynamicDrawUsage));
 const sprayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{pixelRatio:{value:renderer.getPixelRatio()},screenHeight:{value:360}},vertexShader:'attribute float alpha;attribute float size;uniform float pixelRatio,screenHeight;varying float a;void main(){a=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(size*screenHeight*.72*pixelRatio/max(1.,-mv.z),1.,30.);gl_Position=projectionMatrix*mv;}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;float core=1.-smoothstep(.02,.58,d);float mist=exp(-d*d*3.9)*(1.-smoothstep(.72,1.,d));float irregular=.84+.16*sin(gl_PointCoord.x*23.+sin(gl_PointCoord.y*31.));gl_FragColor=vec4(.98,.99,1.,a*max(core,mist*.75)*irregular);}'});
 const spray=new THREE.Points(sprayGeo,sprayMat);spray.frustumCulled=false;scene.add(spray);
-function updateSpray(histories,time=race.t){const count=FX_TIERS[actualTier].spray;for(let j=0;j<6;j++)for(let k=0;k<SPRAY;k++){let i=j*SPRAY+k,p=k<count?fxSpray(histories[j],time,j,k,count,sportEnabled&&sportTurnRequested&&!promoPV&&!impactDemo):null;if(!p){sprayAlpha[i]=0;spraySize[i]=0;continue;}sprayPos[i*3]=p.x;sprayPos[i*3+1]=p.y;sprayPos[i*3+2]=p.z;sprayAlpha[i]=p.a;spraySize[i]=p.size;}for(let k=0;k<IMPACT_SLOTS;k++){const i=6*SPRAY+k,e=promoPV&&pv.scene?pv.splash[Math.floor(k/24)]:impactFX.bursts[Math.floor(k/24)],p=e?impactParticle(e,promoPV&&pv.scene?pv.elapsed:race.t,k%24,24):null;sprayAlpha[i]=p?p.a:0;spraySize[i]=p?p.size:0;if(p){sprayPos[i*3]=p.x;sprayPos[i*3+1]=p.y;sprayPos[i*3+2]=p.z;}}for(const a of Object.values(sprayGeo.attributes))a.needsUpdate=true;}
+function updateSpray(histories,time=race.t){const count=FX_TIERS[actualTier].spray,own=race.boats[race.playerIndex];for(let j=0;j<6;j++){const close=pv4Active&&j!==race.playerIndex?pv4RivalProximity(own,race.boats[j]):0;for(let k=0;k<SPRAY;k++){ let i=j*SPRAY+k,p=k<count?fxSpray(histories[j],time,j,k,count,sportEnabled&&sportTurnRequested&&!promoPV&&!impactDemo):null;if(!p){sprayAlpha[i]=0;spraySize[i]=0;continue;}sprayPos[i*3]=p.x;sprayPos[i*3+1]=p.y;sprayPos[i*3+2]=p.z;sprayAlpha[i]=clamp(p.a*(1+.30*close),0,1);spraySize[i]=p.size*(1+.22*close);}}for(let k=0;k<IMPACT_SLOTS;k++){const i=6*SPRAY+k,e=promoPV&&pv.scene?pv.splash[Math.floor(k/24)]:impactFX.bursts[Math.floor(k/24)],p=e?impactParticle(e,promoPV&&pv.scene?pv.elapsed:race.t,k%24,24):null;sprayAlpha[i]=p?p.a:0;spraySize[i]=p?p.size:0;if(p){sprayPos[i*3]=p.x;sprayPos[i*3+1]=p.y;sprayPos[i*3+2]=p.z;}}for(const a of Object.values(sprayGeo.attributes))a.needsUpdate=true;}
 const GRAPHICS={low:{ratio:1,ref:256,spray:80,interval:6,detail:0},normal:{ratio:1.5,ref:480,spray:140,interval:5,detail:.45},high:{ratio:2,ref:768,spray:240,interval:3,detail:1},ultra:{ratio:3,ref:1024,spray:360,interval:2,detail:1}};
 const TIERS=['low','normal','high','ultra'];let actualTier='high',lastMode='',lastTier='',fps=0,frameAvg=16.7,lowSince=0,highSince=0,lastStats=0,lastSizeRatio=0,lastDpr=0;
 function chooseTier(now,frameMs){if(lastMode!==graphicsMode){lastMode=graphicsMode;actualTier=graphicsMode==='auto'?'high':graphicsMode;lowSince=highSince=0;qualityFallback=false;reflectFrame=0;}if(graphicsMode!=='auto'||!playing||document.hidden||frameMs<=0||frameMs>250)return;frameAvg=frameAvg*.94+frameMs*.06;if(frameAvg>37){if(!lowSince)lowSince=now;if(now-lowSince>1800){actualTier=TIERS[Math.max(0,TIERS.indexOf(actualTier)-1)];lowSince=now;highSince=0;reflectFrame=0;}}else lowSince=0;if(frameAvg<20){if(!highSince)highSince=now;if(now-highSince>6500&&TIERS.indexOf(actualTier)<2){actualTier=TIERS[TIERS.indexOf(actualTier)+1];highSince=now;reflectFrame=0;}}else highSince=0;}
@@ -1810,6 +1811,14 @@ function pv4Setup(){
  pv4Start=.25;pv4End=Math.max(pv4Start+1,(finish??30)+2.5);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pv4Active)pv4Finish('画面を離れたため停止しました')});
 }
+// PV-only proximity cue: strongest beside or ahead, fades continuously with distance.
+function pv4RivalProximity(own,rival){
+ if(!own||!rival||rival.done)return 0;
+ const dx=rival.x-own.x,dz=rival.z-own.z,d=Math.hypot(dx,dz),heading=own.course;
+ if(!Number.isFinite(d)||!Number.isFinite(heading))return 0;
+ const forward=(dx*Math.cos(heading)+dz*Math.sin(heading))/Math.max(.1,d);
+ return (1-smooth(3,16,d))*(.45+.55*smooth(-.8,.15,forward))*smooth(3,14,rival.v||0);
+}
 // PV-only optic flow: speed-driven, continuous and deliberately bounded; never changes race physics.
 function pv4MotionCue(b){
  const speed=smooth(9,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0)*1.1,0,1);
@@ -1841,7 +1850,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v9・旋回と加速演出';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v10・接近戦演出';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
