@@ -1678,36 +1678,36 @@ for(const side of [-1,1]){
 }
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=Math.round(352*42*(L/85)/14.45);venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
 const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex,color:0xffffff,toneMapped:false}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
-const venueBoardArt=new Image(),venueBoardPortrait=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
-for(const img of [venueBoardArt,venueBoardPortrait]){
- img.onload=()=>{venueBoardPainted=false;updateVenueBoard();};
- img.onerror=()=>{venueBoardArtFailed=true;venueBoardPainted=false;updateVenueBoard();};
-}
+// PV v7: one portrait artwork across the LED billboard, repeated as full-height
+// panels so that the near end never shows only a cropped arm during the fly-by.
+const venueBoardPortrait=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
+venueBoardPortrait.onload=()=>{venueBoardPainted=false;venueBoardArtFailed=false;updateVenueBoard();};
+venueBoardPortrait.onerror=()=>{venueBoardArtFailed=true;venueBoardPainted=false;updateVenueBoard();};
 function updateVenueBoard(){
  if(venueBoardPainted)return;
  const c=venueBoardCtx,W=venueBoardCanvas.width,H=venueBoardCanvas.height;
- c.fillStyle='#071827';c.fillRect(0,0,W,H);
- if([venueBoardArt,venueBoardPortrait].every(img=>img.complete&&img.naturalWidth>0)){
-  const iw=venueBoardArt.naturalWidth,ih=venueBoardArt.naturalHeight;
-  const midW=Math.min(W*.60,H*iw/ih),sideW=(W-midW)/2;
-  // Left panel: dedicated character artwork, with the entire face and fist visible.
-  let g=c.createLinearGradient(0,0,sideW,H);g.addColorStop(0,'#4b0e22');g.addColorStop(.5,'#9e2441');g.addColorStop(1,'#142a49');
-  c.fillStyle=g;c.fillRect(0,0,sideW,H);
-  const pw=venueBoardPortrait.naturalWidth,ph=venueBoardPortrait.naturalHeight,fit=Math.min((sideW-12)/pw,(H-4)/ph);
-  c.drawImage(venueBoardPortrait,(sideW-pw*fit)/2,H-ph*fit,pw*fit,ph*fit);
-  // Centre: full race illustration, uncut and undistorted.
-  const fitMid=Math.min(midW/iw,H/ih),dw=iw*fitMid,dh=ih*fitMid;
-  c.drawImage(venueBoardArt,sideW+(midW-dw)/2,(H-dh)/2,dw,dh);
-  // Right panel: deliberately framed rival racers, instead of an accidental crop.
-  const cropW=iw*.46,cropX=iw-cropW,scale=Math.max(sideW/cropW,H/ih);
-  c.save();c.beginPath();c.rect(sideW+midW,0,sideW,H);c.clip();
-  c.drawImage(venueBoardArt,cropX,0,cropW,ih,sideW+midW+(sideW-cropW*scale)/2,(H-ih*scale)/2,cropW*scale,ih*scale);c.restore();
-  c.fillStyle='#c6ecff';c.fillRect(sideW-1,0,2,H);c.fillRect(sideW+midW-1,0,2,H);
+ const bg=c.createLinearGradient(0,H, W,0);
+ bg.addColorStop(0,'#103358');bg.addColorStop(.42,'#186ba6');bg.addColorStop(.72,'#13487f');bg.addColorStop(1,'#071d42');
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ // Continuous blue speed graphics, behind (not over) the original portrait.
+ c.save();c.globalAlpha=.16;c.fillStyle='#8ee5ff';
+ for(let x=-H;x<W+H;x+=H*.46){c.beginPath();c.moveTo(x,H);c.lineTo(x+H*.12,H);c.lineTo(x+H*.95,0);c.lineTo(x+H*.83,0);c.closePath();c.fill();}
+ c.restore();
+ const p=venueBoardPortrait;
+ if(p.complete&&p.naturalWidth>0){
+  const panels=3,panelW=W/panels;
+  const fit=Math.min((panelW-12)/p.naturalWidth,(H-8)/p.naturalHeight);
+  const dw=p.naturalWidth*fit,dh=p.naturalHeight*fit;
+  for(let i=0;i<panels;i++){
+   const x=i*panelW+(panelW-dw)/2;
+   // Contain, never cover or crop: hair, face, fist and chest logo remain intact.
+   c.drawImage(p,x,(H-dh)/2,dw,dh);
+  }
   venueBoardPainted=true;
  }else if(venueBoardArtFailed){venueBoardPainted=true;}
+ c.fillStyle='#90d7ff';c.fillRect(0,0,W,2);c.fillRect(0,H-2,W,2);
  venueBoardTex.needsUpdate=true;
 }
-venueBoardArt.src='./D6FF48A0-EEA8-4F63-B494-ECE8BC0AF51F.gif';
 venueBoardPortrait.src='./DE1284CB-764F-42D7-8065-9542A67048C5.png';
 const floodLights=[];for(const z of [-50,50])for(const x of [-70,70]){let light=new THREE.PointLight(0xc8e0ff,0,125,1.7);light.position.set(x*L/85,24,z);scene.add(light);floodLights.push(light);}
 const wakeCapacity=FX_WAKE_MAX*FX_LAYERS*12;
@@ -1826,7 +1826,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v6・全画面収録対応';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v7・掲示板更新済み';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
