@@ -6,7 +6,6 @@
   const EVENT_KEY = "mamoboat_ai_safe_events";
   const SESSION = window.crypto?.randomUUID?.() || `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const MAX_EVENTS = 5000;
-  const BOATRACE_OFFICIAL = "https://www.boatrace.jp/owpc/pc/race/index";
   let visibleFrom = document.hidden ? null : Date.now();
 
   const readJson = (key, fallback) => {
@@ -80,54 +79,7 @@
   }
 
   function ensureDecisionButtons() {
-    const raceView = document.getElementById("raceView");
-    const home = document.getElementById("home");
-    const nextRaces = document.getElementById("nextRaces");
-    if (!raceView || !home || !nextRaces) return;
-
-    let dock = document.getElementById("mamoHomeOfficialDock");
-    if (!dock) {
-      dock = document.createElement("section");
-      dock.id = "mamoHomeOfficialDock";
-      dock.className = "mamo-home-official-dock";
-      nextRaces.insertAdjacentElement("afterend", dock);
-    } else if (dock.previousElementSibling !== nextRaces) {
-      nextRaces.insertAdjacentElement("afterend", dock);
-    }
-
-    // Move the actual four-link official menu; never copy/clone it.
-    const raceOfficialMenu = raceView.querySelector(".officialmenu");
-    const dockOfficialMenu = dock.querySelector(":scope > .officialmenu");
-    if (raceOfficialMenu && raceOfficialMenu !== dockOfficialMenu) {
-      dockOfficialMenu?.remove();
-      dock.prepend(raceOfficialMenu);
-    }
-
-    // Remove only legacy race-screen LIVE/REAL boxes. Home owns the actions now.
-    raceView.querySelectorAll(".mamo-ai-actions").forEach(node => node.remove());
-
-    const officialMenu = dock.querySelector(":scope > .officialmenu");
-    const liveExisting = [...(officialMenu?.querySelectorAll("a") || [])].find(a=>/race\.boatcast\.jp/.test(a.href||"") || /映像|LIVE/.test(a.textContent||""));
-    const liveUrl = liveExisting?.href || "https://race.boatcast.jp/";
-
-    let box = document.getElementById("mamoHomeLiveRealActions");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "mamoHomeLiveRealActions";
-      box.className = "mamo-ai-actions";
-      box.dataset.homeActions = "1";
-    }
-    if (box.parentElement !== dock) dock.appendChild(box);
-    box.innerHTML = `<a data-mamo-action="live" href="${esc(liveUrl)}" target="_blank" rel="noopener noreferrer">▶ LIVE</a><small>ライブ映像を開いた履歴を記録します。</small>`;
-
-    let official = document.getElementById("mamoHomeBoatRaceOfficial");
-    if (!official) {
-      official = document.createElement("div");
-      official.id = "mamoHomeBoatRaceOfficial";
-      official.className = "mamo-home-boatrace-official";
-      official.innerHTML = `<a href="${BOATRACE_OFFICIAL}" target="_blank" rel="noopener noreferrer">BOAT RACE公式 ↗</a><small>出走表・オッズ・結果などの最終確認はBOAT RACE公式サイトで行えます。</small>`;
-    }
-    if (official.parentElement !== dock) dock.appendChild(official);
+    document.querySelectorAll(".mamo-home-official-dock,.mamo-ai-actions,.mamo-decision-actions,.mamo-official-link-row").forEach(node => node.remove());
   }
 
   function rangeStatsBetween(startMs, endMs) {

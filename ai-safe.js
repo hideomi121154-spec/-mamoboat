@@ -79,17 +79,7 @@
   }
 
   function ensureDecisionButtons() {
-    const raceView = document.getElementById("raceView");
-    if (!raceView || !document.getElementById("race")?.classList.contains("active")) return;
-    if (raceView.querySelector(".mamo-ai-actions")) return;
-    const anchorPoint = raceView.querySelector(".officialmenu") || raceView.firstElementChild;
-    if (!anchorPoint) return;
-    const liveExisting = [...raceView.querySelectorAll("a")].find(a=>/race\.boatcast\.jp/.test(a.href||"") || /映像|LIVE/.test(a.textContent||""));
-    const liveUrl = liveExisting?.href || "https://race.boatcast.jp/";
-    const box = document.createElement("div");
-    box.className = "mamo-ai-actions";
-    box.innerHTML = `<a data-mamo-action="live" href="${esc(liveUrl)}" target="_blank" rel="noopener noreferrer">▶ LIVE</a><small>ライブ映像を開いた履歴を記録します。</small>`;
-    anchorPoint.insertAdjacentElement("afterend", box);
+    document.querySelectorAll(".mamo-home-official-dock,.mamo-ai-actions,.mamo-decision-actions,.mamo-official-link-row").forEach(node => node.remove());
   }
 
   function rangeStatsBetween(startMs, endMs) {

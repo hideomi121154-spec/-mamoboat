@@ -1434,8 +1434,6 @@
       statusLabel = "発売終了";
       statusValue = "結果待ち";
     }
-    const officialEvent = event.officialUrl
-      || `https://www.boatrace.jp/owpc/pc/race/raceindex?hd=${String(DATA.date || "").replaceAll("-", "")}&jcd=${item.code}`;
     const favorite = S.favorites.includes(item.code);
     if (compact) {
       const isGeneral = event.grade === "GENERAL";
@@ -1468,7 +1466,6 @@
         <div class="event-meta"><span>${item.active ? esc(event.dayLabel) : "NO RACE"}</span><span>${item.active ? esc(eventPeriod(event)) : ""}</span>${night && item.active ? '<span class="night-tag">NIGHT</span>' : ""}</div>
         <div class="venue-next"><span>${esc(statusLabel)}</span><strong>${esc(statusValue)}</strong></div>
       </button>
-      ${item.active ? `<div class="venue-links"><a href="${esc(officialEvent)}" target="_blank" rel="noopener noreferrer">公式開催詳細 ↗</a><a href="${esc(item.boatcast)}" target="_blank" rel="noopener noreferrer">映像 ↗</a></div>` : ""}
     </article>`;
   }
 
@@ -1724,12 +1721,12 @@
     }).join("");
     const entriesList = Array.isArray(raceItem.entries) ? raceItem.entries : [];
     const legacyEntries = entriesList.length === 6
-      ? `<details class="race-racer-details race-racer-details-source"><summary><span><b>選手詳細</b><small>級別・支部・年齢・体重・M/B</small></span><span class="race-racer-count">6艇</span></summary><div class="boats">${entriesList.map((entry) => `<a class="boat" href="${racerUrl(entry.racerNumber)}" target="_blank" rel="noopener" aria-label="${esc(entry.name)}選手の公式情報を開く"
+      ? `<details class="race-racer-details race-racer-details-source"><summary><span><b>選手詳細</b><small>級別・支部・年齢・体重・M/B</small></span><span class="race-racer-count">6艇</span></summary><div class="boats">${entriesList.map((entry) => `<div class="boat" aria-label="${esc(entry.name)}選手"
       data-racer-class="${esc(entry.class || "")}" data-motor-number="${esc(entry.motorNumber || "")}" data-boat-part="${esc(entry.boatPart || "")}">
       <div class="num b${entry.boatNumber}">${entry.boatNumber}</div>
       <div><b>${esc(entry.name)}</b><div class="tiny">${entry.racerNumber} ${esc(entry.branch || "")}${entry.age ? ` / ${entry.age}歳` : ""}${entry.weight ? ` / ${entry.weight}kg` : ""}</div></div>
       <div><b class="tiny">${esc(entry.class || "")}</b><div class="tiny">${entry.motorNumber ? `M${entry.motorNumber}` : ""}${entry.boatPart ? ` / B${entry.boatPart}` : ""}</div><div class="racerlinkhint">公式情報 ↗</div></div>
-    </a>`).join("")}</div></details>`
+    </div>`).join("")}</div></details>`
       : '<div class="notice warn">番組表を取得中です。6艇の公式データが揃うまでAIR BETを停止しています。</div>';
     const factSummary = entriesList.length === 6
       ? window.MAMO_RACE_FACT_SUMMARY?.render?.({
@@ -1747,14 +1744,11 @@
     lastRenderedRaceOpen = open;
     const raceStatus = raceStatusInfo(raceItem);
     const event = eventInfo(venueItem);
-    const officialEvent = event.officialUrl
-      || `https://www.boatrace.jp/owpc/pc/race/raceindex?hd=${String(DATA.date || "").replaceAll("-", "")}&jcd=${venueItem.code}`;
     $("raceView").innerHTML = `<div class="race-path"><span>開催場</span><b>›</b><button class="race-path-venue" type="button" onclick="openVenueSwitcher()">${esc(venueItem.name)}⌄</button><b>›</b><span>${raceItem.number}R</span><b>›</b><span>出走表</span><b>›</b><span>AIR BET</span></div>
       <div class="event-banner">
         ${gradeBadge(venueItem)}
         <h1>${esc(event.title)}</h1>
         <p><button class="event-venue-switch" type="button" onclick="openVenueSwitcher()">${esc(venueItem.name)}⌄</button> / ${esc(event.dayLabel)} / ${esc(eventPeriod(event))}${venueIsNight(venueItem) ? " / NIGHT" : ""}</p>
-        <a href="${esc(officialEvent)}" target="_blank" rel="noopener noreferrer">公式開催詳細 ↗</a>
       </div>
       <div class="racechips">${chips}</div>
       <div class="panel raceboard">
@@ -1764,14 +1758,8 @@
         <div id="raceStatusPanel" class="raceclock ${raceStatus.key}">${raceStatusHtml(raceItem)}</div></div>
         ${resultHtml(raceItem)}
         ${liveRaceFactStatusHtml(raceItem)}
-        <div class="officialmenu" style="margin-top:10px">
-          <a class="officiallink" href="${officialUrl(venueItem.code, raceItem.number)}" target="_blank" rel="noopener noreferrer"><span>出走表</span><b>公式で確認 ↗</b></a>
-          <a id="officialOddsMain" class="officiallink" href="${officialOddsUrl(venueItem.code, raceItem.number)}" target="_blank" rel="noopener noreferrer"><span>オッズ</span><b id="officialOddsMainLabel">公式3連単 ↗</b></a>
-          <a class="officiallink" href="${officialResultUrl(venueItem.code, raceItem.number)}" target="_blank" rel="noopener noreferrer"><span>レース結果</span><b>公式で確認 ↗</b></a>
-          <a class="officiallink" href="${esc(venueItem.boatcast)}" target="_blank" rel="noopener noreferrer"><span>映像</span><b>LIVE・リプレイ ↗</b></a>
-        </div>
         ${entries}
-        <div class="source-note">参考オッズは締切45分前から約15分周期で取得するスナップショットです。時刻を確認し、最終情報は公式サイトで確認してください。</div>
+        <div class="source-note">参考オッズは締切45分前から約15分周期で取得するスナップショットです。取得時刻を確認してください。表示内容は参考情報です。</div>
       </div>
       <div class="section-head small"><div><span class="section-number">B</span><h2>AIR BET</h2><small>Bメダル仮想投票</small></div><span class="section-meta">公式7舟券種</span></div>
       <div class="panel betdesk">${open
@@ -1911,19 +1899,13 @@
     );
     const venueItem = venue(S.venue);
     const raceItem = race(venueItem?.code, S.raceNo);
-    const oddsUrl = officialOddsUrl(venueItem?.code, raceItem?.number, betType);
     const oddsSnapshot = raceOddsType(raceItem, betType);
     const oddsCount = Object.keys(oddsSnapshot?.values || {}).length;
     const oddsTimeLabel = oddsSnapshot?.timeSource === "fetched" ? "取得" : "更新";
     $("betGuide").innerHTML = `<div><b>${spec.label}</b>：${BET_GUIDES[betType]}。1点100Bから、100B単位。</div>
       ${oddsCount ? `<div class="odds-snapshot available"><div><span>参考オッズ</span><strong>${timeText(oddsSnapshot.updatedAt || oddsSnapshot.fetchedAt)} ${oddsTimeLabel}</strong></div><p>${esc(spec.label)} ${oddsCount}通りを取得済み。締切45分前から約15分周期で更新します。</p></div>`
-        : `<div class="odds-snapshot pending"><div><span>参考オッズ</span><strong>準備中</strong></div><p>締切45分前から約15分周期で取得します。まだ届いていない場合は公式画面で確認できます。</p></div>`}
-      <div class="odds-caution">表示倍率はリアルタイム・確定値ではありません。更新後に変動する場合があります。</div>
-      <a class="inline-official odds-now" href="${oddsUrl}" target="_blank" rel="noopener noreferrer">公式${officialOddsLabel(betType)}オッズで最終確認 ↗</a>`;
-    const oddsMain = $("officialOddsMain");
-    if (oddsMain) oddsMain.href = oddsUrl;
-    const oddsMainLabel = $("officialOddsMainLabel");
-    if (oddsMainLabel) oddsMainLabel.textContent = `公式${officialOddsLabel(betType)} ↗`;
+        : `<div class="odds-snapshot pending"><div><span>参考オッズ</span><strong>準備中</strong></div><p>締切45分前から約15分周期で取得します。未取得の場合は次回の更新をお待ちください。</p></div>`}
+      <div class="odds-caution">表示倍率はリアルタイム・確定値ではありません。更新後に変動する場合があります。</div>`;
     const modes = allowedModes();
     $("modeTabs").style.gridTemplateColumns = `repeat(${modes.length},1fr)`;
     $("modeTabs").innerHTML = modes.map((item) =>
@@ -2995,7 +2977,6 @@
           <button class="btn primary full" type="button" onclick="closeModal()">記録へ戻る</button></div>`);
         return;
       }
-      const official = officialResultUrl(record.venueCode, record.raceNo, record.raceDate);
       const checkedRace = findDatasetRace(dataset, record.venueCode, record.raceNo);
       if (liveResultCheckedAt) {
         save();
@@ -3009,7 +2990,6 @@
       openModal(`<div class="instant-result"><span class="kicker">RESULT CHECK</span><h2>最新データを確認しました</h2>
         <div class="notice ${pending.tone}"><b>${esc(pending.title)}</b><br>${esc(pending.detail)}<br><span class="tiny">公式結果の確認時刻：${esc(checkedAtLabel)}</span></div>
         <p class="tiny">このボタンは公式結果を今すぐ確認します。公式払戻が確定していれば、B精算へ反映します。</p>
-        <a class="btn real-cash-link full" href="${official}" target="_blank" rel="noopener noreferrer">このレースの公式結果を見る ↗</a>
         <button class="btn secondary full" type="button" onclick="closeModal();refreshResultNow('${record.id}')">もう一度公式結果を確認</button>
         <button class="btn secondary full" type="button" onclick="closeModal()">閉じる</button></div>`);
     } catch (error) {
@@ -3037,15 +3017,12 @@
   }
 
   function recCard(record) {
-    const officialResult = record.venueCode && record.raceNo && record.raceDate
-      ? officialResultUrl(record.venueCode, record.raceNo, record.raceDate)
-      : "";
     let result;
     if (!record.settled) {
       const pending = pendingResultMessage(record);
       result = `<div class="notice ${pending.tone}"><b>${esc(pending.title)}</b><br>${esc(pending.detail)}</div>
         <div class="pending-result-actions"><button class="btn primary" type="button" onclick="refreshResultNow('${record.id}',this)">今すぐ公式結果を確認</button>
-        ${officialResult ? `<a class="btn secondary" href="${officialResult}" target="_blank" rel="noopener noreferrer">公式結果を見る ↗</a>` : ""}</div>`;
+        </div>`;
     } else if (record.status === "refunded") {
       result = `<div class="notice warn"><div class="result">舟券 不成立 / Bメダル返還</div>${fmt(record.payoutC)}Bを返還しました。</div>`;
     } else {
@@ -3085,7 +3062,7 @@
       <div class="tiny">${eventLine ? `${esc(eventLine)}<br>` : ""}${(record.lines || []).length}点 / ${fmt(record.stake)}B / 置換 ${fmt(record.saved)}円</div></div>
       <span class="status ${record.saved ? "on" : "off"}">${badge}</span></div>
       ${betReceipt(record.lines, entrySnapshot, record.betMode)}${result}${resultTimingHtml(record)}
-      ${record.settled && officialResult ? `<a class="link" href="${officialResult}" target="_blank" rel="noopener noreferrer">公式結果と払戻を照合 ↗</a>` : ""}
+
       <div class="recgrid"><span>記録方式</span><b>${Number(record.observationVersion) >= 1 ? "行動を自動観測" : "旧・自己記録"}</b><span>仮想投票へ置換</span><b>${fmt(record.saved)}円</b></div>
       ${record.saved ? `<div class="reward"><span class="manga-label">VIRTUAL SHIFT</span> ${fmt(record.saved)}円分をB投票へ置き換えました。</div>` : ""}</div>`;
   }
@@ -3171,7 +3148,6 @@
       <p class="official-result-event">${esc(event.title)} / ${esc(event.dayLabel)}</p>
       <div class="result-finish">${finishHtml}</div>
       <details><summary>全払戻を見る（${payouts.length}件）</summary><div class="result-payouts">${payoutHtml}</div></details>
-      <a class="link" href="${officialResultUrl(venueItem.code, raceItem.number, date)}" target="_blank" rel="noopener noreferrer">公式結果で照合 ↗</a>
     </article>`;
   }
 
@@ -3202,10 +3178,7 @@
           found.push([venueItem, raceItem]);
         }
       }
-      const officialListLink = venueCode
-        ? `<a class="result-list-link" href="${officialResultListUrl(venueCode, date)}" target="_blank" rel="noopener noreferrer">この日の公式結果一覧 ↗</a>`
-        : "";
-      $("resultSearchStatus").innerHTML = `${esc(date)}：${found.length}レース見つかりました。${officialListLink}`;
+      $("resultSearchStatus").innerHTML = `${esc(date)}：${found.length}レース見つかりました。`;
       $("resultSearchList").innerHTML = found.length
         ? found.map(([venueItem, raceItem]) => resultCard(venueItem, raceItem, date)).join("")
         : '<div class="notice warn">条件に合う確定結果はまだありません。公式公開後、約15分ごとの同期で反映されます。</div>';

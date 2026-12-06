@@ -289,18 +289,7 @@
   }
 
   function ensureDecisionButtons() {
-    const raceView = document.getElementById("raceView");
-    if (!raceView) return;
-    const menu = raceView.querySelector(".officialmenu");
-    if (!menu || raceView.querySelector(".mamo-decision-actions")) return;
-    const liveLink = [...menu.querySelectorAll("a")].find((a) => /映像|LIVE/.test(a.textContent || ""));
-    const liveUrl = liveLink?.href || "https://race.boatcast.jp/";
-    const holder = document.createElement("div");
-    holder.className = "mamo-decision-actions";
-    holder.innerHTML = `
-      <a class="mamo-live-btn" data-ai-action="live" href="${esc(liveUrl)}" target="_blank" rel="noopener noreferrer">▶ ライブ映像</a>
-      <small>ライブ映像を開いた履歴を記録します。</small>`;
-    menu.insertAdjacentElement("afterend", holder);
+    document.querySelectorAll(".mamo-home-official-dock,.mamo-ai-actions,.mamo-decision-actions,.mamo-official-link-row").forEach(node => node.remove());
   }
 
   function classifyAnchor(anchor) {
