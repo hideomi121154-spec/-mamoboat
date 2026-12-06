@@ -485,7 +485,7 @@ $('quality').onclick=()=>{reflectionEnabled=!reflectionEnabled;$('quality').setA
 // Camera choice is presentation only, based on the same simulated positions.
 function broadcastShot(r,mode){
  const active=r.boats.filter(b=>!b.done),p=r.boats[r.playerIndex],order=orderRace(r),lead=active.length?order.find(b=>!b.done):p,focus=p.done?lead:p;
- if(mode==='pov')return p.done||r.done?{kind:'wide',focus}:{kind:'pov',focus:p};if(playerChance(r))return{kind:'chase',focus};if(mode==='aerial'&&night&&fireworksEnabled)return{kind:'aerial',focus};if(mode==='aerial')return{kind:'wide',focus};if(mode==='festival'&&night&&fireworksEnabled)return{kind:'festival',focus};if(r.done)return {kind:'wide',focus};if(mode==='wide')return{kind:'wide',focus};
+ if(mode==='pov')return {kind:'pov',focus:p};if(playerChance(r))return{kind:'chase',focus};if(mode==='aerial'&&night&&fireworksEnabled)return{kind:'aerial',focus};if(mode==='aerial')return{kind:'wide',focus};if(mode==='festival'&&night&&fireworksEnabled)return{kind:'festival',focus};if(r.done)return {kind:'wide',focus};if(mode==='wide')return{kind:'wide',focus};
  if(mode==='chase')return{kind:'chase',focus};
  if(r.t<1.3)return{kind:'start',focus};if(mode==='auto'&&focus.s>=TURN_MARKS[5]-55&&focus.s<TURN_MARKS[5]+ARC)return{kind:'turn',focus};if(mode==='auto'&&night&&fireworksEnabled&&mod(r.t,16)>=5&&mod(r.t,16)<9&&focus.s<TURN_MARKS[5]-55)return{kind:'aerial',focus};
  const nearest=active.filter(b=>b!==focus).sort((a,b)=>Math.hypot(a.x-focus.x,a.z-focus.z)-Math.hypot(b.x-focus.x,b.z-focus.z))[0];
@@ -1762,14 +1762,14 @@ function pv4Setup(){
  pv4Canvas=document.createElement('canvas');pv4Canvas.id='pv4Canvas';pv4Canvas.width=1280;pv4Canvas.height=720;pv4Ctx=pv4Canvas.getContext('2d',{alpha:false});view.append(pv4Canvas);
  const box=document.createElement('div');box.id='pv4Panel';box.innerHTML='<button id="pv4Play" disabled>PV再生</button><button id="pv4Save" disabled>動画を収録・保存</button><a id="pv4Download" hidden>動画を保存</a><button id="pv4Stop" disabled>停止</button><span id="pv4Status">3D読み込み中…</span>';document.querySelector('main').prepend(box);
  $('pv4Play').onclick=()=>pv4Run(false);$('pv4Save').onclick=()=>pv4Run(true);$('pv4Stop').onclick=()=>pv4Finish('停止しました');
- const r=v5Init(initRace('GOOD',701,false,'auto',PROFILES.balanced,3));let first=null,last=null;
- while(!r.done){v5Advance(r);const b=r.boats[3],q=v5Sample(V5_PATHS[3],b.v5d,'d');if(r.t>0&&q.phase==='主旋回'){if(first===null)first=r.t;last=r.t;}else if(first!==null)break}
- pv4Start=Math.max(.2,(first??6)-4);pv4End=Math.min(25,(last??9)+4.5);
+ const r=v5Init(initRace('GOOD',701,false,'auto',PROFILES.balanced,3));let finish=null;
+ while(!r.done){v5Advance(r);const b=r.boats[3];if(b.done){finish=b.finish;break}}
+ pv4Start=.25;pv4End=Math.max(pv4Start+1,(finish??30)-.10);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pv4Active)pv4Finish('画面を離れたため停止しました')});
 }
 function pv4Seek(){reset(false);setCameraMode('pov');night=true;fireworksEnabled=false;while(race.t<pv4Start-DT/2&&!race.done){v5Advance(race);if(race.t-lastSample>=.10)sample();}sample();last=performance.now();acc=0;}
 async function pv4Run(record){
- if(!pv4Ready||pv4Active)return;
+ if(!pv4Ready||pv4Active||pv4Rec)return;
  $('pv4Play').disabled=$('pv4Save').disabled=true;$('pv4Stop').disabled=false;$('pv4Download').hidden=true;
  if(pv4URL){URL.revokeObjectURL(pv4URL);pv4URL=null}
  await unlockAudio();pv4Seek();
@@ -1782,28 +1782,20 @@ async function pv4Run(record){
    try{pv4Rec=new MediaRecorder(pv4Stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:7000000,audioBitsPerSecond:128000})}catch(e){pv4Rec=new MediaRecorder(pv4Stream)}
    pv4Rec.ondataavailable=e=>{if(e.data.size)pv4Parts.push(e.data)};
    pv4Rec.onerror=()=>pv4Finish('収録エラー：画面収録をご利用ください');
-   pv4Rec.onstop=()=>{const type=pv4Rec.mimeType||pv4Parts[0]?.type||'video/webm',blob=new Blob(pv4Parts,{type});if(blob.size){pv4URL=URL.createObjectURL(blob);let a=$('pv4Download');a.href=pv4URL;a.download='MAMO_BOAT_4_POV_PV.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false;$('pv4Status').textContent='収録完了：動画を保存してください（'+(type.includes('mp4')?'MP4':'WebM')+'）'}else $('pv4Status').textContent='収録データなし：画面収録をご利用ください';pv4Clean();pv4Rec=null;};
+   pv4Rec.onstop=()=>{const type=pv4Rec.mimeType||pv4Parts[0]?.type||'video/webm',blob=new Blob(pv4Parts,{type});if(blob.size){pv4URL=URL.createObjectURL(blob);let a=$('pv4Download');a.href=pv4URL;a.download='MAMO_BOAT_4_POV_30s_CLEAN.'+(type.includes('mp4')?'mp4':'webm');a.hidden=false;$('pv4Status').textContent='収録完了：動画を保存してください（'+(type.includes('mp4')?'MP4':'WebM')+'）'}else $('pv4Status').textContent='収録データなし：画面収録をご利用ください';pv4Clean();pv4Rec=null;$('pv4Play').disabled=$('pv4Save').disabled=false;};
    pv4Rec.start(500);
   }catch(e){pv4Clean();pv4Rec=null;$('pv4Status').textContent='この端末では動画収録できません。PV再生を画面収録してください';$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Stop').disabled=true;return;}
  }
  pv4Active=true;pv4Wall=performance.now();playing=true;last=performance.now();$('pv4Status').textContent=record?'収録中…':'PV再生中…';
 }
 function pv4Clean(){if(pv4Audio&&audio)try{audio.master.disconnect(pv4Audio)}catch{};if(pv4Stream)for(const tr of pv4Stream.getTracks())tr.stop();pv4Stream=null;pv4Audio=null;}
-function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Stop').disabled=true;$('pv4Status').textContent=msg;if(pv4Rec&&pv4Rec.state!=='inactive')pv4Rec.stop();else if(!pv4Rec)pv4Clean();}
+function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Play').disabled=$('pv4Save').disabled=!!pv4Rec;$('pv4Stop').disabled=true;$('pv4Status').textContent=msg;if(pv4Rec&&pv4Rec.state!=='inactive')pv4Rec.stop();else if(!pv4Rec)pv4Clean();}
 function pv4Draw(source){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
  if(!pv4Ready){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV再生、または動画を収録・保存';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
- const elapsed=pv4Active?race.t-pv4Start:Math.max(0,race.t-pv4Start),duration=pv4End-pv4Start,fade=clamp((elapsed-(duration-1.25))/1.25,0,1),b=race.boats[3];
- let grad=c.createLinearGradient(0,0,0,170);grad.addColorStop(0,'rgba(0,9,20,.83)');grad.addColorStop(1,'rgba(0,9,20,0)');c.fillStyle=grad;c.fillRect(0,0,W,170);grad=c.createLinearGradient(0,H-180,0,H);grad.addColorStop(0,'rgba(0,8,16,0)');grad.addColorStop(1,'rgba(0,8,16,.87)');c.fillStyle=grad;c.fillRect(0,H-180,W,180);
- c.fillStyle='#70dcff';c.fillRect(35,36,7,60);c.fillStyle='#fff';c.font='italic 900 38px system-ui';c.fillText('MAMO BOAT',55,70);c.font='700 18px system-ui';c.fillStyle='#abdef4';c.fillText('DEVELOPMENT FOOTAGE  /  V5',57,97);
- c.fillStyle='#147bd0';c.fillRect(W-224,34,185,45);c.font='900 27px system-ui';c.fillStyle='#fff';c.fillText('4  /  POV',W-207,66);
- c.font='900 65px system-ui';c.fillText(String(Math.round(b.v*3.6)).padStart(2,'0'),W-245,H-45);c.font='700 20px system-ui';c.fillText('km/h',W-106,H-46);
- c.fillStyle='#fff';c.font='900 34px system-ui';let title=elapsed<2.3?'水面を、駆け抜けろ。':elapsed<duration-2?'ターンの先に、勝負がある。':'ボートレーサー育成ゲーム 開発中';c.fillText(title,38,H-48);
- c.fillStyle='#64cfff';c.fillRect(0,H-5,W*clamp(elapsed/duration,0,1),5);
- if(fade>0){c.fillStyle='rgba(0,10,22,'+(.83*fade)+')';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='rgba(255,255,255,'+fade+')';c.font='italic 900 86px system-ui';c.fillText('MAMO BOAT',W/2,H/2-12);c.font='700 27px system-ui';c.fillText('ボートレーサー育成ゲーム  開発中',W/2,H/2+47);c.textAlign='left';}
- if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>24000||race.done))pv4Finish();
+ if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
 
 initSportView();pv4Setup();setup3d();
