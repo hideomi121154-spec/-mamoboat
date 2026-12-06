@@ -1764,7 +1764,7 @@ function directCamera(){
  // Re-evaluate focus each frame, never retain an outdated boat snapshot.
  const f=shot.focus,fx=Math.cos(f.course),fz=Math.sin(f.course),sx=-fz,sz=fx;let focal=48;
  aim.set(f.x+fx*6,.7,f.z+fz*6);
- let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov+(pv4Active?pv4MotionCue(f).fov:0);break;
+ let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=pv4Active?pv4EyeFrame(f,camera.aspect,race.t):riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov+(pv4Active?pv4MotionCue(f).fov:0);break;
  case 'aerial':aerial=aerialFrame(race,camera.aspect);pos.set(aerial.position.x,aerial.position.y,aerial.position.z);aim.set(aerial.target.x,aerial.target.y,aerial.target.z);focal=aerial.fov;break;
  case 'festival':pos.set(clamp(f.x,-100,100)-8,9,f.z+50);aim.set(f.x+4,11,f.z-12);focal=57;break;
  case 'wide':pos.set(0,145,160);aim.set(0,0,0);focal=52;break;
@@ -1819,10 +1819,23 @@ function pv4RivalProximity(own,rival){
  const forward=(dx*Math.cos(heading)+dz*Math.sin(heading))/Math.max(.1,d);
  return (1-smooth(3,16,d))*(.45+.55*smooth(-.8,.15,forward))*smooth(3,14,rival.v||0);
 }
+// PV-only head camera: small deterministic motion tied to the hull, not a random screen shake.
+function pv4EyeFrame(b,aspect,t){
+ const base=riderEyeFrame(b,aspect),speed=smooth(7,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0),0,1),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const travel=Number.isFinite(b.v5d)?b.v5d:b.s,phase=Number.isFinite(travel)?travel:0;
+ const bob=reduced?0:speed*(.012*Math.sin(phase*.83)+.008*Math.sin(phase*1.47+.8));
+ const eye={x:base.eye.x+.045*Math.cos(b.yaw),y:Math.max(.82,base.eye.y-.045*speed+bob),z:base.eye.z+.045*Math.sin(b.yaw)};
+ const heading=wrap(base.heading+clamp(wrap(base.heading-b.yaw)*.17,-.065,.065));
+ const tilt=clamp(base.tilt+.035*speed+(reduced?0:.009*speed*Math.sin(phase*.83+.5)),-.38,-.19);
+ const roll=clamp(base.roll+(reduced?0:.012*turn*Math.sin(phase*.41)),-.17,.17),ct=Math.cos(tilt);
+ const dir={x:Math.cos(heading)*ct,y:Math.sin(tilt),z:Math.sin(heading)*ct},up={x:-Math.sin(heading)*Math.sin(roll),y:Math.cos(roll),z:Math.cos(heading)*Math.sin(roll)};
+ return {...base,eye,heading,tilt,roll,dir,up,target:{x:eye.x+dir.x*18,y:eye.y+dir.y*18,z:eye.z+dir.z*18}};
+}
 // PV-only optic flow: speed-driven, continuous and deliberately bounded; never changes race physics.
 function pv4MotionCue(b){
  const speed=smooth(9,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0)*1.1,0,1);
- return {fov:4*speed*(1-.55*turn),water:clamp((.25+.95*speed)*(1-.22*turn),0,1)};
+ const finalStraight=smooth(LAP-65,LAP-15,b.s||0)*(1-turn)*speed;
+ return {fov:4*speed*(1-.55*turn)+1.4*finalStraight,water:clamp((.25+.95*speed)*(1-.22*turn)+.12*finalStraight,0,1)};
 }
 function pv4Seek(){reset(false);setCameraMode('pov');night=true;fireworksEnabled=false;while(race.t<pv4Start-DT/2&&!race.done){v5Advance(race);if(race.t-lastSample>=.10)sample();}sample();last=performance.now();acc=0;}
 async function pv4Run(record){
@@ -1850,7 +1863,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v10・接近戦演出';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v11・選手目線カメラ';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
