@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAMO BOAT Race Dynamics Lab</title><style>body{background:#081727;color:#e6f3ff;font:15px system-ui;margin:12px}main{max-width:1100px;margin:auto}h1{font-size:22px}canvas{width:100%;aspect-ratio:2.5;background:#123c55;border:1px solid #52788f;border-radius:8px}button,select,input{font:inherit;padding:8px;margin:4px;background:#183750;color:white;border:1px solid #52788f;border-radius:6px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:7px;border-bottom:1px solid #27465c;text-align:left}small,p{color:#afc6d9}</style><main><h1>6艇レース展開 Lab v1</h1><p>固定6コース・1周の比較。実際のPVは変更しません。選手性能は検証用の仮設定です。順位変動と艇体の重なりを監視します。</p><label>条件 <select id="scenario"><option value="balanced">同一性能（対照）</option><option value="motor">外艇の伸び足強化</option><option value="seeded" selected>個体差あり</option></select></label><label>Seed <input id="seed" type="number" value="701" min="1" max="2147483647"></label><button id="start">再生</button><button id="reset">リセット</button><button id="fast">一括検証</button><canvas id="map" width="1100" height="440"></canvas><p id="metrics"></p><table><thead><tr><th>順位</th><th>艇</th><th>速度 km/h</th><th>進捗</th><th>ゴール秒</th></tr></thead><tbody id="rows"></tbody></table><p>※まだ差し・まくり差しの進路変更や接触反応はありません。接触回数は重なりが発生したシミュレーション刻み数です。順位変動は進捗比較です。</p></main><script>const DT=1/60,L=150,R=24,ARC=Math.PI*R,LAP=4*L+2*ARC,LANES=[-3,0,3,6,9,12];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x)),mod=(x,n)=>((x%n)+n)%n,lerp=(a,b,k)=>a+(b-a)*k;
+function v5Turn(R,goal,angle=20){
+ const L=4.3,W=1.64,B=.55,theta=angle*Math.PI/180,entryLen=R*.95,rin=R*.30,rout=R*.95,arc=R*(Math.PI-theta)-(rin+rout)/2,turnLen=rin+arc+rout;
+ let x=0,z=0,h=0,turn=[{x,z,h,k:0,phase:"直線"}];
+ const ease=q=>Math.max(0,Math.min(1,q));
+ function integrate(len,fn,phase){if(len<=0)return;let n=Math.ceil(len/.025),ds=len/n;for(let i=0;i<n;i++){let k=fn((i+.5)*ds),mid=h+k*ds/2;x+=Math.cos(mid)*ds;z+=Math.sin(mid)*ds;h+=k*ds;turn.push({x,z,h,k:fn((i+1)*ds),phase})}}
+ integrate(12,()=>0,"直線");integrate(entryLen,s=>-theta/entryLen*(1-Math.cos(2*Math.PI*s/entryLen)),"斜め進入");const entry=turn.at(-1);integrate(R*.35,()=>0,"斜め進入");integrate(turnLen,s=>-Math.min(1,ease(s/rin),ease((turnLen-s)/rout))/R,"主旋回");const end=turn.at(-1);integrate(25,()=>0,"出口加速");
+ const apex=turn.reduce((a,b)=>a.x>b.x?a:b);
+ function gap(p){let c=Math.cos(p.h),s=Math.sin(p.h),u=-p.x*c-p.z*s,v=p.x*s-p.z*c,a=Math.abs(u)-L/2,b=Math.abs(v)-W/2;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-B}
+ function path(d){return turn.map(p=>({...p,x:p.x-apex.x+d,z:p.z-apex.z}))}
+ let lo=0,hi=6;for(let i=0;i<32;i++){let d=(lo+hi)/2,m=Math.min(...path(d).map(gap));if(m<goal)lo=d;else hi=d}
+ let p=path((lo+hi)/2),s=0;for(let i=0;i<p.length;i++){if(i)s+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z);p[i].s=s;p[i].gap=gap(p[i]);p[i].v=84/3.6}
+ const first=p.findIndex(q=>q.phase==="主旋回"),last=p.findLastIndex(q=>q.phase==="主旋回"),begin=p[first-1].s,finish=p[last].s,mid=p.reduce((best,q)=>Math.abs(q.h+Math.PI/2)<Math.abs(best.h+Math.PI/2)?q:best,p[0]).s;
+ const knots=[[0,84],[Math.max(0,begin-18),84],[begin,80],[mid,76],[finish,81],[p.at(-1).s,84]];
+ for(const q of p){let j=1;while(j<knots.length-1&&q.s>knots[j][0])j++;let [s0,v0]=knots[j-1],[s1,v1]=knots[j],u=ease((q.s-s0)/Math.max(.0001,s1-s0));q.v=(v0+(v1-v0)*u*u*(3-2*u))/3.6;}
+ let t=0;for(let i=0;i<p.length;i++){if(i)t+=2*(p[i].s-p[i-1].s)/(p[i].v+p[i-1].v);p[i].t=t}
+ let closest=p.reduce((a,b)=>a.gap<b.gap?a:b);return{p,closest,duration:t,R,goal,angle,entryAngle:-entry.h*180/Math.PI,exitAngle:-end.h*180/Math.PI,apex:(lo+hi)/2,turnSpeed:Math.min(...p.map(q=>q.v))};
+}
+
+function v5Make(){
+ const a=v5Turn(12,.15,20).p.map(q=>({...q,x:q.x+L})),start=a[0],end=a.at(-1),half=[];
+ function connector(x0,z0,x1,z1){const n=Math.ceil(Math.abs(x1-x0)/.15);for(let i=0;i<n;i++){let u=i/n,x=lerp(x0,x1,u),z=lerp(z0,z1,u*u*(3-2*u)),m=(z1-z0)*6*u*(1-u)/(x1-x0),h=Math.atan2(m*(x1-x0),x1-x0);half.push({x,z,h,v:84/3.6,phase:"直線"})}}
+ connector(0,R-3,start.x,start.z);half.push(...a);connector(end.x,end.z,0,-(R-3));half.push({x:0,z:-(R-3),h:-Math.PI,v:84/3.6,phase:"直線"});
+ // Remove duplicate endpoints to avoid zero-length segments.
+ const cleaned=half.filter((q,i)=>!i||Math.hypot(q.x-half[i-1].x,q.z-half[i-1].z)>1e-7);
+ let length=0;for(let i=0;i<cleaned.length;i++){let q=cleaned[i];if(i)length+=Math.hypot(q.x-cleaned[i-1].x,q.z-cleaned[i-1].z);q.m=length;}
+ const full=cleaned.map(q=>({...q,s:q.m/length*LAP/2})).concat(cleaned.slice(1).map(q=>({...q,x:-q.x,z:-q.z,h:q.h-Math.PI,s:LAP/2+q.m/length*LAP/2})));
+ return LANES.map(lane=>{const d=lane+3;let dist=0;return full.map((q,i)=>{let x=q.x-Math.sin(q.h)*d,z=q.z+Math.cos(q.h)*d;if(i){let p=full[i-1];dist+=Math.hypot(x-(p.x-Math.sin(p.h)*d),z-(p.z+Math.cos(p.h)*d))}return {...q,x,z,d:dist}})});
+}
+function v5Sample(path,value,key){
+ const total=path.at(-1)[key],lap=Math.floor(value/total),q=mod(value,total);let lo=0,hi=path.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(path[m][key]<=q)lo=m;else hi=m}let a=path[lo],b=path[hi],u=clamp((q-a[key])/Math.max(1e-9,b[key]-a[key]),0,1);
+ return{x:lerp(a.x,b.x,u),z:lerp(a.z,b.z,u),h:wrap(a.h+wrap(b.h-a.h)*u),v:lerp(a.v,b.v,u),s:lerp(a.s,b.s,u)+lap*LAP,d:lerp(a.d,b.d,u)+lap*path.at(-1).d,phase:b.phase};
+}
+
+function makeRace(paths,sample,scenario,seed=701){
+ let state=seed>>>0;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const profiles=scenario==="balanced"?[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]:scenario==="motor"?[[0,0,0],[.3,0,0],[.5,.1,.2],[1.4,.4,.5],[1.5,.1,.5],[1.7,.2,.6]]:[[.1,.1,.1],[.2,.6,.3],[.5,.1,.5],[1.0,.7,.7],[1.2,.4,.4],[1.4,.2,.6]];
+ const boats=paths.map((path,i)=>{const d=-18*(3+.08+i*.035),q=sample(path,d,"d");return{id:i+1,d,s:q.s,x:q.x,z:q.z,h:q.h,v:18,finish:null,profile:profiles[i].map(v=>v+(scenario==="seeded"?(rand()-.5)*.5:0))}});
+ return {boats,t:-3,passes:0,minGap:Infinity,contacts:0,order:[],finished:false};
+}
+function stepRace(r,paths,sample,lap,dt=1/60){
+ if(r.finished)return;
+ for(const b of r.boats){
+  if(b.finish!==null)continue;
+  const path=paths[b.id-1],p=sample(path,b.d,"d"),[motor,turn,recovery]=b.profile;
+  const corner=p.phase==="主旋回",entry=p.phase==="斜め進入",exit=p.phase==="出口加速";
+  const target=b.s<0?18:p.v+(corner?turn:entry?motor*.25:exit?motor*.65+recovery*.35:motor);
+  const next=b.v+Math.max(-5*dt,Math.min((4.2+(exit?recovery:0))*dt,target-b.v)),d=b.d+(b.v+next)*.5*dt,q=sample(path,d,"d"),old=b.s;
+  Object.assign(b,{d,s:q.s,x:q.x,z:q.z,h:q.h,v:next});
+  if(old<lap&&q.s>=lap)b.finish=r.t+dt*(lap-old)/(q.s-old);
+ }
+ r.t+=dt;
+ const order=r.boats.slice().sort((a,b)=>a.finish!==null&&b.finish!==null?a.finish-b.finish:a.finish!==null?-1:b.finish!==null?1:b.s-a.s).map(b=>b.id);
+ if(r.order.length&&r.t>0){for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++)if(r.order.indexOf(order[i])>r.order.indexOf(order[j]))r.passes++}
+ r.order=order;
+ for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){let a=r.boats[i],b=r.boats[j];if(a.finish!==null||b.finish!==null)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);r.minGap=Math.min(r.minGap,d);if(d>4.7)continue;
+  const axes=[a.h,a.h+Math.PI/2,b.h,b.h+Math.PI/2];if(axes.every(h=>{const radius=k=>2.15*Math.abs(Math.cos(h-k.h))+.82*Math.abs(Math.sin(h-k.h));return Math.abs(dx*Math.cos(h)+dz*Math.sin(h))<radius(a)+radius(b)}))r.contacts++;
+ }
+ r.finished=r.boats.every(b=>b.finish!==null)||r.t>100;
+}
+const paths=v5Make(),colors=['#fff','#262b34','#f04b4b','#348cff','#ffdb44','#36c981'];const $=id=>document.getElementById(id),c=$('map').getContext('2d'),W=1100,H=440;let r,playing=false,last=0,acc=0;function reset(){r=makeRace(paths,v5Sample,$('scenario').value,Number($('seed').value)||701);playing=false;acc=0;$('start').textContent='再生';draw()}function draw(){const scale=2.65,X=x=>W/2+x*scale,Y=z=>H/2-z*scale;c.fillStyle='#123c55';c.fillRect(0,0,W,H);paths.forEach((path,i)=>{c.beginPath();path.forEach((p,j)=>{if(j)c.lineTo(X(p.x),Y(p.z));else c.moveTo(X(p.x),Y(p.z))});c.strokeStyle=colors[i]+'55';c.stroke()});for(const x of [-L,L]){c.beginPath();c.arc(X(x),Y(0),5,0,Math.PI*2);c.fillStyle='#ff6b54';c.fill()}r.boats.forEach(b=>{c.save();c.translate(X(b.x),Y(b.z));c.rotate(-b.h);c.fillStyle=colors[b.id-1];c.strokeStyle='#fff';c.beginPath();c.moveTo(8,0);c.lineTo(-5,-3);c.lineTo(-5,3);c.closePath();c.fill();c.stroke();c.restore();c.fillStyle='#fff';c.fillText(String(b.id),X(b.x)-4,Y(b.z)-8)});$('metrics').textContent='経過 '+r.t.toFixed(2)+'秒 / 順位変動 '+r.passes+' / 最小艇中心間距離 '+(Number.isFinite(r.minGap)?r.minGap.toFixed(2):'—')+'m / 艇体重なり '+r.contacts+' ticks';$('rows').innerHTML=(r.order.length?r.order:r.boats.map(b=>b.id)).map((id,i)=>{const b=r.boats[id-1];return '<tr><td>'+(i+1)+'</td><td>'+id+'号艇</td><td>'+(b.v*3.6).toFixed(1)+'</td><td>'+Math.max(0,Math.min(100,b.s/LAP*100)).toFixed(1)+'%</td><td>'+(b.finish===null?'—':b.finish.toFixed(2))+'</td></tr>'}).join('')}function tick(now){const dt=Math.min(.12,(now-last)/1000||0);last=now;if(playing&&!r.finished){acc+=dt;while(acc>=DT&&!r.finished){stepRace(r,paths,v5Sample,LAP,DT);acc-=DT}draw();if(r.finished){playing=false;$('start').textContent='完走'}}requestAnimationFrame(tick)}$('reset').onclick=reset;$('scenario').onchange=reset;$('start').onclick=()=>{if(r.finished)reset();playing=!playing;$('start').textContent=playing?'停止':'再生'};$('fast').onclick=()=>{reset();for(let i=0;i<7000&&!r.finished;i++)stepRace(r,paths,v5Sample,LAP,DT);draw();$('start').textContent='完走'};reset();requestAnimationFrame(tick);</script></html>
