@@ -1669,7 +1669,7 @@ for(const side of [-1,1]){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();venueHills.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
 }
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=Math.round(352*42*(L/85)/14.45);venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
-const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
+const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex,color:0xffffff,toneMapped:false}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
 const venueBoardArt=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
 venueBoardArt.onload=()=>{venueBoardPainted=false;updateVenueBoard();};
 venueBoardArt.onerror=()=>{venueBoardArtFailed=true;venueBoardPainted=false;updateVenueBoard();};
@@ -1679,9 +1679,12 @@ function updateVenueBoard(){
  c.fillStyle='#071827';c.fillRect(0,0,W,H);
  if(venueBoardArt.complete&&venueBoardArt.naturalWidth>0){
   const iw=venueBoardArt.naturalWidth,ih=venueBoardArt.naturalHeight,cover=Math.max(W/iw,H/ih),fit=Math.min(W/iw,H/ih);
-  c.save();c.globalAlpha=.45;c.filter='blur(18px)';c.drawImage(venueBoardArt,(W-iw*cover)/2,(H-ih*cover)/2,iw*cover,ih*cover);c.restore();
-  c.fillStyle='rgba(3,12,22,.26)';c.fillRect(0,0,W,H);
+  // The side extensions are LED panels, not dim decorative backgrounds.
+  // Paint both at the same full opacity as the central artwork.
+  c.save();c.globalAlpha=1;c.filter='none';
+  c.drawImage(venueBoardArt,(W-iw*cover)/2,(H-ih*cover)/2,iw*cover,ih*cover);
   c.drawImage(venueBoardArt,(W-iw*fit)/2,(H-ih*fit)/2,iw*fit,ih*fit);
+  c.restore();
   venueBoardPainted=true;
  }else if(venueBoardArtFailed){venueBoardPainted=true;}
  venueBoardTex.needsUpdate=true;
