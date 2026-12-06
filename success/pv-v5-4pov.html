@@ -902,7 +902,7 @@ function turnVisualLoad(p){const rate=clamp(p.turnRate??p.r??p.yawRate??0,-1.5,1
 function fxWakePoint(p,side,layer,t,enhanced=false){
  const age=clamp(t-p.t,0,FX_LIFE),speed=clamp(p.v/25,0,1.2),{strength:turn,outer}=fxTurn(p);
  const width=.55+age*(.68+speed*.32)+Math.abs(p.slip)*.5;
- const load=enhanced?turnVisualLoad(p):0;
+ const load=enhanced?turnVisualLoad(p)*(pv4Active?1.20:1):0;
  const direction=layer===0?0:layer%2===1?-1:1,spread=1+direction*outer*turn*.38+(direction===outer&&direction!==0?load*.48:0);
  const center=[0,-.89,.89,-1.85,1.85][layer],half=[.90,.64,.64,.34,.34][layer];
  const rough=(Math.sin(p.x*.94+p.z*.67+age*2.4)*.13+Math.sin(p.t*8.5+layer*3.1)*.07)*smooth(.05,.9,age);
@@ -916,7 +916,7 @@ function fxSpray(a,t,j,k,count,enhanced=false){
  const seed=j*100003+k*37+17,rand=fxHash(seed),mist=k%4===0,bow=k%9===0,life=mist?.85+fxHash(seed+1)*.38:.48+fxHash(seed+1)*.42,period=1.24,offset=k/count*period,epoch=Math.floor((t-offset)/period),birth=epoch*period+offset,age=t-birth;
  if(age>life||age<0)return null;const p=fxAt(a,birth);if(!p||p.v<2)return null;
  const q=age/life,speed=clamp(p.v/25,0,1.2),{strength:turn,outer}=fxTurn(p);
- const side=k%2?1:-1,fan=side===outer?turn:turn*.22,load=enhanced?turnVisualLoad(p):0,outerLoad=side===outer?load:load*.08;
+ const side=k%2?1:-1,fan=side===outer?turn:turn*.22,load=enhanced?turnVisualLoad(p):0,outerLoad=side===outer?load*(pv4Active?1.35:1):load*.08;
  const heading=p.yaw??p.course,fx=Math.cos(heading),fz=Math.sin(heading),sx=-fz,sz=fx;
  const forward=bow?2.75:-.30,spread=(bow?1.35+outerLoad*.7:1.65+fan*5.8+outerLoad*4.5)*(.65+.7*rand)*speed,back=(bow?-1.4:-3.9-fan*1.7-outerLoad*.75)*speed;
  const launch=(bow?1.4+outerLoad*.6:2.1+fan*4.3+outerLoad*1.65)*(.7+.6*rand)*speed;
@@ -1763,7 +1763,7 @@ function directCamera(){
  // Re-evaluate focus each frame, never retain an outdated boat snapshot.
  const f=shot.focus,fx=Math.cos(f.course),fz=Math.sin(f.course),sx=-fz,sz=fx;let focal=48;
  aim.set(f.x+fx*6,.7,f.z+fz*6);
- let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov;break;
+ let aerial=null,pov=null,stabilized=false;camera.up.set(0,1,0);camera.near=.1;switch(shot.kind){case 'pov':pov=riderEyeFrame(f,camera.aspect);pos.set(pov.eye.x,pov.eye.y,pov.eye.z);aim.set(pov.target.x,pov.target.y,pov.target.z);camera.up.set(pov.up.x,pov.up.y,pov.up.z);camera.near=.065;focal=pov.fov+(pv4Active?pv4MotionCue(f).fov:0);break;
  case 'aerial':aerial=aerialFrame(race,camera.aspect);pos.set(aerial.position.x,aerial.position.y,aerial.position.z);aim.set(aerial.target.x,aerial.target.y,aerial.target.z);focal=aerial.fov;break;
  case 'festival':pos.set(clamp(f.x,-100,100)-8,9,f.z+50);aim.set(f.x+4,11,f.z-12);focal=57;break;
  case 'wide':pos.set(0,145,160);aim.set(0,0,0);focal=52;break;
@@ -1792,7 +1792,7 @@ const visualBoats=introVisual?introVisual.boats:pvVisual?pvVisual.boats:race.boa
 const histories=introVisual?race.boats.map(b=>introHistory(b,visualTime)):(pvVisual?pvWakeHistory(pv,race):race.boats.map((b,i)=>introCarryHistory(b,i,race.t))).map(fxMotionHistory);
 for(let j=0;j<6;j++){const boat=visualBoats[j],model=models[j];model.g.visible=race.v5||!!(pvVisual&&boat.id===PV_VICTIM)||!boat.done;model.g.position.set(boat.x,boat.y-.16,boat.z);const enhancedTurn=sportEnabled&&sportTurnRequested&&!promoPV&&!impactDemo,visualLoad=enhancedTurn?turnVisualLoad(boat):0,visualBank=boat.roll+Math.sign(boat.r??boat.yawRate??0)*visualLoad*.036;
 model.g.rotation.set(visualBank,-boat.yaw,boat.pitch,'YXZ');animateRider(model,boat,enhancedTurn);if(promoPV)model.rider.visible=!(pvVisual&&boat.id===PV_VICTIM&&pvVisual.pilot.visible);model.motor.rotation.y=boat.steer*.35;model.prop.rotation.x=pvVisual&&boat.id===PV_VICTIM?pv.scene.t*36+36*.56*(1-Math.exp(-pvVisual.t/.56)):visualTime*36;renderWake(j,histories[j],visualTime);}
-updateHullShadows(visualBoats);updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();updateVenueStartClock();applyLighting();updateWaterDisturbance(histories,visualTime);updateSpray(histories,visualTime);directCamera();const ownVisual=visualBoats[race.playerIndex];waterMat.uniforms.speedCue.value=sportEnabled&&sportSpeedRequested&&!promoPV&&actualTier!=='low'&&camera.position.y<6?smooth(5,26,ownVisual.v):0;waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderSportScene(w,h,dpr,actualTier);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
+updateHullShadows(visualBoats);updatePVRescueProps(pvVisual);updateTurnGuide();updateVenueBoard();updateVenueStartClock();applyLighting();updateWaterDisturbance(histories,visualTime);updateSpray(histories,visualTime);directCamera();const ownVisual=visualBoats[race.playerIndex];waterMat.uniforms.speedCue.value=sportEnabled&&sportSpeedRequested&&!promoPV&&actualTier!=='low'&&camera.position.y<6?(pv4Active?pv4MotionCue(ownVisual).water:smooth(5,26,ownVisual.v)):0;waterMat.uniforms.time.value=visualTime;const fireCount=updateFireworks(race.t);updateFireReflection(race.t);reflectPass();const hiddenHelmet=shot?.kind==='pov'?models[shot.focus.id-1].rig.helmet:null;if(hiddenHelmet)hiddenHelmet.visible=false;try{renderSportScene(w,h,dpr,actualTier);}finally{if(hiddenHelmet)hiddenHelmet.visible=true;}
 pv4Draw(renderer.domElement,venueBoardPainted&&!venueBoardArtFailed,venueBoardArtFailed);
 if(perfFrameActive&&ms>0&&ms<1000){perfRows.push({ms,cpu:performance.now()-perfTickStart,tier:actualTier,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wake:wakes.reduce((n,w)=>n+w.count,0),slots:6*FX_TIERS[actualTier].spray+IMPACT_SLOTS,fire:fireCount,width:renderer.domElement.width,height:renderer.domElement.height});if(perfRows.length>600)perfRows.shift();if(now-perfLast>750){perfLast=now;let p=fxPerfSummary(perfRows);$('perfStats').textContent=p.n+'フレーム / 平均 '+p.fps.toFixed(1)+' FPS / フレーム間隔p95 '+p.p95.toFixed(1)+'ms / CPU側p95 '+p.cpu95.toFixed(1)+'ms / 33.3ms超 '+p.slow.toFixed(1)+'% / 泡頂点 '+perfRows.at(-1).wake;}}
 $('quality').textContent='反射：'+(!reflectionEnabled?'OFF':qualityFallback?'簡易':'自動');};$('load3d').hidden=true;
@@ -1809,6 +1809,11 @@ function pv4Setup(){
  while(!r.done){v5Advance(r);const b=r.boats[3];if(b.finish!==null){finish=b.finish;break}}
  pv4Start=.25;pv4End=Math.max(pv4Start+1,(finish??30)+2.5);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pv4Active)pv4Finish('画面を離れたため停止しました')});
+}
+// PV-only optic flow: speed-driven, continuous and deliberately bounded; never changes race physics.
+function pv4MotionCue(b){
+ const speed=smooth(9,24,Math.max(0,b.v||0)),turn=clamp(Math.abs(b.r??b.yawRate??0)*1.1,0,1);
+ return {fov:4*speed*(1-.55*turn),water:clamp((.25+.95*speed)*(1-.22*turn),0,1)};
 }
 function pv4Seek(){reset(false);setCameraMode('pov');night=true;fireworksEnabled=false;while(race.t<pv4Start-DT/2&&!race.done){v5Advance(race);if(race.t-lastSample>=.10)sample();}sample();last=performance.now();acc=0;}
 async function pv4Run(record){
@@ -1836,7 +1841,7 @@ function pv4Finish(msg='PV再生完了'){playing=false;pv4Active=false;$('pv4Pla
 function pv4Draw(source,boardReady,boardFailed){
  if(!pv4Canvas)return;
  const c=pv4Ctx,W=1280,H=720;
- if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v8・左右LED発光';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
+ if(!pv4Ready&&boardReady){pv4Ready=true;$('pv4Play').disabled=$('pv4Save').disabled=false;$('pv4Status').textContent='PV v9・旋回と加速演出';}else if(boardFailed&&!pv4Ready){$('pv4Status').textContent='電光掲示板の画像が読み込めません。ページを再読み込みしてください';}
  c.fillStyle='#000';c.fillRect(0,0,W,H);const sw=source.width,sh=source.height,ratio=Math.max(W/sw,H/sh),dw=sw*ratio,dh=sh*ratio;c.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh);
  if(pv4Active&&(race.t>=pv4End||performance.now()-pv4Wall>Math.max(60000,(pv4End-pv4Start)*2500)||race.done))pv4Finish();
 }
