@@ -1670,26 +1670,37 @@ for(const side of [-1,1]){
 }
 const venueBoardCanvas=document.createElement('canvas');venueBoardCanvas.width=Math.round(352*42*(L/85)/14.45);venueBoardCanvas.height=352;const venueBoardCtx=venueBoardCanvas.getContext('2d'),venueBoardTex=new THREE.CanvasTexture(venueBoardCanvas);venueBoardTex.colorSpace=THREE.SRGBColorSpace;
 const venueBoardMesh=new THREE.Mesh(new THREE.PlaneGeometry(42,14.45),new THREE.MeshBasicMaterial({map:venueBoardTex,color:0xffffff,toneMapped:false}));venueBoardMesh.scale.x=L/85;venueBoardMesh.position.set(FAST_PIT?VENUE_PLAN.screenX:88*L/85,14,-53.29);venue.add(venueBoardMesh);
-const venueBoardArt=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
-venueBoardArt.onload=()=>{venueBoardPainted=false;updateVenueBoard();};
-venueBoardArt.onerror=()=>{venueBoardArtFailed=true;venueBoardPainted=false;updateVenueBoard();};
+const venueBoardArt=new Image(),venueBoardPortrait=new Image();let venueBoardPainted=false,venueBoardArtFailed=false;
+for(const img of [venueBoardArt,venueBoardPortrait]){
+ img.onload=()=>{venueBoardPainted=false;updateVenueBoard();};
+ img.onerror=()=>{venueBoardArtFailed=true;venueBoardPainted=false;updateVenueBoard();};
+}
 function updateVenueBoard(){
  if(venueBoardPainted)return;
  const c=venueBoardCtx,W=venueBoardCanvas.width,H=venueBoardCanvas.height;
  c.fillStyle='#071827';c.fillRect(0,0,W,H);
- if(venueBoardArt.complete&&venueBoardArt.naturalWidth>0){
-  const iw=venueBoardArt.naturalWidth,ih=venueBoardArt.naturalHeight,cover=Math.max(W/iw,H/ih),fit=Math.min(W/iw,H/ih);
-  // The side extensions are LED panels, not dim decorative backgrounds.
-  // Paint both at the same full opacity as the central artwork.
-  c.save();c.globalAlpha=1;c.filter='none';
-  c.drawImage(venueBoardArt,(W-iw*cover)/2,(H-ih*cover)/2,iw*cover,ih*cover);
-  c.drawImage(venueBoardArt,(W-iw*fit)/2,(H-ih*fit)/2,iw*fit,ih*fit);
-  c.restore();
+ if([venueBoardArt,venueBoardPortrait].every(img=>img.complete&&img.naturalWidth>0)){
+  const iw=venueBoardArt.naturalWidth,ih=venueBoardArt.naturalHeight;
+  const midW=Math.min(W*.60,H*iw/ih),sideW=(W-midW)/2;
+  // Left panel: dedicated character artwork, with the entire face and fist visible.
+  let g=c.createLinearGradient(0,0,sideW,H);g.addColorStop(0,'#4b0e22');g.addColorStop(.5,'#9e2441');g.addColorStop(1,'#142a49');
+  c.fillStyle=g;c.fillRect(0,0,sideW,H);
+  const pw=venueBoardPortrait.naturalWidth,ph=venueBoardPortrait.naturalHeight,fit=Math.min((sideW-12)/pw,(H-4)/ph);
+  c.drawImage(venueBoardPortrait,(sideW-pw*fit)/2,H-ph*fit,pw*fit,ph*fit);
+  // Centre: full race illustration, uncut and undistorted.
+  const fitMid=Math.min(midW/iw,H/ih),dw=iw*fitMid,dh=ih*fitMid;
+  c.drawImage(venueBoardArt,sideW+(midW-dw)/2,(H-dh)/2,dw,dh);
+  // Right panel: deliberately framed rival racers, instead of an accidental crop.
+  const cropW=iw*.46,cropX=iw-cropW,scale=Math.max(sideW/cropW,H/ih);
+  c.save();c.beginPath();c.rect(sideW+midW,0,sideW,H);c.clip();
+  c.drawImage(venueBoardArt,cropX,0,cropW,ih,sideW+midW+(sideW-cropW*scale)/2,(H-ih*scale)/2,cropW*scale,ih*scale);c.restore();
+  c.fillStyle='#c6ecff';c.fillRect(sideW-1,0,2,H);c.fillRect(sideW+midW-1,0,2,H);
   venueBoardPainted=true;
  }else if(venueBoardArtFailed){venueBoardPainted=true;}
  venueBoardTex.needsUpdate=true;
 }
 venueBoardArt.src='./D6FF48A0-EEA8-4F63-B494-ECE8BC0AF51F.gif';
+venueBoardPortrait.src='./DE1284CB-764F-42D7-8065-9542A67048C5.png';
 const floodLights=[];for(const z of [-50,50])for(const x of [-70,70]){let light=new THREE.PointLight(0xc8e0ff,0,125,1.7);light.position.set(x*L/85,24,z);scene.add(light);floodLights.push(light);}
 const wakeCapacity=FX_WAKE_MAX*FX_LAYERS*12;
 const wakes=models.map(()=>{const geo=new THREE.BufferGeometry(),positions=new Float32Array(wakeCapacity*3),alphas=new Float32Array(wakeCapacity);geo.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('alpha',new THREE.BufferAttribute(alphas,1).setUsage(THREE.DynamicDrawUsage));const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{time:{value:0}},vertexShader:'attribute float alpha;varying float a;varying vec2 wp;void main(){a=alpha;wp=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying float a;varying vec2 wp;uniform float time;void main(){vec2 p=wp;float bubbles=sin(p.x*11.0+sin(p.y*8.3)*2.7+time*.9)*sin(p.y*12.6-p.x*2.8);float footprint=length(fwidth(p));float detail=1.-smoothstep(.06,.40,footprint);float cells=sin(p.x*17.3+sin(p.y*13.8)*2.1)*cos(p.y*21.7+sin(p.x*9.1));float grain=mix(.82,.52+.48*smoothstep(-.45,.64,bubbles*.72+cells*.28),detail);float lace=.84+.16*sin(dot(p,vec2(2.2,3.7))+sin(p.y*2.4+p.x)*2.+time*.8);gl_FragColor=vec4(.97,.985,1.,clamp(a*grain*lace,0.,1.));}`});const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;scene.add(mesh);return{geo,positions,alphas,mesh,material,scratch:[new Float64Array(FX_LAYERS*12),new Float64Array(FX_LAYERS*12)],count:0};});
