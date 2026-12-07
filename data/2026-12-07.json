@@ -15,7 +15,8 @@
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
     "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
     "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
+    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
   },
   "venues": [
     {
@@ -8118,7 +8119,9 @@
               "exhibitionTime": 6.63
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -8426,7 +8429,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=07&rno=12",
-            "previewFetchedAt": "2026-12-07T20:40:11.344700+09:00"
+            "previewFetchedAt": "2026-12-07T20:40:11.344700+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2026-12-08T06:22:35.474773+09:00"
           }
         }
       ],
@@ -42203,10 +42208,10 @@
           "environment": {
             "airTemperature": 23.0,
             "waterTemperature": 17.0,
-            "windSpeed": 3.0,
-            "waveHeight": 2.0,
-            "weather": "雨",
-            "windDirection": "北東"
+            "windSpeed": 6.0,
+            "waveHeight": 5.0,
+            "weather": "曇",
+            "windDirection": "東"
           },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
@@ -42216,7 +42221,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 3,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=1",
-            "previewFetchedAt": "2026-12-07T16:55:18.994229+09:00",
+            "previewFetchedAt": "2026-12-08T06:22:44.837104+09:00",
             "resultDetail": "official-raceresult-kimarite-v2",
             "resultDetailFetchedAt": "2026-12-07T20:56:46.614582+09:00"
           },
@@ -44534,7 +44539,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=8",
-            "previewFetchedAt": "2026-12-07T21:04:44.336607+09:00"
+            "previewFetchedAt": "2026-12-08T06:22:52.258524+09:00"
           },
           "resultCheck": {
             "state": "confirmed",
@@ -44857,7 +44862,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=9",
-            "previewFetchedAt": "2026-12-07T21:04:14.445048+09:00"
+            "previewFetchedAt": "2026-12-08T06:22:53.462984+09:00"
           },
           "resultCheck": {
             "state": "confirmed",
@@ -45186,7 +45191,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=10",
-            "previewFetchedAt": "2026-12-07T21:03:47.459664+09:00"
+            "previewFetchedAt": "2026-12-08T06:22:54.128919+09:00"
           },
           "resultCheck": {
             "state": "confirmed",
@@ -45513,7 +45518,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=11",
-            "previewFetchedAt": "2026-12-07T20:40:39.273429+09:00",
+            "previewFetchedAt": "2026-12-08T06:22:54.346310+09:00",
             "resultDetail": "official-raceresult-kimarite-v2",
             "resultDetailFetchedAt": "2026-12-07T21:00:52.515156+09:00"
           },
@@ -46133,7 +46138,7 @@
             "preview": "official-beforeinfo-v4-partial",
             "previewParsedRacers": 0,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261207&jcd=24&rno=12",
-            "previewFetchedAt": "2026-12-07T20:40:03.048183+09:00",
+            "previewFetchedAt": "2026-12-08T06:22:55.602353+09:00",
             "resultDetail": "official-raceresult-kimarite-v2",
             "resultDetailFetchedAt": "2026-12-07T21:00:24.696213+09:00"
           },
@@ -46245,5 +46250,6 @@
     "oddsDebug": "cached=8 candidates=2 fetched=2 recent=0 requests=10 stored=10 entries=2048",
     "fastResultDebug": "cached=0 candidates=20 fetched=19 pending=0 requests=19 selection=venue-round-robin storedWeb=35 total=131"
   },
-  "raceCarteEnrichedAt": "2026-12-07T20:52:20.364110+09:00"
+  "raceCarteEnrichedAt": "2026-12-07T20:52:20.364110+09:00",
+  "raceCarteHistoryBackfilledAt": "2026-12-08T06:22:25.183476+09:00"
 }
