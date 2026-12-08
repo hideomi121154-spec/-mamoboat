@@ -182,10 +182,26 @@
     return String(r.officialResultUrl || r.resultUrl || r.officialUrl || r?.result?.officialUrl || "").trim();
   }
 
+  function selfCheckHtml(r){
+    const basisLabels = {racer:"選手",motor:"モーター",exhibition:"展示",odds:"オッズ",start:"スタート",intuition:"直感",other:"その他"};
+    const stakeLabels = {very_low:"かなり少ない",low:"少ない",appropriate:"適切",high:"多い",very_high:"かなり多い"};
+    const confidence = Number(r.selfConfidence);
+    const boat = Number(r.selfFocusBoat);
+    const rows = [
+      ["自信度", Number.isInteger(confidence) && confidence >= 1 && confidence <= 5 ? confidence + " / 5" : "未記録"],
+      ["予想の主な根拠", Object.hasOwn(basisLabels,r.selfBasis) ? basisLabels[r.selfBasis] : "未記録"],
+      ["特に評価した艇", Number.isInteger(boat) && boat >= 1 && boat <= 6 ? boat + "号艇" : "未選択"],
+      ["BET額の感覚", Object.hasOwn(stakeLabels,r.selfStakeFeeling) ? stakeLabels[r.selfStakeFeeling] : "未記録"],
+      ["現金でも同じ金額", r.selfRealSameAmount === "yes" ? "YES" : r.selfRealSameAmount === "no" ? "NO" : "未記録"]
+    ];
+    const saved = Number(r.selfCheckVersion) >= 1 || [r.selfConfidence,r.selfBasis,r.selfStakeFeeling,r.selfRealSameAmount].some(v => v != null && v !== "");
+    return `<section class="rx-self-check"><small>SELF CHECK</small><h4>レース前の自分</h4>${saved ? `<dl>${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : '<p>この投票には事前の自己記録が保存されていません。</p>'}</section>`;
+  }
+
   function actionButtons(r,index){
     const url = officialUrl(r);
     return `<div class="rx-actions">
-      ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">公式で照合 ↗</a>` : '<button type="button" class="rx-disabled" disabled>公式結果待ち</button>'}
+      ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">公式で照合 ↗</a>` : `<button type="button" class="rx-disabled" disabled>${settled(r)?"公式結果反映済":"公式結果待ち"}</button>`}
       <button type="button" data-rx-carte="${index}">▤ レースカルテ</button>
     </div>`;
   }
@@ -200,6 +216,7 @@
       <div class="rx-summary-money"><span>参加額 <b>${bfmt(s)}</b></span><span>${esc(payoutLine(r))}</span>${Number(r.refundC)>0?`<span>一部返還 +${bfmt(r.refundC)}</span>`:""}</div>
       <details class="rx-bets rx-fold" data-rx-collapse-init="1"><summary><span>購入した買い目</span><b>${Array.isArray(r.lines)?r.lines.length:0}点</b></summary><div>${purchaseRowsHtml(r)}</div></details>
       ${financialHtml(r)}
+      ${selfCheckHtml(r)}
       <div class="rx-shift"><small>VIRTUAL SHIFT</small><b>${fmt(shiftYen)}円分をB投票へ置き換え</b></div>
       ${r.resultLatencyMinutes!=null?`<div class="rx-latency">締切→MAMO BOAT反映 約${Math.max(0,Math.round(Number(r.resultLatencyMinutes)))}分</div>`:""}
       ${actionButtons(r,index)}
@@ -319,7 +336,7 @@
       .rx-latest{margin-top:8px}.rx-card{margin:9px 0;padding:13px;background:#fff;border:1px solid #dfe5e6;border-left:5px solid #809099;border-radius:12px;box-shadow:0 3px 10px rgba(8,35,61,.05)}.rx-card.hit{border-left-color:#d8a12a}.rx-card.miss{border-left-color:#5c7180}.rx-card.refund{border-left-color:#9e7ad8}.rx-card.pending{border-left-color:#0aa39a}.rx-card header{display:flex;justify-content:space-between;gap:8px}.rx-card header small{color:#087d77;font-size:7px;font-weight:1000;letter-spacing:.11em}.rx-card header h3{margin:2px 0;font-size:17px}.rx-card time{color:#829199;font-size:8px}.rx-result-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.rx-result-row>div{padding:10px;background:#f4f6f6;border-radius:9px}.rx-result-row span{display:block;color:#77868c;font-size:7px;font-weight:900}.rx-result-row strong{display:block;margin-top:2px;color:#08233d;font-size:22px}.rx-card.hit .rx-result-row>div:last-child strong{color:#a4770d}.rx-card.pending .rx-result-row>div:last-child strong{color:#087d77}
       .rx-summary-money{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.rx-summary-money span{padding:6px 8px;background:#edf4f3;border-radius:7px;color:#52676e;font-size:8px}.rx-summary-money b{color:#08233d}
       #records .rx-card>.rx-financial-restore,#records .rx-card>.rx-unified-stats,#records .rx-card>.rx-details{display:none!important}
-      #records .rx-fold{margin-top:9px;border:1.5px solid #d8e3e8;border-radius:12px;background:#fff;overflow:hidden}
+      #records .rx-self-check{margin-top:12px;padding:13px;border:1px solid #d8e3e8;border-radius:12px;background:#f4f8fa;color:#082b4a}\n      #records .rx-self-check small{font-size:10px;font-weight:900;letter-spacing:.08em;color:#536d7b}\n      #records .rx-self-check h4{margin:4px 0 10px;font-size:16px}\n      #records .rx-self-check dl{margin:0;display:grid;gap:0}\n      #records .rx-self-check dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #d8e3e8}\n      #records .rx-self-check dt{font-size:12px;color:#536d7b}\n      #records .rx-self-check dd{margin:0;font-size:14px;font-weight:800;text-align:right}\n      #records .rx-self-check p{font-size:12px;color:#536d7b}\n      #records .rx-fold{margin-top:9px;border:1.5px solid #d8e3e8;border-radius:12px;background:#fff;overflow:hidden}
       #records .rx-fold>summary{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;box-sizing:border-box;list-style:none;cursor:pointer;color:#082b4a;font-size:13px;font-weight:1000;user-select:none;-webkit-tap-highlight-color:transparent}
       #records .rx-fold>summary::-webkit-details-marker{display:none}
       #records .rx-fold>summary::before{content:"▶";display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:#082b4a;color:#fff;font-size:15px;line-height:1;box-shadow:0 3px 8px rgba(8,43,74,.22)}
