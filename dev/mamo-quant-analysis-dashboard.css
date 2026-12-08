@@ -537,6 +537,95 @@
   line-height: 1.55;
 }
 
+/* Native capital-analysis component. Loaded with the dashboard; no runtime theme injection. */
+.mamo-analysis-capital-slide {
+  --mamo-analysis-navy: #f2f6fc;
+  --mamo-analysis-blue: #9bcaff;
+  --mamo-analysis-red: #ff747a;
+  --mamo-analysis-orange: #ffd28b;
+  box-sizing: border-box;
+  background: #0c203a;
+  color: #f2f6fc;
+  border: 1px solid #2b4967;
+  border-radius: 6px;
+  padding: 13px 11px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+.mamo-analysis-capital-slide > .mamo-analysis-section-title { margin-top: 0; }
+.mamo-analysis-capital-slide .mamo-analysis-section-title h3 {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 24px 7px 11px;
+  background: #ca2534;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  clip-path: polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);
+}
+.mamo-analysis-capital-slide .mamo-analysis-section-title p { color: #c1d0e1; font-weight: 500; }
+.mamo-capital-balance {
+  padding: 14px 12px;
+  margin: 12px 0;
+  border-block: 1px solid #476480;
+  background: repeating-linear-gradient(135deg,transparent 0 13px,rgba(121,163,202,.045) 13px 14px);
+}
+.mamo-capital-balance span { display: block; color: #c1d0e1; font-size: 12px; }
+.mamo-capital-balance strong {
+  display: block;
+  margin-top: 5px;
+  font: 800 clamp(25px,8vw,38px)/1.1 "Arial Narrow",Arial,sans-serif;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.mamo-analysis-capital-slide .mamo-analysis-metric {
+  background: #142c47;
+  border: 1px solid #38536f;
+  border-radius: 5px;
+  box-shadow: none;
+  padding: 10px;
+}
+.mamo-analysis-capital-slide .mamo-analysis-metric-label,
+.mamo-analysis-capital-slide .mamo-analysis-metric-sub { color: #c1d0e1; font-weight: 500; }
+.mamo-analysis-capital-slide .mamo-analysis-metric-value {
+  font-family: "Arial Narrow",Arial,sans-serif;
+  font-size: clamp(17px,5.3vw,25px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  font-weight: 800;
+}
+.mamo-analysis-capital-slide .mamo-analysis-simulator {
+  border-radius: 5px;
+  background: #0b1b30;
+  border: 1px solid #38536f;
+  padding: 10px;
+}
+.mamo-analysis-capital-slide .mamo-analysis-simulator .mamo-analysis-section-title { margin-top: 0; }
+.mamo-analysis-capital-slide .mamo-analysis-range-row input { accent-color: #ff626b; }
+.mamo-analysis-capital-slide .mamo-analysis-range-value { color: #f2f6fc; font-variant-numeric: tabular-nums; }
+.mamo-capital-chart { border-block: 1px solid #38536f; padding-block: 10px 2px; }
+.mamo-capital-chart svg { display: block; width: 100%; height: auto; }
+.mamo-capital-gridline { stroke: #48617a; stroke-dasharray: 3 4; }
+.mamo-capital-chart-label { fill: #c1d0e1; font: 10px Arial,sans-serif; }
+.mamo-capital-chart-fill { fill: #ff626b; opacity: .12; }
+.mamo-capital-chart-line { fill: none; stroke: #ff747a; stroke-width: 2.5; stroke-linejoin: round; }
+.mamo-capital-chart-point { fill: #ff747a; stroke: #fff; stroke-width: 1.2; }
+.mamo-capital-chart-caption { color: #c1d0e1; font-size: 10px; margin: 0 0 8px; }
+.mamo-capital-detail { margin-top: 12px; border-top: 1px solid #38536f; }
+.mamo-capital-detail summary { padding: 12px 0; cursor: pointer; color: #e6edf6; font-size: 12px; font-weight: 700; }
+.mamo-analysis-capital-slide .mamo-analysis-stress-row {
+  background: #142c47;
+  color: #f2f6fc;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.mamo-analysis-capital-slide .mamo-analysis-stress-row span { color: #c1d0e1; }
+.mamo-analysis-capital-slide .mamo-analysis-footnote {
+  background: transparent;
+  color: #c1d0e1;
+  font-weight: 500;
+  padding: 8px 0 0;
+}
+
 @media (max-width: 380px) {
   .mamo-analysis-metric-value { font-size: 18px; }
   .mamo-analysis-stress-row { grid-template-columns: 1fr; text-align: left; }
