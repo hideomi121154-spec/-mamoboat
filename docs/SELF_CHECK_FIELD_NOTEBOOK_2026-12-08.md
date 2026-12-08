@@ -1,0 +1,3 @@
+# MAMO BOAT SELF CHECK / Field Notebook
+
+Development UI theme only. Warm editorial paper (#f6f1e6), ink (#252a29), water teal (#276c66), and ochre section accent. Six-lane colors appear in the masthead, not on answer choices. All selected answers use identical styling; the boat moves horizontally without changing size, color, or orientation. Japanese section headings remove duplicate numbering. Existing 512px portraits, question identifiers, required/optional rules, values, record persistence, wallet, settlement, and outer review scrolling are unchanged. This is a scoped theme, not a global app redesign. Update the existing canonical CSS rather than introducing another style owner. No outcome celebration, betting prompts, or selection rewards added.

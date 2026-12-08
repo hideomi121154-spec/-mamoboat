@@ -530,32 +530,104 @@
   margin: 0;
 }
 
-/* SELF CHECK visual refresh: one neutral visual language, no outcome rewards. */
-.air-bet-review-shell .mamo-self-check.mamo-self-visual{background:#111e2d;color:#edf3f8;border:1px solid #40566a;border-radius:16px;padding:12px;gap:10px;font-family:inherit}
-.air-bet-review-shell .mamo-self-visual .kicker{color:#a2c9e1;font-size:10px}
-.air-bet-review-shell .mamo-self-visual h3{color:#f4f7fa;font-size:19px;line-height:1.45}
-.air-bet-review-shell .mamo-self-visual h4,.air-bet-review-shell .mamo-self-visual .field>span{color:#eef3f7;font-size:15px;font-weight:750;line-height:1.45;margin:0}
-.air-bet-review-shell .mamo-self-visual .muted,.air-bet-review-shell .mamo-self-visual .tiny,.air-bet-review-shell .msv-note{color:#c2d1df;font-size:11px;line-height:1.5}
-.air-bet-review-shell .msv-block{display:grid;gap:9px;padding:11px;border-radius:12px;background:#192a3a;border:1px solid #3d5266;min-width:0}
-.air-bet-review-shell .msv-eyebrow{color:#b5c7d7;font-size:10px;font-weight:700;letter-spacing:.08em}
-.air-bet-review-shell .msv-gauge svg,.air-bet-review-shell .msv-river svg{display:block;width:100%;height:auto;max-height:120px}
-.air-bet-review-shell .msv-gauge,.air-bet-review-shell .msv-river{overflow:hidden}
-.air-bet-review-shell .msv-unanswered .msv-needle,.air-bet-review-shell .msv-unanswered .msv-boat{opacity:.45}
-.air-bet-review-shell .msv-value{display:block;text-align:center;color:#edf3f8;font-size:15px;min-height:1.4em}
-.air-bet-review-shell .msv-range{width:100%;min-height:30px;accent-color:#8ebbd6;margin:0;touch-action:pan-y}
-.air-bet-review-shell .msv-emotions,.air-bet-review-shell .msv-basis,.air-bet-review-shell .msv-amount-options{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.air-bet-review-shell .msv-basis{grid-template-columns:repeat(3,minmax(0,1fr))}
-.air-bet-review-shell .msv-amount-options{grid-template-columns:repeat(5,minmax(0,1fr))}
-.air-bet-review-shell .msv-option,.air-bet-review-shell .mamo-self-visual .mamo-self-choice .filter{appearance:none;display:grid;place-items:center;gap:4px;border:1px solid #536b80;background:#24384b;color:#f1f5f8;border-radius:9px;min-width:0;min-height:42px;padding:7px 4px;font-size:12px;font-weight:650;line-height:1.3;text-align:center;transition:background .15s,border-color .15s;overflow:hidden}
-.air-bet-review-shell .msv-option[aria-pressed="true"],.air-bet-review-shell .mamo-self-visual .mamo-self-choice .filter.active{background:#385a70;border-color:#acd1e8;color:#fff;box-shadow:inset 0 0 0 1px #acd1e8}
-.air-bet-review-shell .msv-option:focus-visible,.air-bet-review-shell .mamo-self-visual button:focus-visible{outline:2px solid #d4e8f5;outline-offset:2px}
-.air-bet-review-shell .msv-emotion{padding:0 0 7px;align-content:start;font-size:11px}
-.air-bet-review-shell .msv-face{display:block;width:100%;aspect-ratio:1/1;background-image:url("assets/self-check-emotions-v3.webp");background-size:300% 200%;background-repeat:no-repeat;background-color:#20384b}
-.air-bet-review-shell .msv-symbol{font-size:20px;color:#c0d8e8;line-height:1}
-.air-bet-review-shell .msv-skip{background:transparent;border:0;color:#c5d3df;text-decoration:underline;padding:7px;min-height:36px;text-align:center;font-size:12px}
-.air-bet-review-shell .msv-focus{font-size:12px;color:#c2d1df;padding:5px 0}
-.air-bet-review-shell .msv-focus summary{min-height:32px;cursor:pointer}
-.air-bet-review-shell .mamo-self-visual select[hidden]{display:none!important}
-.air-bet-review-shell .mamo-self-visual .field{display:grid;gap:7px;min-width:0}
-.air-bet-review-shell .msv-amount-options .msv-option{font-size:10px;padding:5px 2px;min-height:42px}
-@media(prefers-reduced-motion:reduce){.air-bet-review-shell .msv-option,.air-bet-review-shell .mamo-self-visual .filter{transition:none}}
+/* MAMO BOAT / field notebook — canonical SELF CHECK visual rules.
+   Warm editorial paper, ink, water green and a six-lane masthead.
+   All answers share exactly the same selection treatment. */
+.air-bet-review-shell .mamo-self-check.mamo-self-visual {
+  --msv-paper:#f6f1e6; --msv-ink:#252a29; --msv-muted:#565d56;
+  --msv-rule:#c9c2b3; --msv-teal:#276c66; --msv-surface:#fffdf6;
+  --msv-selected:#dcece6; --msv-ochre:#a66f2d;
+  color:var(--msv-ink); background:var(--msv-paper);
+  border:1px solid var(--msv-rule); border-radius:7px;
+  padding:12px; gap:11px; font-family:inherit;
+}
+.air-bet-review-shell .mamo-self-visual .kicker {
+  display:block; padding:8px 0 6px; border-bottom:2px solid var(--msv-ink);
+  color:var(--msv-ink); font-size:10px; font-weight:900; letter-spacing:.11em;
+  position:relative;
+}
+.air-bet-review-shell .mamo-self-visual .kicker::before {
+  content:""; display:block; width:84px; height:5px; margin-bottom:8px;
+  background:linear-gradient(90deg,#fff 0 16.66%,#252525 16.66% 33.33%,#c3443c 33.33% 50%,#3477b1 50% 66.66%,#e2bb48 66.66% 83.33%,#38865c 83.33% 100%);
+  border:1px solid #b8b3a8;
+}
+.air-bet-review-shell .mamo-self-visual h3 {
+  color:var(--msv-ink); font-size:20px; font-weight:850; line-height:1.4;
+}
+.air-bet-review-shell .mamo-self-visual h4,
+.air-bet-review-shell .mamo-self-visual .field>span {
+  color:var(--msv-ink); font-size:15px; font-weight:800; line-height:1.5; margin:0;
+}
+.air-bet-review-shell .mamo-self-visual .muted,
+.air-bet-review-shell .mamo-self-visual .tiny,
+.air-bet-review-shell .mamo-self-visual .msv-note {
+  color:var(--msv-muted); font-size:11px; line-height:1.6;
+}
+.air-bet-review-shell .mamo-self-visual .msv-block {
+  display:grid; gap:9px; padding:12px 10px 13px; min-width:0;
+  border:1px solid var(--msv-rule); border-top:3px solid var(--msv-teal);
+  border-radius:5px; background:var(--msv-surface);
+}
+.air-bet-review-shell .mamo-self-visual .msv-eyebrow {
+  color:var(--msv-teal); font-size:10px; font-weight:850;
+  letter-spacing:.08em; padding-bottom:5px; border-bottom:1px solid var(--msv-rule);
+}
+.air-bet-review-shell .msv-gauge svg,.air-bet-review-shell .msv-river svg {
+  display:block; width:100%; height:auto; max-height:120px;
+}
+.air-bet-review-shell .msv-gauge,.air-bet-review-shell .msv-river {overflow:hidden}
+.air-bet-review-shell .msv-unanswered .msv-needle,.air-bet-review-shell .msv-unanswered .msv-boat {opacity:.7}
+.air-bet-review-shell .mamo-self-visual .msv-value {
+  display:block; text-align:center; color:var(--msv-ink); font-size:15px; min-height:1.4em;
+}
+.air-bet-review-shell .mamo-self-visual .msv-range {
+  width:100%; min-height:36px; accent-color:var(--msv-teal); margin:0; touch-action:pan-y;
+}
+.air-bet-review-shell .msv-emotions,.air-bet-review-shell .msv-basis,.air-bet-review-shell .msv-amount-options {
+  display:grid; gap:6px; grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.air-bet-review-shell .msv-amount-options {grid-template-columns:repeat(5,minmax(0,1fr))}
+.air-bet-review-shell .mamo-self-visual .msv-option,
+.air-bet-review-shell .mamo-self-visual .mamo-self-choice .filter {
+  appearance:none; display:grid; place-items:center; gap:4px;
+  border:1px solid #aaa99c; background:#f2eee3; color:var(--msv-ink);
+  border-radius:5px; min-width:0; min-height:44px; padding:7px 4px;
+  font-size:12px; font-weight:700; line-height:1.35; text-align:center;
+  transition:background .15s,border-color .15s; overflow:hidden;
+}
+.air-bet-review-shell .mamo-self-visual .msv-option[aria-pressed="true"],
+.air-bet-review-shell .mamo-self-visual .mamo-self-choice .filter.active {
+  background:var(--msv-selected); border-color:var(--msv-teal); color:var(--msv-ink);
+  box-shadow:inset 0 0 0 1px var(--msv-teal);
+}
+.air-bet-review-shell .mamo-self-visual button:focus-visible {
+  outline:2px solid var(--msv-teal); outline-offset:2px;
+}
+.air-bet-review-shell .mamo-self-visual .msv-emotion {padding:0 0 7px; align-content:start; font-size:11px}
+.air-bet-review-shell .msv-face {
+  display:block; width:100%; aspect-ratio:1/1;
+  background-image:url("assets/self-check-emotions-v3.webp");
+  background-size:300% 200%; background-repeat:no-repeat; background-color:#cbd8d2;
+}
+.air-bet-review-shell .mamo-self-visual .msv-symbol {font-size:20px; color:var(--msv-teal); line-height:1}
+.air-bet-review-shell .mamo-self-visual .msv-skip {
+  background:transparent; border:0; color:var(--msv-muted); text-decoration:underline;
+  padding:7px; min-height:36px; text-align:center; font-size:12px;
+}
+.air-bet-review-shell .mamo-self-visual .msv-focus {font-size:12px; color:var(--msv-muted); padding:5px 0}
+.air-bet-review-shell .msv-focus summary {min-height:32px; cursor:pointer}
+.air-bet-review-shell .mamo-self-visual select[hidden] {display:none!important}
+.air-bet-review-shell .mamo-self-visual .field {display:grid; gap:7px; min-width:0}
+.air-bet-review-shell .mamo-self-visual .msv-amount-options .msv-option {
+  font-size:10px; padding:5px 2px; min-height:44px; overflow-wrap:anywhere;
+}
+.air-bet-review-shell .mamo-self-visual .msv-block[data-msv-topic="amount"] {
+  border-top-color:var(--msv-ochre);
+}
+.air-bet-review-shell .mamo-self-visual .msv-block[data-msv-topic="amount"] .msv-eyebrow {
+  color:#80521e;
+}
+@media(prefers-reduced-motion:reduce){
+  .air-bet-review-shell .mamo-self-visual .msv-option,
+  .air-bet-review-shell .mamo-self-visual .filter {transition:none}
+}

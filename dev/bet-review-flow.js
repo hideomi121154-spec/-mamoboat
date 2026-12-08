@@ -124,7 +124,7 @@
 
     const kicker = document.createElement("span");
     kicker.className = "kicker";
-    kicker.textContent = "SELF CHECK";
+    kicker.textContent = "MAMO BOAT / 自己記録";
     const title = document.createElement("h3");
     title.textContent = "予想の前に、自分を知る。";
     const lead = document.createElement("p");
@@ -199,19 +199,21 @@
       if (text) node.textContent = text;
       return node;
     };
-    const block = (label) => {
+    const block = (label, topic) => {
       const node = make("section", "msv-block");
+      node.dataset.msvTopic = topic;
       node.append(make("small", "msv-eyebrow", label));
       return node;
     };
     const sync = () => syncSelfCheckConfirm(panel.closest('.air-bet-review-shell[data-air-bet-review="1"]'));
     const confidenceNames = ["自信がない","あまり自信がない","どちらともいえない","自信がある","かなり自信がある"];
-    const confidenceBlock = block("01 / CONFIDENCE");
+    const confidenceBlock = block("01｜自信度", "confidence");
     const confidenceTitle = confidence.previousElementSibling;
     panel.insertBefore(confidenceBlock, confidenceTitle);
+    confidenceTitle.textContent = "このレースへの自信は？";
     confidenceBlock.append(confidenceTitle);
     const gauge = make("div", "msv-gauge");
-    gauge.innerHTML = '<svg viewBox="0 0 300 112" aria-hidden="true"><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#405e79" stroke-width="13" stroke-linecap="round"/><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#94c5e0" stroke-width="2" stroke-dasharray="2 12" opacity=".8"/><g class="msv-needle" transform="rotate(0 150 100)"><path d="M150 100 L150 23" stroke="#e0edf6" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="100" r="6" fill="#e0edf6"/></g></svg>';
+    gauge.innerHTML = '<svg viewBox="0 0 300 112" aria-hidden="true"><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#d7d7c9" stroke-width="15" stroke-linecap="round"/><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#518b7b" stroke-width="10" stroke-linecap="round"/><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#fffdf6" stroke-width="2" stroke-dasharray="2 12" opacity=".9"/><g class="msv-needle" transform="rotate(0 150 100)"><path d="M150 100 L150 23" stroke="#343c36" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="100" r="7" fill="#343c36"/><circle cx="150" cy="100" r="3" fill="#e9ddc3"/></g></svg>';
     const confidenceValue = make("strong","msv-value","未選択");
     const confidenceRange = make("input","msv-range");
     confidenceRange.type = "range"; confidenceRange.min = "1"; confidenceRange.max = "5"; confidenceRange.step = "1"; confidenceRange.value = "3";
@@ -234,7 +236,7 @@
     updateConfidence();
 
     const emotions = [["calm","冷静"],["joy","楽しい"],["confident","自信がある"],["impatient","焦り"],["frustrated","悔しい"],["anxious","不安"]];
-    const emotionBlock = block("02 / EMOTION · 任意");
+    const emotionBlock = block("02｜今の気分・任意", "emotion");
     emotionBlock.append(make("h4","","今の気分は？"));
     const emotionGrid = make("div","msv-emotions");
     emotionGrid.setAttribute("role","group"); emotionGrid.setAttribute("aria-label","今の気分（任意）");
@@ -274,23 +276,24 @@
       select.addEventListener("change",reflect); wrapper.append(grid); reflect();
       return {select,grid};
     };
-    const basisBlock=block("03 / DECISION");
+    const basisBlock=block("03｜判断の根拠", "decision");
     panel.insertBefore(basisBlock,basis);
     basisBlock.append(basis);
+    basis.querySelector("span").textContent = "今回の主な根拠は？";
     selectCards(basis,"basis",[["racer","選手","♙"],["motor","モーター","⚙"],["exhibition","展示","◇"],["odds","オッズ","▥"],["start","スタート","↗"],["intuition","直感","◎"],["other","その他","…"]],"msv-basis");
     const focusTitle=focus.previousElementSibling;
     const focusDetails=make("details","msv-focus");
     focusDetails.append(make("summary","","注目した艇を記録（任意）"),focusTitle,focus);
     focusTitle.hidden=true; basisBlock.append(focusDetails);
 
-    const riskBlock=block("04 / AMOUNT");
+    const riskBlock=block("04｜金額の感覚", "amount");
     panel.insertBefore(riskBlock,stake); riskBlock.append(stake);
     stake.querySelector("span").textContent="いつもの自分と比べて、今回の金額は？";
     const stakeSelect=stake.querySelector("select");
     stakeSelect.querySelector('option[value="appropriate"]').textContent="いつも通り";
     const riskItems=[["very_low","かなり少ない"],["low","少なめ"],["appropriate","いつも通り"],["high","多め"],["very_high","かなり多い"]];
     const river=make("div","msv-river");
-    river.innerHTML='<svg viewBox="0 0 320 85" aria-hidden="true"><rect width="320" height="85" rx="12" fill="#17384d"/><path d="M0 22 Q40 16 80 22 T160 22 T240 22 T320 22 M0 47 Q40 41 80 47 T160 47 T240 47 T320 47 M0 68 Q40 62 80 68 T160 68 T240 68 T320 68" fill="none" stroke="#a8cbdc" opacity=".26"/><g fill="#a8cbdc"><circle cx="30" cy="68" r="2"/><circle cx="95" cy="68" r="2"/><circle cx="160" cy="68" r="2"/><circle cx="225" cy="68" r="2"/><circle cx="290" cy="68" r="2"/></g><g class="msv-boat" transform="translate(160 40)"><path d="M-23 1 L17 1 L27 -8 L20 13 L-18 13 Z" fill="#e7edf3" stroke="#b4c9d8"/><path d="M-18 8 H22 L20 12 H-17 Z" fill="#6196b9"/><path d="M-8 1 L-3 -10 H9 L14 1 Z" fill="#a2bacb"/><path d="M-28 18 Q0 22 28 18" stroke="#c9e2eb" fill="none"/></g></svg>';
+    river.innerHTML='<svg viewBox="0 0 320 85" aria-hidden="true"><defs><linearGradient id="msv-water-09" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#438f89"/><stop offset=".55" stop-color="#317c77"/><stop offset="1" stop-color="#235e60"/></linearGradient></defs><rect width="320" height="85" rx="5" fill="url(#msv-water-09)"/><path d="M0 22 Q40 16 80 22 T160 22 T240 22 T320 22 M0 47 Q40 41 80 47 T160 47 T240 47 T320 47 M0 68 Q40 62 80 68 T160 68 T240 68 T320 68" fill="none" stroke="#d5e7d9" opacity=".46"/><path d="M10 31 H50 M80 12 H119 M190 33 H225 M260 16 H307" stroke="#eddfb6" opacity=".38" stroke-linecap="round"/><g fill="#e3e5cc"><circle cx="30" cy="68" r="2"/><circle cx="95" cy="68" r="2"/><circle cx="160" cy="68" r="2"/><circle cx="225" cy="68" r="2"/><circle cx="290" cy="68" r="2"/></g><g class="msv-boat" transform="translate(160 40)"><path d="M-26 -5 H-20 V12 H-25 Z" fill="#2b3331"/><path d="M-23 1 L17 1 L27 -8 L20 13 L-18 13 Z" fill="#fffcf0" stroke="#e3e1c9"/><path d="M-18 8 H22 L20 12 H-17 Z" fill="#d6a74c"/><path d="M-8 1 L-3 -10 H9 L14 1 Z" fill="#3d514d"/><path d="M-28 18 Q0 22 28 18" stroke="#eef3df" fill="none"/></g></svg>';
     const riskValue=make("strong","msv-value","未選択");
     const riskRange=make("input","msv-range");
     riskRange.type="range";riskRange.min="0";riskRange.max="4";riskRange.step="1";riskRange.value="2";riskRange.setAttribute("aria-label","いつもの自分と比べた今回の金額");
@@ -308,8 +311,9 @@
     riskRange.addEventListener("input",chooseRisk);riskRange.addEventListener("change",chooseRisk);riskRange.addEventListener("pointerup",chooseRisk);
     risk.select.addEventListener("change",updateRisk);updateRisk();
     riskBlock.append(make("p","msv-note","多い・少ないに正解はありません。今の感覚をそのまま。"));
-    const realBlock=block("05 / REAL");
+    const realBlock=block("05｜現金との比較", "real");
     const realTitle=real.previousElementSibling;
+    realTitle.textContent = "実際のお金でも同じ金額ですか？";
     panel.insertBefore(realBlock,realTitle);realBlock.append(realTitle,real);
     real.querySelectorAll("button").forEach(b=>{b.textContent=b.dataset.mamoRealSame==="yes"?"同じ金額":"同じではない";});
     panel.querySelector(".muted").textContent="正解はありません。今の自分に近いものを選んでください。";
