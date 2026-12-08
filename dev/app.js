@@ -628,6 +628,53 @@
     pilotFlushTimer = setTimeout(() => flushPilotEvents(), 1200);
   }
 
+  // Minimal statistics are independent of optional detailed analytics.
+  const BASIC_STATS_KEY = "mamo-basic-stats-choice-v1";
+  let basicPresenceDay = "", basicPresencePending = false;
+  function basicStatsChoice() {
+    try { return localStorage.getItem(BASIC_STATS_KEY); } catch (_) { return null; }
+  }
+  function syncBasicStatsControls() {
+    const enabled = basicStatsChoice() === "yes";
+    for (const id of ["basicStatsOnboard","basicStatsSetting"]) {
+      const el = document.getElementById(id);
+      if (el) el.checked = enabled;
+    }
+  }
+  function sendBasicPlayerEvent(event) {
+    if (basicStatsChoice() !== "yes" || !collectorReady()) return Promise.resolve(false);
+    if (!["app_opened","virtual_bet_placed"].includes(event.event_name)) return Promise.resolve(false);
+    const key = collectorClientKey();
+    const headers = { "Content-Type":"application/json", apikey:key, Prefer:"return=minimal" };
+    if (/^eyJ/.test(key)) headers.Authorization = "Bearer " + key;
+    const body = {event_id:event.event_id, participant_id:event.participant_id, event_name:event.event_name};
+    return fetch(new URL("/rest/v1/basic_player_events", COLLECTOR.endpoint).href, {
+      method:"POST", headers, body:JSON.stringify(body), keepalive:true
+    }).then(r => r.ok || r.status === 409).catch(() => false);
+  }
+  function reportBasicPresence() {
+    if (basicStatsChoice() !== "yes" || basicPresencePending) return;
+    const day = new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tokyo"});
+    if (basicPresenceDay === day) return;
+    basicPresencePending = true;
+    sendBasicPlayerEvent({event_id:uniqueId("basic"),participant_id:S.pilot.participantId,event_name:"app_opened"})
+      .then(ok => { if (ok) basicPresenceDay = day; })
+      .finally(() => { basicPresencePending = false; });
+  }
+  window.setBasicStatsChoice = enabled => {
+    try { localStorage.setItem(BASIC_STATS_KEY, enabled ? "yes" : "no"); } catch (_) {}
+    syncBasicStatsControls();
+    if (enabled) reportBasicPresence();
+  };
+  function offerBasicStatsChoice() {
+    syncBasicStatsControls();
+    if (basicStatsChoice() === null && S.accepted && !S.pilot.consent) {
+      // Existing users must explicitly choose; declining never blocks play.
+      window.setBasicStatsChoice(window.confirm("基本利用統計に協力しますか？\n端末ID・利用日・AIR BET実行の有無だけを送信します。氏名・金額・買い目・画面履歴は送信しません。キャンセルしても遊べます。設定からいつでも変更できます。"));
+    }
+    reportBasicPresence();
+  }
+
   function trackEvent(eventName, payload = {}, context = {}) {
     if (!S?.pilot || !eventName) return;
     const event = {
@@ -645,6 +692,7 @@
       payload: safePayload(payload),
       sent_at: null,
     };
+    if (eventName === "virtual_bet_placed") void sendBasicPlayerEvent(event);
     S.pilot.events.push(event);
     S.pilot.events = S.pilot.events.slice(-5000);
     save();
@@ -1366,6 +1414,8 @@
     const shouldReturnHome = airBetOnboarding;
     airBetOnboarding = false;
     S.accepted = true;
+    const basicConsent = $("basicStatsOnboard");
+    if (basicConsent) window.setBasicStatsChoice(basicConsent.checked);
     const consent = $("pilotConsentOnboard");
     if (consent) S.pilot.consent = consent.checked === true;
     trackEvent("onboarding_completed", {
@@ -3750,6 +3800,7 @@ B的中: ${stats.virtualHits}件
     ...window.MAMO_ATTRIBUTION,
   });
   renderAll();
+  setTimeout(offerBasicStatsChoice, 500);
   loadOfficialData().finally(() => autoRefreshPendingResults());
   setInterval(() => {
     if (!document.hidden) {
@@ -3768,6 +3819,7 @@ B的中: ${stats.virtualHits}件
 }, 60 * 1000);
  document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
+    reportBasicPresence();
     autoRefreshPendingResults();
 
     if (Date.now() - lastLoadAt > 5 * 60 * 1000) {
