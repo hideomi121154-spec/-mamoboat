@@ -59,17 +59,6 @@ jobs:
         run: |
           FAST_RESULTS_CRON="7,17,27,37,47,57 0-14,21-23 * * *"
 
-          # A code/config push should publish the current race quickly instead of
-          # spending several minutes backfilling the whole day before commit.
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -z "$TARGET_DATE" ]; then
-            python scripts/enrich_race_carte_data.py \
-              --max-race-cards 8 \
-              --max-previews 8 \
-              --max-results 0 \
-              --sleep 0.02
-            exit 0
-          fi
-
           if [ "$SCHEDULE" = "$FAST_RESULTS_CRON" ]; then
             # Fast-result runs also capture Race Carte weather/preview data and kimarite.
             # BeautifulSoup is the only third-party dependency needed there.
@@ -188,6 +177,32 @@ jobs:
           else
             python scripts/repair_kimarite.py --max-races 32 --sleep 0.03
           fi
+
+      - name: Verify current JST dataset before publishing
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -n "$TARGET_DATE" ] || [ "$SCHEDULE" = "35 15,20 * * *" ]; then
+            echo "Historical target: skip current-day validation"
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          target = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+          for path in (Path("data/today.json"), Path(f"data/{target}.json")):
+              if not path.is_file():
+                  raise SystemExit(f"Missing current-day dataset: {path}")
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              venues = payload.get("venues") or []
+              if payload.get("date") != target or len(venues) != 24:
+                  raise SystemExit(f"Invalid or stale dataset: {path}, date={payload.get('date')}, venues={len(venues)}")
+              print(f"Verified {path}: {target}, {len(venues)} venues")
+          PY
 
       - name: Mirror official data into dev
         run: |
