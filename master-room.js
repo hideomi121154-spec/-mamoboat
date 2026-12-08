@@ -98,8 +98,13 @@
 
   function renderOverview(data) {
     const o = data.overview || {};
+    const b = data.basicStats;
     $("kpis").innerHTML = [
-      kpiCard("プレイヤーID", `${fmt(o.participants)}件`, `今日 ${fmt(o.activeToday)} / 7日 ${fmt(o.active7d)}`),
+      kpiCard("プレイヤーID", b ? `${fmt(b.window)}件` : "—", b ? `累計 ${fmt(b.lifetime)} / 今日 ${fmt(b.today)}` : "基本統計取得不可"),
+      kpiCard("アクティブ", b ? `${fmt(b.active7d)} / ${fmt(b.active30d)}` : "—", "7日 / 30日"),
+      kpiCard("本日の利用", b ? `${fmt(b.newToday)} / ${fmt(b.returningToday)}` : "—", "新規 / 継続"),
+      kpiCard("AIR BET（基本統計）", b ? `${fmt(b.bets)}回` : "—", b ? `${fmt(b.betPlayers)} ID` : "取得不可"),
+      kpiCard("詳細ログ対象", `${fmt(o.participants)}件`, "詳細分析は送信同意済みのみ"),
       kpiCard("AIR BET到達", pct(o.betConversion), `${fmt(o.betParticipants)} ID`),
       kpiCard("継続利用", pct(o.repeatRate), `${fmt(o.repeatParticipants)} ID`),
       kpiCard("AIR BET", `${fmt(o.virtualBets)}回`, `レース閲覧 ${fmt(o.raceOpens)}回`),
