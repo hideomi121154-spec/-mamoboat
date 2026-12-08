@@ -32,10 +32,10 @@
 // Previous quantitative analysis cache: mamoboat-v515-quant-analysis-basic-step2-dev
 // Previous analysis refresh cache: mamoboat-v516-quant-analysis-pwa-refresh-dev
 // Previous SELF CHECK shell cache: mamoboat-v518-self-check-phase1-dev
-const CACHE = "mamoboat-v554-self-check-visual-dev";
+const CACHE = "mamoboat-v555-self-check-hd-dev";
 const SHELL = [
-  "./assets/self-check-emotions-v1.webp",
-  "./","./index.html","./air-bet-selection-fixed.css?v=20260928-5","./odds-bet-mode.css?v=20260929-3","./race-fact-summary.css?v=20261001-1","./styles.css?v=20260928-5","./air-bet-review-compact.css?v=20261208-6","./editorial-race-result-analysis.css?v=20261001-1","./brand-theme.css?v=20260827-2","./core.js?v=20260928-2","./air-bet-draft-core.js?v=20260909-2","./pilot-config.js?v=20260930-2","./app.js?v=20261208-6",
+  "./assets/self-check-emotions-v2.webp",
+  "./","./index.html","./air-bet-selection-fixed.css?v=20260928-5","./odds-bet-mode.css?v=20260929-3","./race-fact-summary.css?v=20261001-1","./styles.css?v=20260928-5","./air-bet-review-compact.css?v=20261208-7","./editorial-race-result-analysis.css?v=20261001-1","./brand-theme.css?v=20260827-2","./core.js?v=20260928-2","./air-bet-draft-core.js?v=20260909-2","./pilot-config.js?v=20260930-2","./app.js?v=20261208-6",
   "./decision-event-schema.js","./decision-conflict-core.js","./decision-conflict-guard.js?v=20260906-2","./decision-event-collector.js?v=20260910-2","./decision-event-api-compat.js?v=20260912-1","./bet-review-flow.js?v=20261208-6","./air-bet-review-delete-controls.js?v=20260928-1","./odds-bet-mode-v1.js?v=20260929-2","./odds-reference-odds-sync.js?v=20260912-1","./allocation-keypad-stability.js?v=20260912-2","./mamo-quant-analysis-shell.js?v=20261208-5","./mamo-quant-analysis-basic.js?v=20260912-1","./mamo-quant-analysis-dashboard.js?v=20261208-5","./mamo-quant-analysis-dashboard.css?v=20261208-5","./mamo-quant-analysis-charts.js?v=20260928-1",
   "./race-fact-summary.js?v=20260929-5","./editorial-nav-bridge.js?v=20260928-1","./editorial-placeholder-guard.js?v=20260928-2","./editorial-race-result-analysis.js?v=20260928-1","./decision-transition-model.js","./growth-entry.js?v=20260908-2","./venue-live-priority.js?v=20261208-2","./air-bet-mode-stability.js?v=20260911-13","./race-layout-refresh.js?v=20260911-7","./race-airbet-compact.js?v=20260928-1","./race-airbet-first.js?v=20260910-8","./race-carte-official-payouts.js?v=20260911-1","./ai-safe.js?v=20261206-1","./general-grade-theme.js?v=20260908-1","./air-outcome-experience.js?v=20261208-6","./record-unified-layout-v2.js?v=20260909-5","./record-mobile-layout-fix.js?v=20260908-2","./race-carte-live-state-fix.js?v=20260908-3","./race-carte-manual-refresh.js?v=20260909-3","./manifest.webmanifest","./icon.svg","./mamoru-hero.webp",
   "./mamokamo.js?v=20260823-4","./behavior-pattern-profile.js?v=20260828-3","./behavior-science.js?v=20260829-2","./assets/mamokamo-ai-v5.png?v=20260822-5",
@@ -88,9 +88,9 @@ function withLiveVenueLoader(response){
       html=html.replace("</head>",'<link rel="stylesheet" href="race-fact-summary.css?v=20261001-1"></head>');
     }
     if(html.includes("air-bet-review-compact.css")) {
-      html=html.replace(/air-bet-review-compact\.css\?v=[^"']+/g,"air-bet-review-compact.css?v=20261208-6");
+      html=html.replace(/air-bet-review-compact\.css\?v=[^"']+/g,"air-bet-review-compact.css?v=20261208-7");
     } else {
-      html=html.replace("</head>",'<link rel="stylesheet" href="air-bet-review-compact.css?v=20261208-6"></head>');
+      html=html.replace("</head>",'<link rel="stylesheet" href="air-bet-review-compact.css?v=20261208-7"></head>');
     }
     if(!html.includes("venue-live-priority.js")) html=html.replace("</body>",'<script src="venue-live-priority.js?v=20261208-2"></script></body>');
     else html=html.replace(/venue-live-priority\.js\?v=[^"']+/g,"venue-live-priority.js?v=20261208-2");
