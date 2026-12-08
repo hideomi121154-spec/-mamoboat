@@ -43,12 +43,12 @@ assert.match(css, /\.mamo-self-check/, "canonical review stylesheet must own SEL
 
 for (const asset of [
   "app.js?v=20261208-6",
-  "bet-review-flow.js?v=20261208-9",
-  "air-bet-review-compact.css?v=20261208-9",
+  "bet-review-flow.js?v=20261208-10",
+  "air-bet-review-compact.css?v=20261208-10",
 ]) {
   assert.ok(html.includes(asset), `index must load ${asset}`);
   assert.ok(sw.includes(asset), `service worker must deliver ${asset}`);
 }
-assert.match(sw, /mamoboat-v557-self-check-field-notebook-dev/, "PWA cache namespace must be bumped");
+assert.match(sw, /mamoboat-v558-self-check-waterline-dev/, "PWA cache namespace must be bumped");
 
 console.log("SELF CHECK Phase 1 ownership and PWA delivery contract: OK");
