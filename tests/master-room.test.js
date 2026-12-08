@@ -26,9 +26,9 @@ assert.match(userIndex, /id="nav-analysis"/);
 assert.doesNotMatch(userIndex, /新聞の発行設定/);
 assert.doesNotMatch(userIndex, /mamoValueEditorialSlot/);
 
-assert.match(js, /kpiCard\("利用ID"/);
-assert.match(js, /o\.unclassifiedDevices/);
-assert.match(html, /利用ID別サマリー/);
-assert.match(html, /未分類端末も含み/);
+assert.match(js, /kpiCard\("プレイヤーID"/);
+assert.doesNotMatch(js, /未分類 \$\{fmt\(o\.unclassifiedDevices\)/);
+assert.match(html, /プレイヤー別サマリー/);
+assert.doesNotMatch(html, /未分類端末/);
 
 console.log("MASTER ROOM security smoke test OK");
