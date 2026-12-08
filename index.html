@@ -149,7 +149,7 @@
           <div class="safety-title"><span>PRIVATE / UNOFFICIAL</span><h2>現金の移動は一切ありません</h2></div>
           <p>BOAT RACE公式のサービスではありません。Bメダルは換金・購入・入出金・譲渡できません。</p>
           <div id="syncStats" class="sync-detail">同期状態を確認中…</div>
-          <label class="check"><input id="basicStatsSetting" type="checkbox" onchange="setBasicStatsChoice(this.checked)"><span><b>基本利用統計に協力する</b><small>端末ID・利用日・AIR BET実行のみ。いつでもOFFにできます。</small></span></label>
+          <label class="check"><input id="basicStatsSetting" type="checkbox" onchange="setBasicStatsChoice(this.checked)"><span><b>基本利用統計に協力する（任意）</b><small>サービス改善のため、端末ID・利用日・AIR BET実行の有無を送信します。氏名・金額・買い目は送信しません。初期設定はOFFで、いつでも変更できます。</small></span></label>
           <div class="action-stack">
             <button class="btn primary full" onclick="reloadData(this)">最新情報に更新</button>
             <button class="btn secondary full" onclick="exportData()">記録をJSONで書き出す</button>
@@ -189,7 +189,6 @@
         <div class="onboard-copy"><span class="kicker">FINAL CHECK</span><h1>これは現金ではなく、<br><em>Bメダルです。</em></h1><p>初回残高は100,000Bです。任意追加・自動復活・換金はできません。AIR BETで減り、的中時は公式確定払戻と同額のBが加算されます。返還時は対象Bだけ戻り、記録は原則この端末内に保存されます。</p></div>
         <label class="check"><input id="age" type="checkbox" onchange="checkStart()"><span><b>私は20歳以上です</b><small>成人向けの自己管理ツールとして利用します</small></span></label>
         <label class="check"><input id="value" type="checkbox" onchange="checkStart()"><span><b>Bメダルに金銭的価値がないことを理解しました</b><small>換金・購入・入出金・譲渡はできません</small></span></label>
-        <label class="check"><input id="basicStatsOnboard" type="checkbox"><span><b>基本利用統計に協力する（任意）</b><small>端末ID・利用日・AIR BET実行のみ。金額・買い目・氏名は送信しません。</small></span></label>
         <label class="check"><input id="pilotConsentOnboard" type="checkbox"><span><b>匿名の利用状況を送信する（任意）</b><small>氏名・メール・自由記述は送信せず、画面遷移やAIR BETの利用状況だけを改善に使います</small></span></label>
         <div class="onboard-actions"><button class="btn ghost" onclick="onboardBack()">← 戻る</button><button id="startBtn" class="btn coral-btn" disabled onclick="startApp()">航海を始める</button></div>
       </div>
@@ -200,7 +199,7 @@
   <div id="modalBg" class="modal-bg" onclick="bgClose(event)"><div id="modal" class="modal"></div></div>
   <script src="core.js?v=401"></script>
   <script src="pilot-config.js?v=20260930-2"></script>
-  <script src="app.js?v=20261208-3"></script>
+  <script src="app.js?v=20261208-4"></script>
   <script src="cast-ui.js?v=20260827-3"></script>
 </body>
 </html>

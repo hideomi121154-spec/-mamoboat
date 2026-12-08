@@ -32,3 +32,15 @@ assert.match(priority, /updateCoreLabels\(rail, null, null, null\)/);
 assert.match(priority, /Number\(list\.dataset\.offCount\)/);
 
 console.log("today dataset stale-cache fallback regression OK");
+
+// Basic statistics must never interrupt startup or silently opt users in.
+for (const relative of ["app.js", "dev/app.js"]) {
+  const source = fs.readFileSync(path.join(__dirname, "..", relative), "utf8");
+  assert.doesNotMatch(source, /window\.confirm\("基本利用統計/);
+  assert.match(source, /function initializeBasicStats\(\)/);
+  assert.match(source, /basicStatsChoice\(\) !== "yes" \|\| !collectorReady\(\)/);
+}
+for (const html of [rootIndex, devIndex]) {
+  assert.doesNotMatch(html, /id="basicStatsOnboard"/);
+  assert.match(html, /id="basicStatsSetting"/);
+}

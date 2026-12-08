@@ -636,7 +636,7 @@
   }
   function syncBasicStatsControls() {
     const enabled = basicStatsChoice() === "yes";
-    for (const id of ["basicStatsOnboard","basicStatsSetting"]) {
+    for (const id of ["basicStatsSetting"]) {
       const el = document.getElementById(id);
       if (el) el.checked = enabled;
     }
@@ -666,12 +666,10 @@
     syncBasicStatsControls();
     if (enabled) reportBasicPresence();
   };
-  function offerBasicStatsChoice() {
+  function initializeBasicStats() {
+    // No startup prompt. Unset consent remains opt-out; only a prior explicit
+    // opt-in or a new choice in Settings enables basic player statistics.
     syncBasicStatsControls();
-    if (basicStatsChoice() === null && S.accepted && !S.pilot.consent) {
-      // Existing users must explicitly choose; declining never blocks play.
-      window.setBasicStatsChoice(window.confirm("基本利用統計に協力しますか？\n端末ID・利用日・AIR BET実行の有無だけを送信します。氏名・金額・買い目・画面履歴は送信しません。キャンセルしても遊べます。設定からいつでも変更できます。"));
-    }
     reportBasicPresence();
   }
 
@@ -1414,8 +1412,6 @@
     const shouldReturnHome = airBetOnboarding;
     airBetOnboarding = false;
     S.accepted = true;
-    const basicConsent = $("basicStatsOnboard");
-    if (basicConsent) window.setBasicStatsChoice(basicConsent.checked);
     const consent = $("pilotConsentOnboard");
     if (consent) S.pilot.consent = consent.checked === true;
     trackEvent("onboarding_completed", {
@@ -3800,7 +3796,7 @@ B的中: ${stats.virtualHits}件
     ...window.MAMO_ATTRIBUTION,
   });
   renderAll();
-  setTimeout(offerBasicStatsChoice, 500);
+  setTimeout(initializeBasicStats, 500);
   loadOfficialData().finally(() => autoRefreshPendingResults());
   setInterval(() => {
     if (!document.hidden) {
