@@ -31,4 +31,16 @@ assert.doesNotMatch(js, /未分類 \$\{fmt\(o\.unclassifiedDevices\)/);
 assert.match(html, /プレイヤー別サマリー/);
 assert.doesNotMatch(html, /未分類端末/);
 
-console.log("MASTER ROOM security smoke test OK");
+assert.match(js, /data\.basicStats/);
+assert.match(js, /b\.active30d/);
+for (const prefix of ["", "dev/"]) {
+  const app = fs.readFileSync(path.join(root, prefix + "app.js"), "utf8");
+  const page = fs.readFileSync(path.join(root, prefix + "index.html"), "utf8");
+  assert.match(app, /basicStatsChoice\(\) !== "yes"/);
+  assert.match(app, /basic_player_events/);
+  assert.match(app, /participant_id:event\.participant_id, event_name:event\.event_name/);
+  assert.match(app, /if \(!S\.pilot\.consent\)/);
+  assert.match(page, /id="basicStatsOnboard" type="checkbox"/);
+  assert.match(page, /id="basicStatsSetting"/);
+}
+console.log("MASTER ROOM security and basic statistics smoke test OK");
