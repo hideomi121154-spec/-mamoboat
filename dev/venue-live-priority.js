@@ -94,7 +94,8 @@
       const race = original.match(/(?:次|NEXT)\s*(\d+)R/i)?.[1] || original.match(/(\d+)R/)?.[1] || "—";
       const time = original.match(/(\d{1,2}:\d{2})/)?.[1] || "—";
       const close = closeTimestamp(card);
-      const remainingMinutes = Number.isFinite(close) ? Math.ceil((close - Date.now()) / 60000) : Infinity;
+      if (!Number.isFinite(close) || close <= Date.now()) return { live:false, close:Infinity };
+      const remainingMinutes = Math.ceil((close - Date.now()) / 60000);
       const urgent = remainingMinutes > 0 && remainingMinutes <= 10;
       card.classList.add("mamo-live-open");
       if (urgent) card.classList.add("mamo-live-urgent");
@@ -121,11 +122,12 @@
     const active = rail.querySelector('[data-filter="active"]');
     const all = rail.querySelector('[data-filter="all"]');
     const off = rail.querySelector('[data-filter="off"]');
-    if (active) active.textContent = `本日開催 ${activeCount}場`;
+    const countLabel = value => value == null ? "—" : `${value}場`;
+    if (active) active.textContent = `本日開催 ${countLabel(activeCount)}`;
     if (all) all.textContent = "全24場";
-    if (off) off.textContent = `本日なし ${offCount}場`;
+    if (off) off.textContent = `本日なし ${countLabel(offCount)}`;
     const live = ensureFilter(rail);
-    live.textContent = `受付中 ${liveCount}場`;
+    live.textContent = `受付中 ${countLabel(liveCount)}`;
     live.classList.toggle("active", liveOnly);
     if (liveOnly) rail.querySelectorAll('[data-filter]').forEach(button => button.classList.remove("active"));
   }
@@ -139,7 +141,9 @@
       guide.className = "mamo-live-guide";
       list.before(guide);
     }
-    guide.innerHTML = `<div><b>● 今、AIR BETできるレース場</b><small>受付中は締切が近い順に表示しています</small></div><strong>${liveCount}場</strong>`;
+    guide.innerHTML = liveCount == null
+      ? '<div><b>開催情報を確認中</b><small>本日のデータが取得できるまで件数は未確定です</small></div><strong>—</strong>'
+      : `<div><b>● 今、AIR BETできるレース場</b><small>受付中は締切が近い順に表示しています</small></div><strong>${liveCount}場</strong>`;
   }
 
   function enhance() {
@@ -149,6 +153,12 @@
     const rail = screen?.querySelector(".filter-rail");
     if (!screen || !list || !rail) return;
 
+    list.querySelector(".mamo-live-empty")?.remove();
+    if (list.dataset.scheduleState !== "ready") {
+      updateCoreLabels(rail, null, null, null);
+      ensureGuide(list, null);
+      return;
+    }
     const cards = [...list.querySelectorAll(".venue-card.compact")];
     const rows = cards.map(card => ({ card, ...enhanceCard(card) }));
     const liveRows = rows.filter(row => row.live).sort((a,b) => a.close - b.close);
@@ -166,8 +176,19 @@
       [...liveRows, ...endedRows, ...offRows].forEach(row => list.appendChild(row.card));
     }
 
-    updateCoreLabels(rail, liveRows.length, activeCount, offRows.length);
-    ensureGuide(list, liveRows.length);
+    // Counts come from the full validated dataset, not the currently filtered DOM.
+    const totalLive = Number(list.dataset.liveCount);
+    const totalActive = Number(list.dataset.activeCount);
+    const totalOff = Number(list.dataset.offCount);
+    updateCoreLabels(rail, totalLive, totalActive, totalOff);
+    ensureGuide(list, totalLive);
+    if (liveOnly && !liveRows.length && cards.length) {
+      const empty = document.createElement("div");
+      empty.className = "card muted mamo-live-empty";
+      empty.style.gridColumn = "1/-1";
+      empty.textContent = "現在受付中のレース場はありません。本日開催の一覧で開催状況を確認できます。";
+      list.appendChild(empty);
+    }
   }
 
   function installEvents() {

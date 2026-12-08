@@ -15,9 +15,20 @@ const rootIndex = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf
 const devIndex = fs.readFileSync(path.join(__dirname, "..", "dev", "index.html"), "utf8");
 const devSw = fs.readFileSync(path.join(__dirname, "..", "dev", "sw.js"), "utf8");
 
-assert.match(rootIndex, /app\.js\?v=20261006-1/);
-assert.match(devIndex, /app\.js\?v=20261006-1/);
-assert.match(devSw, /mamoboat-v546-today-dataset-fallback-dev/);
-assert.match(devSw, /app\.js\?v=20261006-1/);
+const appVersion = devIndex.match(/app\.js\?v=(\d{8}-\d+)/)?.[1];
+assert.ok(appVersion, "dev app must be versioned");
+assert.ok(rootIndex.includes("app.js?v=" + appVersion));
+assert.ok(devSw.includes("app.js?v=" + appVersion));
+assert.match(devSw, /const CACHE = "mamoboat-v\d+[^"]*-dev"/);
+for (const relative of ["app.js", "dev/app.js"]) {
+  const source = fs.readFileSync(path.join(__dirname, "..", relative), "utf8");
+  assert.match(source, /container\.dataset\.scheduleState = state/);
+  assert.match(source, /開催状況は未確認です/);
+  assert.match(source, /container\.dataset\.offCount = fresh/);
+}
+const priority = fs.readFileSync(path.join(__dirname, "..", "dev", "venue-live-priority.js"), "utf8");
+assert.match(priority, /list\.dataset\.scheduleState !== "ready"/);
+assert.match(priority, /updateCoreLabels\(rail, null, null, null\)/);
+assert.match(priority, /Number\(list\.dataset\.offCount\)/);
 
 console.log("today dataset stale-cache fallback regression OK");

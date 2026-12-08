@@ -1600,14 +1600,26 @@
     document.querySelectorAll(".filter[data-filter]").forEach(
       (button) => button.classList.toggle("active", button.dataset.filter === S.filter)
     );
-    const list = S.filter === "active"
-      ? DATA.venues.filter((item) => item.active)
-      : S.filter === "off"
-        ? DATA.venues.filter((item) => !item.active)
+    const container = $("venueList");
+    const fresh = isFresh();
+    const state = fresh ? "ready" : lastLoadAt ? "unavailable" : "loading";
+    const active = fresh ? DATA.venues.filter((item) => item.active) : [];
+    container.dataset.scheduleState = state;
+    container.dataset.activeCount = fresh ? String(active.length) : "";
+    container.dataset.offCount = fresh ? String(DATA.venues.length - active.length) : "";
+    container.dataset.liveCount = fresh ? String(active.filter((item) => !!venueProgress(item).next).length) : "";
+    if (!fresh) {
+      $("dataDate").textContent = C.jstDate();
+      container.innerHTML = `<div class="card muted" style="grid-column:1/-1"><b>${state === "loading" ? "本日の開催データを取得中" : "本日の開催データが未反映です"}</b><p>開催状況は未確認です。開催なしという意味ではありません。</p><button class="btn secondary full" onclick="reloadData(this)">最新情報に更新</button></div>`;
+    } else {
+      const list = S.filter === "active" ? active
+        : S.filter === "off" ? DATA.venues.filter((item) => !item.active)
         : DATA.venues;
-    $("venueList").innerHTML = list.length
-      ? list.map((item) => vcard(item, true)).join("")
-      : '<div class="card muted">該当する開催場はありません。</div>';
+      container.innerHTML = list.length
+        ? list.map((item) => vcard(item, true)).join("")
+        : '<div class="card muted" style="grid-column:1/-1">該当する開催場はありません。</div>';
+    }
+    window.MAMO_VENUE_LIVE_PRIORITY?.refresh();
   }
 
   window.openVenue = (code) => {
