@@ -81,4 +81,9 @@ const pilot = fs.readFileSync(path.join(root, "dev", "pilot-config.js"), "utf8")
 assert.match(pilot, /record-unified-layout-v2\.js\?v=20260909-4/);
 assert.match(pilot, /record-mobile-layout-fix\.js\?v=20260908-2/);
 
+const self = view.cardHtml({...record,selfCheckVersion:1,selfConfidence:4,selfBasis:"motor",selfFocusBoat:2,selfStakeFeeling:"appropriate",selfRealSameAmount:"no"},0);
+for(const label of ["レース前の自分","4 / 5","モーター","2号艇","適切","NO","公式結果反映済"]) assert.ok(self.includes(label),label);
+assert.doesNotMatch(self,/公式結果待ち/);
+assert.match(html,/事前の自己記録が保存されていません/);
+assert.match(view.cardHtml({...record,settled:false,status:"pending"},0),/公式結果待ち/);
 console.log("record card UI tests passed");
