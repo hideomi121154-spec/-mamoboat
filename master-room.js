@@ -98,7 +98,7 @@
   function renderOverview(data) {
     const o = data.overview || {};
     $("kpis").innerHTML = [
-      kpiCard("テスターID", `${fmt(o.participants)}件`, `今日 ${fmt(o.activeToday)} / 7日 ${fmt(o.active7d)}`),
+      kpiCard("利用ID", `${fmt(o.participants)}件`, `今日 ${fmt(o.activeToday)} / 7日 ${fmt(o.active7d)} / 未分類 ${fmt(o.unclassifiedDevices)}`),
       kpiCard("AIR BET到達", pct(o.betConversion), `${fmt(o.betParticipants)} ID`),
       kpiCard("継続利用", pct(o.repeatRate), `${fmt(o.repeatParticipants)} ID`),
       kpiCard("AIR BET", `${fmt(o.virtualBets)}回`, `レース閲覧 ${fmt(o.raceOpens)}回`),
@@ -244,7 +244,7 @@
 
     archive.innerHTML = [
       editorialCard("01 / MAMO VALUE", "仮想置換額", yen(overview.intendedYen), `${fmt(overview.stakeB)}Bで置換 / 直近${days}日`),
-      editorialCard("02 / CURRENT RECORD", "現在の記録", `${fmt(overview.virtualBets)}回`, `AIR BET / テスター ${fmt(overview.participants)} ID`),
+      editorialCard("02 / CURRENT RECORD", "現在の記録", `${fmt(overview.virtualBets)}回`, `AIR BET / 利用ID ${fmt(overview.participants)} ID`),
       editorialCard("03 / BEHAVIOR", "行動パターン", `${fmt(behaviorEvents.length)}件`, "直近ログ内の行動分析イベント。総件数ではありません。"),
       editorialCard("04 / PRESS", "あなた専用の新聞", `${fmt(feedbackCount)}件`, "直近ログ内の反応。旧設計は「事実 → 傾向 → 問い」。"),
       editorialCard("05 / PLAN", "旧購読プラン", `${fmt(planTotal)}件`, "FREE / BRONZE / SILVER / GOLD の選択集計。PILOT時の設計保管。"),
@@ -309,7 +309,7 @@
 
   function renderParticipants(data) {
     const rows = data.participants || [];
-    $("participantsBody").innerHTML = rows.length ? rows.map(p => `<tr data-participant="${esc(p.participantId)}"><td>${esc(p.displayId)}</td><td>${esc(dateTime(p.lastSeen))}</td><td>${fmt(p.sessions)}</td><td>${fmt(p.opens)}</td><td>${fmt(p.races)}</td><td>${fmt(p.bets)}</td><td>${yen(p.intendedYen)}</td><td>${p.avgUrge == null ? "—" : esc(`${p.avgUrge}/10`)}</td><td>${fmt(p.reviews)}</td><td>${planTag(p.latestPlan)}</td></tr>`).join("") : `<tr><td colspan="10" class="empty">テスターデータがありません。</td></tr>`;
+    $("participantsBody").innerHTML = rows.length ? rows.map(p => `<tr data-participant="${esc(p.participantId)}"><td>${esc(p.displayId)}</td><td>${esc(dateTime(p.lastSeen))}</td><td>${fmt(p.sessions)}</td><td>${fmt(p.opens)}</td><td>${fmt(p.races)}</td><td>${fmt(p.bets)}</td><td>${yen(p.intendedYen)}</td><td>${p.avgUrge == null ? "—" : esc(`${p.avgUrge}/10`)}</td><td>${fmt(p.reviews)}</td><td>${planTag(p.latestPlan)}</td></tr>`).join("") : `<tr><td colspan="10" class="empty">利用データがありません。</td></tr>`;
     $("participantsBody").querySelectorAll("tr[data-participant]").forEach(row => row.addEventListener("click", () => showParticipant(row.dataset.participant)));
   }
 
@@ -337,7 +337,7 @@
     state.selectedParticipant = participantId;
     const related = (state.data?.recentEvents || []).filter(e => e.participantId === participantId).slice(0, 12);
     const detail = $("participantDetail");
-    detail.innerHTML = `<button class="close-detail" id="closeParticipant" type="button">閉じる</button><small>TESTER DETAIL</small><h3>${esc(p.displayId)}</h3><div class="pd-grid"><div><span>初回</span><b>${esc(dateTime(p.firstSeen))}</b></div><div><span>最終</span><b>${esc(dateTime(p.lastSeen))}</b></div><div><span>セッション</span><b>${fmt(p.sessions)}</b></div><div><span>AIR BET</span><b>${fmt(p.bets)}回</b></div><div><span>予定現金</span><b>${yen(p.intendedYen)}</b></div><div><span>平均衝動</span><b>${p.avgUrge == null ? "—" : esc(`${p.avgUrge}/10`)}</b></div><div><span>レビュー</span><b>${fmt(p.reviews)}</b></div><div><span>最新画面</span><b>${esc(p.latestScreen || "—")}</b></div><div><span>最新プラン</span><b>${esc(p.latestPlan || "—")}</b></div></div>${financeDetailHtml(participantId)}${related.length ? `<div style="margin-top:11px;font-size:9px;color:#a9bac4">直近：${related.map(e => `${esc(dateTime(e.occurredAt))} ${esc(eventLabel(e.eventName))}`).join(" / ")}</div>` : ""}`;
+    detail.innerHTML = `<button class="close-detail" id="closeParticipant" type="button">閉じる</button><small>PARTICIPANT DETAIL</small><h3>${esc(p.displayId)}</h3><div class="pd-grid"><div><span>初回</span><b>${esc(dateTime(p.firstSeen))}</b></div><div><span>最終</span><b>${esc(dateTime(p.lastSeen))}</b></div><div><span>セッション</span><b>${fmt(p.sessions)}</b></div><div><span>AIR BET</span><b>${fmt(p.bets)}回</b></div><div><span>予定現金</span><b>${yen(p.intendedYen)}</b></div><div><span>平均衝動</span><b>${p.avgUrge == null ? "—" : esc(`${p.avgUrge}/10`)}</b></div><div><span>レビュー</span><b>${fmt(p.reviews)}</b></div><div><span>最新画面</span><b>${esc(p.latestScreen || "—")}</b></div><div><span>最新プラン</span><b>${esc(p.latestPlan || "—")}</b></div></div>${financeDetailHtml(participantId)}${related.length ? `<div style="margin-top:11px;font-size:9px;color:#a9bac4">直近：${related.map(e => `${esc(dateTime(e.occurredAt))} ${esc(eventLabel(e.eventName))}`).join(" / ")}</div>` : ""}`;
     detail.classList.remove("hidden");
     $("closeParticipant").onclick = () => { detail.classList.add("hidden"); state.selectedParticipant = null; };
   }
