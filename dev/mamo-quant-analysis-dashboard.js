@@ -317,15 +317,50 @@
     return slide;
   }
 
+  function buildResilienceChart(balance, sim) {
+    const wrapper = el("div", "mamo-capital-chart");
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 320 174");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "同額の仮想投票で連敗した場合の残高の変化");
+    const points = [{losses:0,remaining:Math.max(0,balance)}, ...sim.stress];
+    const maxLosses = Math.max(1,...points.map(p=>p.losses));
+    const x = n => 48 + n/maxLosses*256;
+    const y = n => 12 + (1 - (balance > 0 ? Math.max(0,Math.min(1,n/balance)) : 0))*122;
+    const draw = (tag, attrs, text) => {
+      const n = document.createElementNS(ns,tag);
+      for(const [key,val] of Object.entries(attrs)) n.setAttribute(key,String(val));
+      if(text != null) n.textContent = text;
+      svg.appendChild(n);
+    };
+    [1,.5,0].forEach(ratio=>{
+      const py=12+(1-ratio)*122;
+      draw("line",{x1:48,x2:304,y1:py,y2:py,class:"mamo-capital-gridline"});
+      draw("text",{x:43,y:py+4,"text-anchor":"end",class:"mamo-capital-chart-label"}, Math.round(balance*ratio/1000)+"k");
+    });
+    const coords=points.map(p=>[x(p.losses),y(p.remaining)]);
+    draw("polygon",{points:[[48,134],...coords,[304,134]].map(p=>p.join(",")).join(" "),class:"mamo-capital-chart-fill"});
+    draw("polyline",{points:coords.map(p=>p.join(",")).join(" "),class:"mamo-capital-chart-line"});
+    points.forEach(p=>{
+      draw("circle",{cx:x(p.losses),cy:y(p.remaining),r:3.5,class:"mamo-capital-chart-point"});
+      draw("text",{x:x(p.losses),y:152,"text-anchor":"middle",class:"mamo-capital-chart-label"},p.losses+"回");
+    });
+    wrapper.append(svg,el("p","mamo-capital-chart-caption","仮想投票・同じ金額で全損が続くと仮定"));
+    return wrapper;
+  }
+
   function updateSimulatorResult(container, apis, snapshot, goal, stake) {
     const result = container.querySelector("[data-analysis-sim-result]");
     if (!result) return;
     const sim = apis.capital.simulateBet(snapshot.coins, goal, stake);
-    result.replaceChildren(
-      metricCard("仮の1回BET", formatB(sim.stake), "is-blue"),
-      metricCard("現在残高比", formatPercent(sim.balanceRate)),
-      metricCard("設定目標B比", formatPercent(sim.goalRate))
-    );
+    result.replaceChildren(buildResilienceChart(snapshot.coins, sim));
+    const detail = el("details", "mamo-capital-detail");
+    detail.append(el("summary", "", "投票額の比率を見る"));
+    const ratios = el("div", "mamo-analysis-metric-grid");
+    ratios.append(metricCard("現在の残高に占める割合", formatPercent(sim.balanceRate)), metricCard("設定目標Bに占める割合", formatPercent(sim.goalRate)));
+    detail.appendChild(ratios);
+    result.appendChild(detail);
 
     const list = el("div", "mamo-analysis-stress-list");
     sim.stress.forEach((scenario) => {
@@ -343,21 +378,26 @@
   function buildCapitalSlide(apis, snapshot) {
     const slide = el("article", "mamo-analysis-slide");
     slide.dataset.analysisDashboardSlide = "2";
-    slide.appendChild(sectionTitle("③ 資金の耐久力", "今のBET額で連敗した場合の影響を確認します。"));
+    slide.classList.add("mamo-analysis-capital-slide");
+    slide.appendChild(sectionTitle("③ 資金の耐久力", "負けが続いた場合、Bメダルはどのくらい残る？"));
+    const balance = el("div", "mamo-capital-balance");
+    balance.append(el("span", "", "現在のBメダル残高"), el("strong", "", formatB(snapshot.coins)));
+    slide.appendChild(balance);
 
     const risk = apis.risk.calculate(snapshot);
     const goal = apis.capital.readGoal(root.localStorage);
     const capital = apis.capital.calculate(snapshot, goal);
     const grid = el("div", "mamo-analysis-metric-grid");
     grid.append(
-      metricCard("平均BETの残高比", formatPercent(risk.averageStakeBalanceRate), "is-blue", risk.averageStake > 0 ? `平均 ${formatB(risk.averageStake)}` : ""),
+      metricCard("普段の投票額", formatB(risk.averageStake), "is-blue", `現在残高の ${formatPercent(risk.averageStakeBalanceRate)}`),
       metricCard("最大連敗", `${risk.maxLosingStreak}回`, "is-orange"),
-      metricCard("これまで一番大きく資金が減った幅", formatB(risk.maxDrawdown), "is-red", "最大DDを初心者向けに言い換え"),
+      metricCard("過去最大の残高減少幅", formatB(risk.maxDrawdown), "is-red"),
       metricCard("最大1回損失", formatB(risk.largestSingleLoss), "is-red")
     );
     slide.appendChild(grid);
 
-    slide.appendChild(sectionTitle("連敗シミュレーション", "未来予測ではなく、同じBET額で負け続けた場合の単純計算です。"));
+    const averageDetail = el("details", "mamo-capital-detail");
+    averageDetail.append(el("summary", "", "普段の投票額での連敗シミュレーション"));
     const currentStress = el("div", "mamo-analysis-stress-list");
     capital.stress.forEach((scenario) => {
       const row = el("div", "mamo-analysis-stress-row");
@@ -368,10 +408,11 @@
       );
       currentStress.appendChild(row);
     });
-    slide.appendChild(currentStress);
+    averageDetail.appendChild(currentStress);
+    slide.appendChild(averageDetail);
 
     const simulator = el("section", "mamo-analysis-simulator");
-    simulator.appendChild(sectionTitle("仮BETでシミュレーション", "スライダーを動かして資金への影響だけ比較できます。"));
+    simulator.appendChild(sectionTitle("連敗シミュレーション", "仮の1回の投票額を動かして、残るBメダルを確認。"));
     const max = Math.max(100, Math.floor(Math.max(0, snapshot.coins) / 100) * 100);
     const initial = apis.capital.normalizeSimBet(capital.averageSettledStake || 100, snapshot.coins) || Math.min(100, max);
     const control = el("div", "mamo-analysis-range-row");
@@ -383,6 +424,7 @@
     range.value = String(initial);
     range.dataset.analysisSimRange = "1";
     range.setAttribute("aria-label", "仮の1回BET");
+    range.disabled = snapshot.coins < 100;
     const value = el("output", "mamo-analysis-range-value", formatB(initial));
     value.dataset.analysisSimValue = "1";
     control.append(range, value);
