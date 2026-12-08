@@ -2625,6 +2625,9 @@
     const selfBasis = String(selfCheckPanel?.querySelector?.('[data-mamo-self-basis="1"]')?.value || "");
     const selfStakeFeeling = String(selfCheckPanel?.querySelector?.('[data-mamo-self-stake-feeling="1"]')?.value || "");
     const selfRealSameAmount = String(selfCheckPanel?.dataset?.realSameAmount || "");
+    const emotionRaw = String(selfCheckPanel?.dataset?.emotion || "");
+    const selfEmotion = ["calm","joy","confident","impatient","frustrated","anxious"].includes(emotionRaw) ? emotionRaw : null;
+    const selfStakeReference = selfCheckPanel?.dataset?.stakeReference === "usual" ? "usual" : "absolute";
     const selfFocusBoatRaw = Number(selfCheckPanel?.dataset?.focusBoat || 0);
     const selfFocusBoat = Number.isInteger(selfFocusBoatRaw) && selfFocusBoatRaw >= 1 && selfFocusBoatRaw <= 6 ? selfFocusBoatRaw : null;
     const selfCheckComplete = Number.isInteger(selfConfidence)
@@ -2683,6 +2686,8 @@
       selfFocusBoat,
       selfStakeFeeling,
       selfRealSameAmount,
+      selfEmotion,
+      selfStakeReference,
       status: "pending",
       settled: false,
       payoutStatus: "pending",
@@ -2743,6 +2748,8 @@
       self_focus_boat: record.selfFocusBoat,
       self_stake_feeling: record.selfStakeFeeling,
       self_real_same_amount: record.selfRealSameAmount,
+      self_emotion: record.selfEmotion,
+      self_stake_reference: record.selfStakeReference,
       reward_challenge: record.rewardChallenge,
       seconds_to_close: record.closeTime
         ? Math.max(0, Math.round((new Date(record.closeTime).getTime() - Date.now()) / 1000))

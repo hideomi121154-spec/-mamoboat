@@ -42,9 +42,9 @@ assert.doesNotMatch(review, /SELF_CHECK_STORE_KEY|pre_bet_self_check_recorded|fi
 assert.match(css, /\.mamo-self-check/, "canonical review stylesheet must own SELF CHECK styling");
 
 for (const asset of [
-  "app.js?v=20260929-2",
-  "bet-review-flow.js?v=20260928-2",
-  "air-bet-review-compact.css?v=20260928-2",
+  "app.js?v=20261208-6",
+  "bet-review-flow.js?v=20261208-6",
+  "air-bet-review-compact.css?v=20261208-6",
 ]) {
   assert.ok(html.includes(asset), `index must load ${asset}`);
   assert.ok(sw.includes(asset), `service worker must deliver ${asset}`);

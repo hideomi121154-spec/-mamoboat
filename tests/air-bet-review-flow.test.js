@@ -278,6 +278,8 @@ function cloneInto(window, value) {
     assert.equal(finalConfirm.disabled, true, "SELF CHECK must be complete before final AIR BET confirmation");
 
     click('[data-mamo-self-confidence="4"]');
+    click('[data-mamo-self-emotion="calm"]');
+    assert.equal(window.document.querySelector('[data-mamo-self-emotion="calm"]').getAttribute("aria-pressed"),"true");
     const basis = window.document.querySelector('[data-mamo-self-basis="1"]');
     basis.value = "motor";
     basis.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -297,6 +299,8 @@ function cloneInto(window, value) {
     assert.equal(saved.records[0].selfBasis, "motor");
     assert.equal(saved.records[0].selfStakeFeeling, "appropriate");
     assert.equal(saved.records[0].selfRealSameAmount, "no");
+    assert.equal(saved.records[0].selfEmotion, "calm");
+    assert.equal(saved.records[0].selfStakeReference, "usual");
     assert.equal(status().count, 0, "confirmed draft must be reset");
 
     // This fixture does not load the independent quantitative-analysis shell,

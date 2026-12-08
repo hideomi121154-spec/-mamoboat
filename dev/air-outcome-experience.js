@@ -185,13 +185,16 @@
   function selfCheckHtml(r){
     const basisLabels = {racer:"選手",motor:"モーター",exhibition:"展示",odds:"オッズ",start:"スタート",intuition:"直感",other:"その他"};
     const stakeLabels = {very_low:"かなり少ない",low:"少ない",appropriate:"適切",high:"多い",very_high:"かなり多い"};
+    const emotions = {calm:"冷静",joy:"楽しい",confident:"自信がある",impatient:"焦り",frustrated:"悔しい",anxious:"不安"};
+    if(r.selfStakeReference === "usual") Object.assign(stakeLabels,{very_low:"かなり少ない",low:"少なめ",appropriate:"いつも通り",high:"多め",very_high:"かなり多い"});
     const confidence = Number(r.selfConfidence);
     const boat = Number(r.selfFocusBoat);
     const rows = [
+      ["気分", Object.hasOwn(emotions,r.selfEmotion) ? emotions[r.selfEmotion] : "未記録"],
       ["自信度", Number.isInteger(confidence) && confidence >= 1 && confidence <= 5 ? confidence + " / 5" : "未記録"],
       ["予想の主な根拠", Object.hasOwn(basisLabels,r.selfBasis) ? basisLabels[r.selfBasis] : "未記録"],
       ["特に評価した艇", Number.isInteger(boat) && boat >= 1 && boat <= 6 ? boat + "号艇" : "未選択"],
-      ["BET額の感覚", Object.hasOwn(stakeLabels,r.selfStakeFeeling) ? stakeLabels[r.selfStakeFeeling] : "未記録"],
+      [r.selfStakeReference === "usual" ? "いつもの金額との比較" : "BET額の感覚", Object.hasOwn(stakeLabels,r.selfStakeFeeling) ? stakeLabels[r.selfStakeFeeling] : "未記録"],
       ["現金でも同じ金額", r.selfRealSameAmount === "yes" ? "YES" : r.selfRealSameAmount === "no" ? "NO" : "未記録"]
     ];
     const saved = Number(r.selfCheckVersion) >= 1 || [r.selfConfidence,r.selfBasis,r.selfStakeFeeling,r.selfRealSameAmount].some(v => v != null && v !== "");

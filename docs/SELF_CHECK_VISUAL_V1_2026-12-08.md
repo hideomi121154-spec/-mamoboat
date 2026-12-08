@@ -1,0 +1,5 @@
+# SELF CHECK Visual v1 (2026-12-08)
+
+Development entry only. Existing four required answers and optional focus boat remain. Six character emotions are optional and saved on the same record and existing virtual_bet_placed event. Amount comparison now explicitly references usual personal amount; selfStakeReference distinguishes it from previous absolute/appropriateness wording. No positive or negative colors, no bet recommendations, no outcome or frequency rewards. All response choices use the same selected style. Images are a small prototype sprite cropped from the approved mockup. Confidence and amount can be selected by direct taps or range control; neither starts answered. Existing result, settlement, wallet, record ownership and legacy values remain intact.
+
+Regression checks: update existing test fixtures, verify actual iPhone/PWA and offline cache separately. No new psychological diagnostic scores in this release. Future: verify response bias caused by preference for one character, improve image resolution, and validate analytics before using new fields for cross-user comparisons.

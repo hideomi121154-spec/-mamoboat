@@ -183,7 +183,137 @@
         panel.closest('.air-bet-review-shell[data-air-bet-review="1"]')
       ));
     });
+    enhanceVisualSelfCheck(panel, confidence, basis, stake, real, focus);
     return panel;
+  }
+
+  // Keep the existing review controller and canonical fields. These controls
+  // only express the user's answers; they never modify an amount or a bet.
+  function enhanceVisualSelfCheck(panel, confidence, basis, stake, real, focus) {
+    panel.classList.add("mamo-self-visual");
+    panel.dataset.stakeReference = "usual";
+    panel.dataset.emotion = "";
+    const make = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+    const block = (label) => {
+      const node = make("section", "msv-block");
+      node.append(make("small", "msv-eyebrow", label));
+      return node;
+    };
+    const sync = () => syncSelfCheckConfirm(panel.closest('.air-bet-review-shell[data-air-bet-review="1"]'));
+    const confidenceNames = ["自信がない","あまり自信がない","どちらともいえない","自信がある","かなり自信がある"];
+    const confidenceBlock = block("01 / CONFIDENCE");
+    const confidenceTitle = confidence.previousElementSibling;
+    panel.insertBefore(confidenceBlock, confidenceTitle);
+    confidenceBlock.append(confidenceTitle);
+    const gauge = make("div", "msv-gauge");
+    gauge.innerHTML = '<svg viewBox="0 0 300 112" aria-hidden="true"><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#405e79" stroke-width="13" stroke-linecap="round"/><path d="M49 100 A101 101 0 0 1 251 100" fill="none" stroke="#94c5e0" stroke-width="2" stroke-dasharray="2 12" opacity=".8"/><g class="msv-needle" transform="rotate(0 150 100)"><path d="M150 100 L150 23" stroke="#e0edf6" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="100" r="6" fill="#e0edf6"/></g></svg>';
+    const confidenceValue = make("strong","msv-value","未選択");
+    const confidenceRange = make("input","msv-range");
+    confidenceRange.type = "range"; confidenceRange.min = "1"; confidenceRange.max = "5"; confidenceRange.step = "1"; confidenceRange.value = "3";
+    confidenceRange.setAttribute("aria-label","今回の予想への自信度");
+    const updateConfidence = () => {
+      const n = Number(panel.dataset.confidence);
+      const valid = n >= 1 && n <= 5;
+      gauge.querySelector(".msv-needle").setAttribute("transform", "rotate(" + ((valid ? n : 3) - 3) * 42 + " 150 100)");
+      gauge.classList.toggle("msv-unanswered", !valid);
+      confidenceValue.textContent = valid ? confidenceNames[n - 1] : "未選択";
+      confidenceRange.setAttribute("aria-valuetext",valid ? confidenceNames[n-1] : "未選択");
+      if(valid) confidenceRange.value = String(n);
+    };
+    confidence.querySelectorAll("button").forEach(b => b.addEventListener("click",updateConfidence));
+    const chooseConfidence = () => confidence.querySelector('[data-mamo-self-confidence="' + confidenceRange.value + '"]')?.click();
+    confidenceRange.addEventListener("input",chooseConfidence);
+    confidenceRange.addEventListener("change",chooseConfidence);
+    confidenceRange.addEventListener("pointerup",chooseConfidence);
+    confidenceBlock.append(gauge,confidenceValue,confidenceRange,confidence);
+    updateConfidence();
+
+    const emotions = [["calm","冷静"],["joy","楽しい"],["confident","自信がある"],["impatient","焦り"],["frustrated","悔しい"],["anxious","不安"]];
+    const emotionBlock = block("02 / EMOTION · 任意");
+    emotionBlock.append(make("h4","","今の気分は？"));
+    const emotionGrid = make("div","msv-emotions");
+    emotionGrid.setAttribute("role","group"); emotionGrid.setAttribute("aria-label","今の気分（任意）");
+    emotions.forEach(([key,label],i) => {
+      const b = make("button","msv-option msv-emotion"); b.type="button";
+      b.dataset.mamoSelfEmotion=key; b.setAttribute("aria-pressed","false");
+      const face = make("span","msv-face");
+      face.setAttribute("aria-hidden","true");
+      face.style.backgroundPosition = (i % 3) * 50 + "% " + Math.floor(i / 3) * 100 + "%";
+      b.append(face,make("span","",label));
+      b.addEventListener("click",()=>{
+        panel.dataset.emotion=panel.dataset.emotion===key?"":key;
+        emotionGrid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mamoSelfEmotion===panel.dataset.emotion)));
+      });
+      emotionGrid.append(b);
+    });
+    emotionBlock.append(emotionGrid);
+    const skipEmotion = make("button","msv-skip","回答しない"); skipEmotion.type="button";
+    skipEmotion.addEventListener("click",()=>{panel.dataset.emotion="";emotionGrid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));});
+    emotionBlock.append(skipEmotion);
+    panel.insertBefore(emotionBlock,basis);
+
+    // The old selects are kept as the canonical values and remain usable by
+    // existing integrations and regression tests. Visual buttons mirror them.
+    const selectCards = (wrapper, attr, items, cls) => {
+      const select=wrapper.querySelector("select"); select.hidden=true; select.tabIndex=-1; select.setAttribute("aria-hidden","true");
+      const grid=make("div",cls);
+      grid.setAttribute("role","group"); grid.setAttribute("aria-label",wrapper.querySelector("span")?.textContent || "選択");
+      items.forEach(([key,label,symbol])=>{
+        const b=make("button","msv-option"); b.type="button"; b.dataset.msvValue=key; b.setAttribute("aria-pressed","false");
+        if(symbol) b.append(make("span","msv-symbol",symbol));
+        b.append(make("span","",label));
+        b.addEventListener("click",()=>{select.value=key;select.dispatchEvent(new Event("change",{bubbles:true}));});
+        grid.append(b);
+      });
+      const reflect=()=>grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.msvValue===select.value)));
+      select.addEventListener("change",reflect); wrapper.append(grid); reflect();
+      return {select,grid};
+    };
+    const basisBlock=block("03 / DECISION");
+    panel.insertBefore(basisBlock,basis);
+    basisBlock.append(basis);
+    selectCards(basis,"basis",[["racer","選手","♙"],["motor","モーター","⚙"],["exhibition","展示","◇"],["odds","オッズ","▥"],["start","スタート","↗"],["intuition","直感","◎"],["other","その他","…"]],"msv-basis");
+    const focusTitle=focus.previousElementSibling;
+    const focusDetails=make("details","msv-focus");
+    focusDetails.append(make("summary","","注目した艇を記録（任意）"),focusTitle,focus);
+    focusTitle.hidden=true; basisBlock.append(focusDetails);
+
+    const riskBlock=block("04 / AMOUNT");
+    panel.insertBefore(riskBlock,stake); riskBlock.append(stake);
+    stake.querySelector("span").textContent="いつもの自分と比べて、今回の金額は？";
+    const stakeSelect=stake.querySelector("select");
+    stakeSelect.querySelector('option[value="appropriate"]').textContent="いつも通り";
+    const riskItems=[["very_low","かなり少ない"],["low","少なめ"],["appropriate","いつも通り"],["high","多め"],["very_high","かなり多い"]];
+    const river=make("div","msv-river");
+    river.innerHTML='<svg viewBox="0 0 320 85" aria-hidden="true"><rect width="320" height="85" rx="12" fill="#17384d"/><path d="M0 22 Q40 16 80 22 T160 22 T240 22 T320 22 M0 47 Q40 41 80 47 T160 47 T240 47 T320 47 M0 68 Q40 62 80 68 T160 68 T240 68 T320 68" fill="none" stroke="#a8cbdc" opacity=".26"/><g fill="#a8cbdc"><circle cx="30" cy="68" r="2"/><circle cx="95" cy="68" r="2"/><circle cx="160" cy="68" r="2"/><circle cx="225" cy="68" r="2"/><circle cx="290" cy="68" r="2"/></g><g class="msv-boat" transform="translate(160 40)"><path d="M-23 1 L17 1 L27 -8 L20 13 L-18 13 Z" fill="#e7edf3" stroke="#b4c9d8"/><path d="M-18 8 H22 L20 12 H-17 Z" fill="#6196b9"/><path d="M-8 1 L-3 -10 H9 L14 1 Z" fill="#a2bacb"/><path d="M-28 18 Q0 22 28 18" stroke="#c9e2eb" fill="none"/></g></svg>';
+    const riskValue=make("strong","msv-value","未選択");
+    const riskRange=make("input","msv-range");
+    riskRange.type="range";riskRange.min="0";riskRange.max="4";riskRange.step="1";riskRange.value="2";riskRange.setAttribute("aria-label","いつもの自分と比べた今回の金額");
+    stake.append(river,riskValue,riskRange);
+    const risk=selectCards(stake,"stake",riskItems,"msv-amount-options");
+    const updateRisk=()=>{
+      const idx=riskItems.findIndex(([key])=>key===risk.select.value);
+      river.querySelector(".msv-boat").setAttribute("transform","translate("+(30+(idx<0?2:idx)*65)+" 40)");
+      river.classList.toggle("msv-unanswered",idx<0);
+      riskValue.textContent=idx<0?"未選択":riskItems[idx][1];
+      riskRange.setAttribute("aria-valuetext",riskValue.textContent);
+      if(idx>=0)riskRange.value=String(idx);
+    };
+    const chooseRisk=()=>{risk.select.value=riskItems[Number(riskRange.value)][0];risk.select.dispatchEvent(new Event("change",{bubbles:true}));};
+    riskRange.addEventListener("input",chooseRisk);riskRange.addEventListener("change",chooseRisk);riskRange.addEventListener("pointerup",chooseRisk);
+    risk.select.addEventListener("change",updateRisk);updateRisk();
+    riskBlock.append(make("p","msv-note","多い・少ないに正解はありません。今の感覚をそのまま。"));
+    const realBlock=block("05 / REAL");
+    const realTitle=real.previousElementSibling;
+    panel.insertBefore(realBlock,realTitle);realBlock.append(realTitle,real);
+    real.querySelectorAll("button").forEach(b=>{b.textContent=b.dataset.mamoRealSame==="yes"?"同じ金額":"同じではない";});
+    panel.querySelector(".muted").textContent="正解はありません。今の自分に近いものを選んでください。";
+    panel.addEventListener("change",sync);
   }
 
   function racerRows() {
