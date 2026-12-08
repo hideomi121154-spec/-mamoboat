@@ -25,9 +25,9 @@
   const DATA_SCRIPT_SELECTOR = 'script[data-mamo-quant-analysis-data-foundation="1"]';
   const INTEGRATED_SCRIPT_SRC = "mamo-quant-analysis-integrated.js?v=20260913-2";
   const INTEGRATED_SCRIPT_SELECTOR = 'script[data-mamo-quant-analysis-integrated="1"]';
-  const DASHBOARD_SCRIPT_SRC = "mamo-quant-analysis-dashboard.js?v=20260928-1";
+  const DASHBOARD_SCRIPT_SRC = "mamo-quant-analysis-dashboard.js?v=20261208-5";
   const DASHBOARD_SCRIPT_SELECTOR = 'script[data-mamo-quant-analysis-dashboard="1"]';
-  const DASHBOARD_STYLE_HREF = "mamo-quant-analysis-dashboard.css?v=20260928-1";
+  const DASHBOARD_STYLE_HREF = "mamo-quant-analysis-dashboard.css?v=20261208-5";
   const DASHBOARD_STYLE_SELECTOR = 'link[data-mamo-quant-analysis-dashboard-style="1"]';
 
   function buildIntro(section) {
@@ -40,7 +40,8 @@
     const title = document.createElement("h1");
     title.textContent = "分析";
     const lead = document.createElement("p");
-    lead.textContent = "資金・成績・リスクを、記録から振り返る独立分析エリアです。";
+    lead.textContent = "分析データを読み込んでいます。";
+    lead.setAttribute("role", "status");
     copy.append(kicker, title, lead);
     intro.appendChild(copy);
     section.appendChild(intro);
@@ -91,6 +92,7 @@
     const legacy = document.createElement("div");
     legacy.id = "mamoQuantAnalysisLegacy";
     legacy.dataset.mamoQuantAnalysisLegacy = "1";
+    legacy.hidden = true;
     legacy.append(heading, mount, performanceMount, capitalMount, comparisonMount, riskMount, dataMount, integratedMount);
 
     section.append(dashboardMount, legacy);
@@ -107,6 +109,8 @@
     copy.textContent = copyText;
     panel.append(title, copy);
     mount.replaceChildren(panel);
+    const status = document.getElementById(SCREEN_ID)?.querySelector(".page-intro p");
+    if (status) status.textContent = "分析を読み込めませんでした。画面を開き直してください。記録は変更されていません。";
   }
 
   const showBasicLoadFailure = () => showFailure(
@@ -172,6 +176,7 @@
     script.async = true;
     script.dataset.mamoQuantAnalysisDashboard = "1";
     script.addEventListener("load", () => renderDashboard(), { once: true });
+    script.addEventListener("error", () => showFailure("mamoQuantAnalysisBasic", "分析を読み込めませんでした", "画面を開き直してください。"), { once: true });
     document.head.appendChild(script);
   }
 
