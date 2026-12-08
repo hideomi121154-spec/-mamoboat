@@ -23,6 +23,17 @@ class WorkflowScheduleTests(unittest.TestCase):
         self.assertIn("continue-on-error: true", fallback_step)
 
 
+    def test_first_schedule_published_before_enrichment(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        start = source.index("- name: Publish first validated JST schedule immediately")
+        end = source.index("- name: Enrich race carte official details")
+        self.assertLess(start, end)
+        step = source[start:end]
+        self.assertIn('data.get("date") != target', step)
+        self.assertIn("codes != expected", step)
+        self.assertIn("git push origin HEAD:main", step)
+        self.assertIn("cancel-in-progress: false", source)
+
     def test_fast_sync_refreshes_missing_race_facts(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         start = source.index("- name: Enrich race carte official details")

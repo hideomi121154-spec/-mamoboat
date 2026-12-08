@@ -33,9 +33,8 @@ permissions:
 
 concurrency:
   group: mamoboat-official-data-sync
-  # Code/config fixes must not wait behind a stale long-running sync. Normal
-  # scheduled runs still queue rather than cancelling each other.
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # Never cancel an ongoing first-of-day publication on a code push.
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -91,6 +90,12 @@ jobs:
           fi
 
           GRADE_ARGS=()
+          CURRENT_JST="$(TZ=Asia/Tokyo date +%F)"
+          if [ -z "$TARGET_DATE" ] && [ "$SCHEDULE" != "35 15,20 * * *" ] && [ ! -f "data/$CURRENT_JST.json" ]; then
+            echo "Prioritize the first daily schedule"
+            python scripts/sync_official_data.py --skip-odds --skip-fast-results
+            exit 0
+          fi
           if [ "$(TZ=Asia/Tokyo date +%u-%H)" = "1-09" ]; then
             GRADE_ARGS+=(--refresh-grade-cache)
           fi
@@ -121,6 +126,61 @@ jobs:
             exit 0
           fi
           python scripts/fallback_openapi.py
+
+      - name: Publish first validated JST schedule immediately
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          target="$(TZ=Asia/Tokyo date +%F)"
+          if [ -n "$TARGET_DATE" ] && [ "$TARGET_DATE" != "$target" ]; then
+            exit 0
+          fi
+          if [ "$SCHEDULE" = "35 15,20 * * *" ]; then
+            exit 0
+          fi
+          if git cat-file -e "HEAD:data/$target.json" 2>/dev/null; then
+            echo "Today's schedule is already published"
+            exit 0
+          fi
+          if ! python - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          target = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+          expected = {f"{n:02d}" for n in range(1, 25)}
+          for path in (Path("data/today.json"), Path(f"data/{target}.json")):
+              if not path.is_file():
+                  raise SystemExit(f"Missing {path}")
+              data = json.loads(path.read_text(encoding="utf-8"))
+              venues = data.get("venues") or []
+              codes = {str(v.get("code")).zfill(2) for v in venues}
+              if (data.get("date") != target or len(venues) != 24
+                      or codes != expected or data.get("source", {}).get("type") != "official-lzh"
+                      or any(v.get("active") and not v.get("races") for v in venues)):
+                  raise SystemExit(f"Invalid schedule: {path}")
+              if not any(v.get("active") and v.get("races") for v in venues):
+                  raise SystemExit(f"No confirmed race program in {path}")
+          PY
+          then
+            echo "First schedule not yet available; continue normal recovery"
+            exit 0
+          fi
+          mkdir -p dev/data
+          cp "data/today.json" "dev/data/today.json"
+          cp "data/$target.json" "dev/data/$target.json"
+          git config user.name "mamoboat-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "data/today.json" "data/$target.json" "dev/data/today.json" "dev/data/$target.json"
+          git commit -m "Publish first verified JST race schedule"
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 2))
+          done
+          exit 1
 
       - name: Enrich race carte official details
         continue-on-error: true
