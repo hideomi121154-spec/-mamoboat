@@ -2,7 +2,7 @@
  * Presentation-only layer over the existing read-only analysis APIs.
  * It never mutates AIR BET records, wallet state, navigation state, Supabase,
  * or betting execution. If required analysis APIs are unavailable, legacy
- * analysis remains visible as the safe fallback.
+ * analysis stays hidden while dependencies load to avoid switching layouts.
  */
 (function initMamoQuantAnalysisDashboard(root) {
   "use strict";
@@ -664,7 +664,11 @@
     const shellIntro = mount?.parentElement?.querySelector?.(":scope > .page-intro");
     if (shellIntro) shellIntro.hidden = dashboardVisible;
     mount.hidden = !dashboardVisible;
-    if (legacy) legacy.hidden = dashboardVisible;
+    if (legacy) legacy.hidden = true;
+    if (!dashboardVisible && shellIntro) {
+      const status = shellIntro.querySelector("p");
+      if (status) status.textContent = "分析データを読み込んでいます。";
+    }
   }
 
   function render() {
@@ -701,7 +705,10 @@
       }
       return true;
     } catch (_) {
+      if (!mount.hidden && mount.childElementCount) return true;
       setPresentationMode(mount, legacy, false);
+      const status = mount.parentElement?.querySelector(":scope > .page-intro p");
+      if (status) status.textContent = "分析を読み込めませんでした。画面を開き直してください。";
       return false;
     }
   }
