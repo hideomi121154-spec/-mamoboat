@@ -217,6 +217,7 @@
       <header><div><small>${esc(x.eyebrow)}</small><h3>${esc(r.venue||r.venueName||"")} ${Number(r.raceNo||r.race)||""}R</h3></div><time>${esc(fmtDate(r))}</time></header>
       <div class="rx-result-row"><div><span>実着順</span><strong>${esc(resultCombo(r))}</strong></div><div><span>AIR結果</span><strong>${esc(x.title)}</strong></div></div>
       <div class="rx-summary-money"><span>参加額 <b>${bfmt(s)}</b></span><span>${esc(payoutLine(r))}</span>${Number(r.refundC)>0?`<span>一部返還 +${bfmt(r.refundC)}</span>`:""}</div>
+      ${!settled(r)?`<button class="btn secondary full" type="button" data-rx-refresh="${index}">今すぐ公式結果を確認</button>`:""}
       <details class="rx-bets rx-fold" data-rx-collapse-init="1"><summary><span>購入した買い目</span><b>${Array.isArray(r.lines)?r.lines.length:0}点</b></summary><div>${purchaseRowsHtml(r)}</div></details>
       ${financialHtml(r)}
       ${selfCheckHtml(r)}
@@ -405,6 +406,12 @@
   function render(){ renderHome(); renderRecords(); }
 
   function onClick(event){
+    const refresh = event.target?.closest?.("[data-rx-refresh]");
+    if(refresh){
+      const record = displayedRecords[Number(refresh.dataset.rxRefresh)];
+      if(record?.id) window.refreshResultNow?.(record.id, refresh);
+      return;
+    }
     const filter = event.target?.closest?.("[data-rx-filter]");
     if(filter){ unifiedFilter = filter.dataset.rxFilter || "all"; renderRecords(); return; }
     const carte = event.target?.closest?.("[data-rx-carte]");
