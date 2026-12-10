@@ -32,7 +32,7 @@
 // Previous quantitative analysis cache: mamoboat-v515-quant-analysis-basic-step2-dev
 // Previous analysis refresh cache: mamoboat-v516-quant-analysis-pwa-refresh-dev
 // Previous SELF CHECK shell cache: mamoboat-v518-self-check-phase1-dev
-const CACHE = "mamoboat-v558-self-check-waterline-dev";
+const CACHE = "mamoboat-v559-mobile-scroll-recovery-dev";
 const SHELL = [
   "./assets/self-check-emotions-v3.webp",
   "./","./index.html","./air-bet-selection-fixed.css?v=20260928-5","./odds-bet-mode.css?v=20260929-3","./race-fact-summary.css?v=20261001-1","./styles.css?v=20260928-5","./air-bet-review-compact.css?v=20261208-10","./editorial-race-result-analysis.css?v=20261001-1","./brand-theme.css?v=20260827-2","./core.js?v=20260928-2","./air-bet-draft-core.js?v=20260909-2","./pilot-config.js?v=20260930-2","./app.js?v=20261208-6",
