@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Lock
 
+from sync_official_data import ensure_daily_program, prepare_next_program
 from race_carte_official_v2 import (
     JST,
     close_dt,
@@ -121,12 +122,23 @@ def main() -> int:
     args = parse_args()
     now = jst_now()
     date_text = args.date.strip() or now.date().isoformat()
+    if date_text == now.date().isoformat():
+        output = Path("data/today.json")
+        cache_dir = Path(".cache/boatrace_lzh")
+        if not ensure_daily_program(output, now.date(), cache_dir):
+            print(f"race-carte history backfill: no verified program for {date_text}")
+            return 0
+        if not args.date.strip():
+            prepare_next_program(output, cache_dir, now)
     path = load_path(date_text)
     if not path:
         print(f"race-carte history backfill: dataset not found for {date_text}")
         return 0
 
     payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("date") != date_text:
+        print(f"race-carte history backfill: {path} is for {payload.get('date')}, expected {date_text}")
+        return 0
     cutoff = now - timedelta(hours=max(0.5, args.hours))
     targets: list[tuple[str, dict]] = []
 

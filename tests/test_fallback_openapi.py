@@ -1,5 +1,11 @@
+import json
+import tempfile
 import unittest
+from contextlib import chdir
+from pathlib import Path
+from unittest.mock import patch
 
+from scripts import fallback_openapi
 from scripts.fallback_openapi import convert_program, day_details, grade_details
 
 
@@ -47,6 +53,19 @@ class FallbackOpenApiV3Tests(unittest.TestCase):
     def test_normalizes_grade_and_full_width_day_number(self):
         self.assertEqual(grade_details(self.program), ("SG", "SG"))
         self.assertEqual(day_details(self.program), (3, "３日目"))
+
+    def test_partial_fallback_preserves_previous_program(self):
+        with tempfile.TemporaryDirectory() as directory, chdir(directory), \
+             patch.object(fallback_openapi.official, "ensure_daily_program", return_value=False), \
+             patch.object(fallback_openapi, "fetch_json", return_value={"programs": [self.program]}):
+            today = Path("data/today.json")
+            today.parent.mkdir()
+            original = json.dumps({"date": "2026-08-26"})
+            today.write_text(original)
+            with self.assertRaisesRegex(ValueError, "Incomplete fallback"):
+                fallback_openapi.main()
+            self.assertEqual(original, today.read_text())
+            self.assertEqual([today], list(today.parent.iterdir()))
 
 
 if __name__ == "__main__":

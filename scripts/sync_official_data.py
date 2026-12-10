@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Mapping
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -1150,9 +1151,9 @@ def validate_schedule(
                 errors.append(
                     f"{code}-{race_no}R entries={len(race_entries)} boats={boats}"
                 )
-            if len(set(racers)) != len(racers) or any(not item for item in racers):
+            if len(set(racers)) != len(racers) or any(not re.fullmatch(r"[0-9]{4}", str(n)) for n in racers):
                 errors.append(f"{code}-{race_no}R invalid racer numbers={racers}")
-            if any(not item.get("name") for item in race_entries):
+            if any(not str(item.get("name") or "").strip() for item in race_entries):
                 errors.append(f"{code}-{race_no}R racer name missing")
             if race.get("closeTime") is None:
                 errors.append(f"{code}-{race_no}R closeTime missing")
@@ -1749,6 +1750,7 @@ def build_payload(
     grade_events: list[dict[str, Any]] | None = None,
     *,
     strict: bool = True,
+    schedule_only: bool = False,
 ):
     # 取得処理は既存のLzhDownloaderを維持し、解析だけを実構造に合わせる。
     try:
@@ -1767,6 +1769,11 @@ def build_payload(
     schedule_files = downloader.download(target, "schedule")
     if not schedule_files:
         raise RuntimeError(f"番組表を取得できませんでした: {target}")
+    if schedule_only:
+        expected = target.strftime("B%y%m%d.TXT")
+        if {Path(name).name.upper() for name in schedule_files} != {expected}:
+            raise ValueError(f"番組表ファイルの日付不一致: {target}")
+        return build_payload_from_files(target, schedule_files, grade_events=grade_events, strict=strict)
 
     performance_files = None
     performance_download_message = None
@@ -1797,6 +1804,90 @@ def _payload_race_index(payload: Mapping[str, Any]):
         for race in venue.get("races", [])
         if race.get("number")
     }
+
+
+def complete_program(payload: dict, target: date) -> bool:
+    try:
+        if payload["date"] != target.isoformat() or payload["source"]["type"] != "official-lzh":
+            return False
+        venues = payload["venues"]
+        if len(venues) != len(VENUES) or {v["code"] for v in venues} != set(CODE_TO_NAME):
+            return False
+        for venue in venues:
+            numbers = [int(r["number"]) for r in venue["races"]]
+            if numbers != (list(range(1, 13)) if venue["active"] else []):
+                return False
+        races = _payload_race_index(payload)
+        entries = {key: r["entries"] for key, r in races.items()}
+        if validate_schedule(races, entries):
+            return False
+        for race in races.values():
+            close = datetime.fromisoformat(race["closeTime"])
+            if close.tzinfo is None or close.astimezone(JST).date() != target:
+                return False
+        return True
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def verified_program_text(path: Path, target: date) -> str | None:
+    """Keep results and odds intact when promoting a dated program to today."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        return text if complete_program(json.loads(text), target) else None
+    except (OSError, ValueError):
+        return None
+
+
+def listed_program_venues(target: date) -> set[str]:
+    from bs4 import BeautifulSoup
+
+    day = target.strftime("%Y%m%d")
+    url = f"https://www.boatrace.jp/owpc/pc/race/index?hd={day}"
+    with urlopen(Request(url, headers={"User-Agent": "MAMO-BOAT schedule sync"}), timeout=12) as response:
+        page = BeautifulSoup(response.read(), "html.parser")
+    codes = set()
+    for link in page.select('a[href*="/race/raceindex?"]'):
+        query = parse_qs(urlsplit(link["href"]).query)
+        if query.get("hd") == [day]:
+            codes.update(query.get("jcd", []))
+    return codes
+
+
+def ensure_daily_program(output: Path, target: date, cache_dir: Path) -> bool:
+    """Restore missing daily files without replacing an already verified copy."""
+    current = target == datetime.now(JST).date()
+    dated = output.with_name(f"{target.isoformat()}.json")
+    dated_text = verified_program_text(dated, target)
+    if dated_text is not None and not current:
+        return True
+    current_text = verified_program_text(output, target) if current else None
+    if dated_text is not None and current_text is not None:
+        return True
+    text = dated_text or current_text
+    if text is None:
+        try:
+            grades = read_grade_schedule(output.parent / f"grade_schedule_{target.year}.json") or {}
+            program = build_payload(target, cache_dir, grades.get("events"), schedule_only=True)
+            # Before midnight the archive may still be missing entire venues.
+            active = {v["code"] for v in program["venues"] if v["active"]}
+            if not current and active != listed_program_venues(target):
+                print(f"Official venue list and advance program do not yet agree for {target}")
+                return False
+            text = json.dumps(program, ensure_ascii=False, indent=2)
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            print(f"Official schedule not ready for {target}: {error}")
+            return False
+    if dated_text is None:
+        atomic_write_text(dated, text)
+    if current and current_text is None and target == datetime.now(JST).date():
+        atomic_write_text(output, text)
+    return True
+
+
+def prepare_next_program(output: Path, cache_dir: Path, now: datetime) -> None:
+    if now.hour >= 18:
+        ensure_daily_program(output, now.date() + timedelta(days=1), cache_dir)
 
 
 def merge_cached_odds(
@@ -2444,11 +2535,15 @@ def main():
     args = parser.parse_args()
 
     raw_date = (args.date or "").strip()
-    target = date.fromisoformat(raw_date) if raw_date else datetime.now(JST).date()
+    now = datetime.now(JST)
+    target = date.fromisoformat(raw_date) if raw_date else now.date()
     output = Path(args.output)
     dated = output.parent / f"{target.isoformat()}.json"
 
     if args.fast_results_only:
+        if target == now.date() and not ensure_daily_program(output, target, Path(args.cache_dir)):
+            print(f"fast results skipped: no verified schedule for {target}")
+            return
         source_path = output if target == datetime.now(JST).date() else dated
         try:
             payload = json.loads(source_path.read_text(encoding="utf-8"))
@@ -2562,6 +2657,8 @@ def main():
     if target == datetime.now(JST).date():
         atomic_write_text(output, text)
     write_result_archive(payload, output.parent)
+    if not raw_date and not args.allow_partial:
+        prepare_next_program(output, Path(args.cache_dir), datetime.now(JST))
 
     active = sum(venue["active"] for venue in payload["venues"])
     race_count = sum(len(venue["races"]) for venue in payload["venues"])

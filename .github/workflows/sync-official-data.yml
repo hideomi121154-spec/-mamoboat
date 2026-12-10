@@ -58,9 +58,14 @@ jobs:
         run: |
           FAST_RESULTS_CRON="7,17,27,37,47,57 0-14,21-23 * * *"
 
-          if [ "$SCHEDULE" = "$FAST_RESULTS_CRON" ]; then
-            # Fast-result runs also capture Race Carte weather/preview data and kimarite.
-            # BeautifulSoup is the only third-party dependency needed there.
+          if [ "$SCHEDULE" = "$FAST_RESULTS_CRON" ] && python -c '
+          from datetime import datetime
+          from pathlib import Path
+          from scripts.sync_official_data import JST, verified_program_text
+          day = datetime.now(JST).date()
+          raise SystemExit(verified_program_text(Path(f"data/{day}.json"), day) is None)
+          '; then
+            # A published program lets this run skip the archive downloader.
             python -m pip install beautifulsoup4
             exit 0
           fi
@@ -176,8 +181,8 @@ jobs:
           git add "data/today.json" "data/$target.json" "dev/data/today.json" "dev/data/$target.json"
           git commit -m "Publish first verified JST race schedule"
           for attempt in 1 2 3 4; do
-            git pull --rebase origin main
             if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase --autostash origin main
             sleep $((attempt * 2))
           done
           exit 1
@@ -252,14 +257,15 @@ jobs:
           from datetime import datetime
           from pathlib import Path
           from zoneinfo import ZoneInfo
+          from scripts.sync_official_data import complete_program
 
-          target = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+          target = datetime.now(ZoneInfo("Asia/Tokyo")).date()
           for path in (Path("data/today.json"), Path(f"data/{target}.json")):
               if not path.is_file():
                   raise SystemExit(f"Missing current-day dataset: {path}")
               payload = json.loads(path.read_text(encoding="utf-8"))
               venues = payload.get("venues") or []
-              if payload.get("date") != target or len(venues) != 24:
+              if not complete_program(payload, target):
                   raise SystemExit(f"Invalid or stale dataset: {path}, date={payload.get('date')}, venues={len(venues)}")
               print(f"Verified {path}: {target}, {len(venues)} venues")
           PY

@@ -9,6 +9,11 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+if __package__:
+    from . import sync_official_data as official
+else:
+    import sync_official_data as official
+
 JST = timezone(timedelta(hours=9))
 VENUES = [
     ("01", "桐生"), ("02", "戸田"), ("03", "江戸川"), ("04", "平和島"),
@@ -38,13 +43,6 @@ PREFECTURES = {
     38: "愛媛", 39: "高知", 40: "福岡", 41: "佐賀", 42: "長崎",
     43: "熊本", 44: "大分", 45: "宮崎", 46: "鹿児島", 47: "沖縄",
 }
-
-
-def read_json(path: Path):
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
 
 
 def fetch_json(url: str):
@@ -164,9 +162,8 @@ def main():
     now = datetime.now(JST)
     target = now.date().isoformat()
     today_path = Path("data/today.json")
-    current = read_json(today_path)
-    if current and current.get("date") == target:
-        print(f"today.json is already current: {target}")
+    if official.ensure_daily_program(today_path, now.date(), Path(".cache/boatrace_lzh")):
+        print(f"Verified current program: {target}")
         return
 
     url = f"https://boatraceopenapi.github.io/programs/v3/{now.year}/{now.strftime('%Y%m%d')}.json"
@@ -258,9 +255,14 @@ def main():
             },
         },
     }
-    Path("data").mkdir(exist_ok=True)
-    today_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    Path(f"data/{target}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if not official.complete_program(payload, now.date()):
+        raise ValueError(f"Incomplete fallback program for {target}")
+    if {v["code"] for v in venue_rows if v["active"]} != official.listed_program_venues(now.date()):
+        raise ValueError(f"Fallback venue list does not match the official program for {target}")
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    official.atomic_write_text(Path(f"data/{target}.json"), text)
+    if datetime.now(JST).date() == now.date():
+        official.atomic_write_text(today_path, text)
     print(f"fallback updated {target}: {active_venues} venues / {schedule_races} races / {completed_results} results")
 
 
