@@ -231,10 +231,13 @@
     const date = recordDate(record);
     if (!record || !date || !recordVenueCode(record) || !first(record?.raceNo, record?.race)) return false;
     try {
-      const raceItem = findRace(await datasetFor(date), record);
+      const dataset = await datasetFor(date);
+      const latest = readState();
+      const current = latest?.records?.find(r => r?.id === recordId);
+      if (!current || recordDate(current) !== date) return false;
+      const raceItem = findRace(dataset, current);
       if (!raceItem) return false;
-      if (!mergeRecord(record, raceItem)) return false;
-      writeState(state);
+      if (!mergeRecord(current, raceItem) || !writeState(latest)) return false;
       notify({ recordId, backfill:true, date, venueCode:recordVenueCode(record), raceNo:first(record?.raceNo, record?.race) });
       return true;
     } catch (error) {
@@ -253,13 +256,16 @@
     for (const date of [...new Set(targets.map(recordDate))]) {
       try { datasets.set(date, await datasetFor(date)); } catch (_) {}
     }
+    const latest = readState();
+    if (!Array.isArray(latest?.records)) return false;
     let changed = false;
-    for (const record of targets) {
+    for (const record of [...latest.records].reverse().slice(0, Math.max(1, limit))) {
+      if (!record) continue;
       const raceItem = findRace(datasets.get(recordDate(record)), record);
       if (raceItem && mergeRecord(record, raceItem)) changed = true;
     }
     if (changed) {
-      writeState(state);
+      if (!writeState(latest)) return false;
       notify({ backfill:true, count:targets.length });
     }
     return changed;

@@ -2289,7 +2289,9 @@ const reference = liveValue != null
             const dataset = confirmedResultDataset(sample, edgePayload);
             if (!dataset) throw new Error("Confirmed result identity or data mismatch");
             const checkedRace = findDatasetRace(dataset, sample.venueCode, sample.raceNo);
-            records.forEach((record) => {
+            records.forEach((target) => {
+              const record = S.records.find(item => item.id === target.id);
+              if (!record || record.settled) return;
               record.resultCheck = {
                 ...checkedRace.resultCheck,
               };
@@ -2353,8 +2355,8 @@ const reference = liveValue != null
   }
 
   window.refreshResultNow = async (id, button) => {
-    const record = S.records.find((item) => item.id === id);
-    if (!record || record.settled || !record.raceDate) return;
+    let record = S.records.find((item) => item.id === id);
+    if (!record || !record.raceDate) return;
     if (button) {
       button.disabled = true;
       button.textContent = "最新結果を確認中…";
@@ -2412,10 +2414,17 @@ const reference = liveValue != null
         liveLoaded = true;
         lastLoadAt = Date.now();
       }
+      record = S.records.find((item) => item.id === id);
+      if (!record) return;
       const result = C.settleRecord(record, dataset);
-      if (result.changed) {
+      if (result.changed || record.settled) {
         recordSettlement(record, "manual-refresh");
         save();
+        const stored = JSON.parse(localStorage.getItem(KEY) || "{}").records?.find(item => item.id === id);
+        if (!stored?.settled || stored.status !== record.status || stored.payoutC !== record.payoutC) {
+          openModal('<div class="instant-result"><h2>精算結果を端末に保存できませんでした</h2><p>記録画面からもう一度、公式結果を確認してください。</p><button class="btn secondary full" onclick="closeModal()">閉じる</button></div>');
+          return;
+        }
         renderAfterBackgroundUpdate();
         openModal(`<div class="instant-result success"><span class="kicker">RESULT UPDATED</span><h2>結果を反映しました</h2>
           <div class="notice good"><b>${esc(record.venue)} ${record.raceNo}R　${record.status === "hit" ? "B的中" : record.status === "refunded" ? "不成立・返還" : "不的中"}</b><br>実着順 ${esc(record.resultCombo || "確定")} / ${record.status === "hit" ? `払戻 ＋${fmt(record.payoutC)}B` : record.status === "refunded" ? `返還 ＋${fmt(record.payoutC)}B` : `投票 −${fmt(record.stake)}B`}</div>
