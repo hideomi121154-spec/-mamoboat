@@ -1358,6 +1358,7 @@
       (item) => item.classList.toggle("active", item.id === `nav-${id}`)
     );
     renderCurrent(id);
+    if (id === "records") autoRefreshPendingResults();
     if (id === "race") refreshCurrentRaceFacts(true);
     if (id === "venues") window.dispatchEvent(new CustomEvent("mamo:venues-opened"));
     trackEvent("screen_view", { destination: id }, {
@@ -2769,8 +2770,32 @@
 
   function findDatasetRace(dataset, venueCode, raceNo) {
     return dataset?.venues
-      ?.find((item) => String(item.code) === String(venueCode))
+      ?.find((item) => String(item.code).padStart(2, "0") === String(venueCode).padStart(2, "0"))
       ?.races?.find((item) => Number(item.number) === Number(raceNo)) || null;
+  }
+
+  // A confirmed official result is sufficient to settle a saved AIR BET.
+  // Do not depend on a current or historical schedule being present on this device.
+  function confirmedResultDataset(record, payload, base = DATA) {
+    if (!payload?.ok || payload.status !== "settled" || payload.result?.settleable !== true) return null;
+    const code = String(record.venueCode).padStart(2, "0");
+    const date = String(record.raceDate || "");
+    const number = Number(record.raceNo);
+    if (String(payload.date || "").replace(/-/g, "") !== date.replace(/-/g, "")
+      || String(payload.venueCode).padStart(2, "0") !== code
+      || Number(payload.raceNo) !== number) return null;
+    const existing = base?.date === date ? findDatasetRace(base, code, number) : null;
+    const result = existing?.result?.settleable === true ? existing.result : payload.result;
+    const resultCheck = {
+      state: "confirmed",
+      checkedAt: payload.checkedAt || new Date().toISOString(),
+      source: "supabase-edge",
+    };
+    if (existing && existing.result?.settleable !== true) {
+      existing.result = result;
+      existing.resultCheck = resultCheck;
+    }
+    return { date, venues: [{ code, races: [{ ...existing, number, result, resultCheck }] }] };
   }
 
   function resultCheckForRecord(record) {
@@ -2882,28 +2907,9 @@
             edgePayload.status === "settled" &&
             edgePayload.result
           ) {
-            const dataset =
-              sample.raceDate === DATA.date
-                ? DATA
-                : await fetchDataset(sample.raceDate, true);
-
-            const checkedRace = findDatasetRace(
-              dataset,
-              sample.venueCode,
-              sample.raceNo
-            );
-
-            if (!checkedRace) continue;
-
-            checkedRace.result = edgePayload.result;
-            checkedRace.resultCheck = {
-              state: "confirmed",
-              checkedAt:
-                edgePayload.checkedAt ||
-                new Date().toISOString(),
-              source: "supabase-edge-auto",
-            };
-
+            const dataset = confirmedResultDataset(sample, edgePayload);
+            if (!dataset) throw new Error("Confirmed result identity or data mismatch");
+            const checkedRace = findDatasetRace(dataset, sample.venueCode, sample.raceNo);
             records.forEach((record) => {
               record.resultCheck = {
                 ...checkedRace.resultCheck,
@@ -2912,15 +2918,16 @@
               const result = C.settleRecord(record, dataset);
 
               if (result.changed) {
+                settlementChanged = true;
                 recordSettlement(
                   record,
                   "auto-edge-refresh"
                 );
-                settlementChanged = true;
               }
             });
 
             needsSave = true;
+            save();
           } else if (
             edgePayload?.ok &&
             edgePayload.status === "pending"
@@ -2974,7 +2981,9 @@
       button.textContent = "最新結果を確認中…";
     }
     try {
-      const dataset = await fetchDataset(record.raceDate, true);
+      let dataset = null;
+      try { dataset = await fetchDataset(record.raceDate, true); }
+      catch (error) { console.warn("公式番組表取得失敗・個別結果を確認します", error); }
       let liveResultCheckedAt = null;
       try {
         const edgeResponse = await fetch(
@@ -3002,19 +3011,10 @@
             edgePayload.status === "settled" &&
             edgePayload.result
           ) {
-            const checkedRace = findDatasetRace(
-              dataset,
-              record.venueCode,
-              record.raceNo
-            );
-
-            if (checkedRace) {
-              checkedRace.result = edgePayload.result;
-              checkedRace.resultCheck = {
-                state: "confirmed",
-                checkedAt: liveResultCheckedAt,
-                source: "supabase-edge",
-              };
+            const confirmed = confirmedResultDataset(record, edgePayload, dataset || DATA);
+            if (confirmed) {
+              record.resultCheck = findDatasetRace(confirmed, record.venueCode, record.raceNo).resultCheck;
+              if (!findDatasetRace(dataset, record.venueCode, record.raceNo)) dataset = confirmed;
             }
           } else if (edgePayload?.ok && edgePayload.status === "pending") {
             record.resultCheck = {
@@ -3027,7 +3027,8 @@
       } catch (edgeError) {
         console.warn("Supabase結果確認に失敗しました", edgeError);
       }
-      if (dataset.date === C.jstDate()) {
+      if (!dataset) throw new Error("公式結果データを取得できませんでした");
+      if (dataset.date === C.jstDate() && dataset.source?.type === "official-lzh") {
         DATA = dataset;
         liveLoaded = true;
         lastLoadAt = Date.now();
