@@ -15,6 +15,32 @@
   <link rel="stylesheet" href="odds-bet-mode.css?v=20260929-3">
   <link rel="stylesheet" href="race-fact-summary.css?v=20261001-1">
   <link rel="stylesheet" data-mamo-quant-analysis-dashboard-style="1" href="mamo-quant-analysis-dashboard.css?v=20261208-5">
+  <style id="mamo-scroll-recovery">
+    /* The document owns vertical scrolling except while a visible overlay is open.
+       Do not let the fixed AIR BET layout lock the document on other screens. */
+    html:root:not(:has(#modalBg.show, #mamoGrowthEntry, .cast-profile-overlay:not([hidden]))) {
+      overflow-y: auto !important;
+      overscroll-behavior-y: auto;
+    }
+    html:root:not(:has(#modalBg.show, #mamoGrowthEntry, .cast-profile-overlay:not([hidden]))) body {
+      overflow-y: visible !important;
+      overscroll-behavior-y: auto;
+    }
+    /* Allow a normal modal to scroll, including gestures starting on its backdrop. */
+    #modalBg { touch-action: pan-y; }
+    @media (max-width: 743px) {
+      body[data-screen="race"]:has(#builder):has(.mamo-bet-selector-row) #raceView {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      body[data-screen="race"]:has(#builder):has(.mamo-bet-selector-row) #raceView > .betdesk {
+        min-height: 340px;
+      }
+    }
+  </style>
   <title>MAMO BOAT v4.0.1</title>
 </head>
 <body>
