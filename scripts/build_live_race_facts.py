@@ -17,6 +17,11 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .sync_official_data import atomic_write_text, verified_program_text
+else:
+    from sync_official_data import atomic_write_text, verified_program_text
+
 JST = timezone(timedelta(hours=9))
 DATASET = Path("data/today.json")
 OUTPUT = Path("data/live-race-facts.json")
@@ -224,17 +229,18 @@ def build_overlay(payload: dict[str, Any], now: datetime, max_races: int = 24) -
 
 
 def main() -> int:
-    if not DATASET.exists():
-        print("live race facts: data/today.json not found")
+    now = jst_now()
+    day = now.date()
+    for path in (DATASET, DATASET.with_name(f"{day}.json")):
+        text = verified_program_text(path, day)
+        if text is not None:
+            break
+    else:
+        print(f"live race facts: no verified program for {day}")
         return 0
 
-    payload = json.loads(DATASET.read_text(encoding="utf-8"))
-    overlay = build_overlay(payload, jst_now())
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(
-        json.dumps(overlay, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    overlay = build_overlay(json.loads(text), now)
+    atomic_write_text(OUTPUT, json.dumps(overlay, ensure_ascii=False, indent=2) + "\n")
     errors = sum(1 for race in overlay["races"] if race.get("warnings"))
     print(
         f"live race facts date={overlay['date']} races={len(overlay['races'])} "
