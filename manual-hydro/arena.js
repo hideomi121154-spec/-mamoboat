@@ -46,8 +46,59 @@ export function batch(parent, material = solid) {
   }
   if (parts.length) parent.add(new T.Mesh(mergeGeometries(parts), material));
 }
+// Keep the original transform nodes for IK. Copy only direct, childless
+// meshes so the cuffs still inherit the forearm transform exactly once.
+function instanceLimbs(rider) {
+  const groups = new Map();
+  for (const m of rider.children) {
+    if (
+      !m.isMesh ||
+      m.children.length ||
+      m.material.map ||
+      m.material.transparent
+    )
+      continue;
+    if (!groups.has(m.geometry)) groups.set(m.geometry, []);
+    groups.get(m.geometry).push(m);
+  }
+  const batches = [];
+  for (const [geo, nodes] of groups) {
+    if (nodes.length < 2) continue;
+    const mesh = new T.InstancedMesh(
+      geo,
+      new T.MeshPhongMaterial({ shininess: 16 }),
+      nodes.length,
+    );
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    // Transforms change every frame. The whole rider fits inside this fixed sphere.
+    mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.65);
+    rider.add(mesh);
+    nodes.forEach((m, i) => {
+      mesh.setColorAt(i, m.material.color);
+      rider.remove(m);
+    });
+    batches.push({ mesh, nodes });
+  }
+  return () => {
+    for (const { mesh, nodes } of batches) {
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].updateMatrix();
+        mesh.setMatrixAt(i, nodes[i].matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
 export function prepare(model) {
-  for (let o of [model.g, model.motor, model.rig.upper, model.rig.helmet])
+  model.updateLimbs = instanceLimbs(model.rider);
+  for (let o of [
+    model.g,
+    model.motor,
+    model.rig.wheel,
+    model.rig.lever,
+    model.rig.upper,
+    model.rig.helmet,
+  ])
     batch(o);
   model.g.scale.set(0.705, 0.81, 0.814);
   // Distant craft retain hull, cowl, rider silhouette, number colours and spray.
@@ -69,7 +120,7 @@ export function prepare(model) {
   piece(col, 0, 0.44, 1.94, 0.14, 0.75);
   piece(0x21344a, -2, 0.78, 0.35, 0.43, 0.34);
   piece(col, -0.32, 0.86, 0.58, 0.44, 0.37);
-  piece(col, 0.25, 1.31, 0.29, 0.28, 0.28);
+  piece(col, 0.31, 1.18, 0.29, 0.28, 0.28);
   batch(far);
   model.detail = [...model.g.children].filter((m) => m !== far);
   model.far = far;

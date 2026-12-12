@@ -192,6 +192,7 @@ export function create(laps = 1, seed = 1) {
       yaw: 0,
       course: 0,
       r: 0,
+      load: 0,
       u,
       v: u,
       lat: 0,
@@ -225,7 +226,20 @@ export function pilot(b, race) {
   let s = mod(b.s, LAP / 2),
     d = s - L;
   let cut = smooth(-64, -14, d) * (1 - smooth(ARC - 7, ARC + 55, d));
-  let lane = b.line - b.id * 0.55 * cut;
+  // Wait for space to open on the inside, then narrow the exit line.
+  const insideClear = !race.boats.some(
+    (o) =>
+      o !== b &&
+      !o.finish &&
+      Math.abs(o.s - b.s) < 10 &&
+      o.lane < b.lane &&
+      b.lane - o.lane < 4.8,
+  );
+  const style = [0, 1.1, 1.9, 0.9, 2.4, 3.2][b.id - 1];
+  const late = smooth(4, ARC * 0.84, d) * (1 - smooth(ARC + 12, ARC + 78, d));
+  const target = b.gate > 0 && insideClear ? style * late : 0;
+  b.dive = (b.dive || 0) + 0.035 * (target - (b.dive || 0));
+  let lane = b.line - b.id * 0.55 * cut - b.dive;
   let speed = lerp(
     b.top,
     b.apex,
@@ -289,16 +303,22 @@ function move(b, input) {
   b.gas += 0.085 * (gas - b.gas);
   const speed = Math.max(0, b.u),
     plane = smooth(2, 15, speed);
+  // The rider braces into the turn. Side force initially builds slowly on the
+  // planing surface, then rises as the outside runner loads up. No course assist.
+  const effort = smooth(0.08, 0.78, Math.abs(b.steer)) * smooth(3, 12, speed);
+  b.load += (effort - b.load) * DT * (effort > b.load ? 2.9 : 4.1);
+  const skid = Math.abs(b.steer) * plane * (1 - 0.82 * b.load);
+  const grip = 1 - 0.6 * skid + 0.13 * b.load - 0.18 * b.wash;
   // Steering torque falls at high planing speed. Water resists lateral motion even off power.
   let rate =
     b.steer *
     (1.34 - 0.535 * plane * b.gas) *
     smooth(0, 5, speed) *
     (1 - 0.26 * b.wash);
-  b.r += (rate - b.r) * DT * 9.2;
+  b.r += (rate - b.r) * DT * (Math.abs(rate) > Math.abs(b.r) ? 7.6 : 9.15);
   let slip =
-    -b.r * b.u - 3.85 * b.lat - 0.58 * b.lat * Math.abs(b.lat) + b.wave * 3;
-  let accel = surge(b.u, b.gas, b.steer, b.top, b.wash) + b.r * b.lat * 0.61;
+    -b.r * b.u - grip * (2.4 + 0.31 * Math.abs(b.lat)) * b.lat + b.wave * 3;
+  let accel = surge(b.u, b.gas, b.steer, b.top, b.wash) + b.r * b.lat * 0.36;
   b.u += accel * DT;
   b.lat += slip * DT;
   b.yaw = wrap(b.yaw + b.r * DT);
@@ -312,8 +332,10 @@ function move(b, input) {
       0.021 * plane * Math.sin(b.x * 0.71 + b.z * 1.2) +
       b.hit * 0.065 -
       b.y);
-  b.pitch += 0.064 * (0.025 * plane + 0.012 * accel + 0.053 * b.wave - b.pitch);
-  b.roll += 0.057 * (b.r * speed * 0.011 + b.wave * 0.19 - b.roll);
+  b.pitch +=
+    0.064 *
+    (0.048 * plane + 0.008 * accel - 0.026 * b.load + 0.053 * b.wave - b.pitch);
+  b.roll += 0.057 * (b.r * speed * 0.0062 + b.wave * 0.19 - b.roll);
   b.hit = Math.max(0, b.hit - DT * 2);
 }
 function flip(b, dir) {
@@ -437,7 +459,8 @@ export function step(r, input) {
       p.z = b.z - 1.4 * Math.sin(b.yaw);
       p.yaw = b.yaw;
       p.speed = b.v;
-      p.turn = b.r;
+      p.turn = b.crash ? 0 : b.r;
+      p.drift = wrap(b.course - b.yaw);
       b.trail.unshift(p);
     }
   }

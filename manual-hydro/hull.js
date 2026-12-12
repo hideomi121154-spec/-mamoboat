@@ -33,72 +33,69 @@ export function shipyard(scene, renderer) {
     return a.map((x, i) => x + n[i] * along + (p[i] / pLen) * bend);
   }
   function riderPose(b, enhanced = false) {
-    const speed = clamp(b.v / 26, 0, 1),
-      fore = clamp(b.cgFore || 0, -0.12, 0.12),
-      side = clamp(b.cgSide || 0, -0.16, 0.16),
-      steer = clamp(b.steer || 0, -1, 1),
-      bank = clamp(b.roll || 0, -0.3, 0.3),
-      slip = clamp(Math.abs(wrap(b.yaw - b.course)), 0, 0.4);
-    // Body lean follows signed yaw rate, not the sign of the visual camera.
-    const yawRate = clamp(b.r ?? b.yawRate ?? 0, -1.25, 1.25),
-      turn = clamp(
-        Math.max(
-          Math.abs(yawRate) * 0.9,
-          Math.abs(steer) * 0.58 + slip * 0.65,
-        ) * speed,
-        0,
-        1,
-      ),
-      lean =
-        clamp(
-          yawRate * 0.25 +
-            side * 0.45 +
-            (enhanced ? Math.sign(yawRate) * turnVisualLoad(b) * 0.085 : 0),
-          -0.34 + (enhanced ? 0 : 0.07),
-          0.27 + (enhanced ? 0.07 : 0),
-        ) * speed;
-    const crouch =
-        0.045 * speed +
-        0.065 * turn +
-        (enhanced ? 0.035 * turnVisualLoad(b) : 0),
-      hip = [
-        -0.57 + fore,
-        0.817 - crouch + turn * 0.19,
-        side * 0.65 + lean * 0.3,
-      ];
+    const speed = smooth(2, 19, b.v),
+      steer = clamp(b.steer, -1, 1),
+      bank = clamp(b.roll, -0.3, 0.3);
+    const sign = clamp(b.r * 2.2 + steer * 0.23, -1, 1);
+    const load = clamp(b.load ?? 0, 0, 1);
+    const turn = clamp(0.8 * load + 0.2 * turnVisualLoad(b), 0, 1);
+    const tuck = speed * (1 - turn);
+    const lean = sign * turn;
+    // A low kneeling tuck opens into a braced squat. Keep the inside knee
+    // forward, the outside boot planted and the hands on independent controls.
+    const hip = [
+      -0.585 + 0.14 * turn,
+      0.853 - 0.035 * tuck + 0.404 * turn,
+      lean * 0.133,
+    ];
     const chest = [
-      -0.16 + fore * 0.55 + 0.08 * speed - 0.055 * turn,
-      1.19 - crouch + 0.19 * turn,
-      side * 0.55 + lean * 0.78 - bank * 0.06,
+      -0.115 + 0.132 * tuck + 0.093 * turn,
+      1.205 - 0.193 * tuck + 0.26 * turn,
+      0.372 * lean,
     ];
     const head = [
-      chest[0] + 0.29 + 0.055 * speed,
-      chest[1] + 0.23,
-      chest[2] + lean * 0.25,
+      chest[0] + 0.305,
+      chest[1] + 0.202 - 0.052 * tuck,
+      chest[2] + lean * 0.139,
     ];
+    const wheel = steer * 0.98,
+      lever = 0.43 - 0.83 * b.gas;
     let legs = [],
       arms = [];
-    for (let q of [-1, 1]) {
-      const hipJoint = [hip[0], hip[1] - 0.03, hip[2] + q * 0.17],
-        knee = [-0.03, 0.615, q * 0.235 + lean * 0.12],
-        ankle = [-0.81, 0.565, q * 0.245];
+    for (const q of [-1, 1]) {
+      const outside = 0.5 - 0.5 * sign * q;
+      const ankle = [
+        -0.782 + turn * (0.043 + 0.206 * outside),
+        0.594,
+        q * (0.229 + 0.088 * turn),
+      ];
+      const hipJoint = [hip[0], hip[1] - 0.034, hip[2] + q * 0.152];
+      const knee = [
+        -0.1 + 0.107 * turn,
+        0.63 + turn * (0.272 + 0.047 * outside),
+        q * 0.222 + 0.166 * lean,
+      ];
       const shoulder = [
-          chest[0] + 0.025,
-          chest[1] - 0.01,
-          chest[2] + q * 0.212,
-        ],
-        hand = [0.51, 0.94, q * 0.183];
-      // Enforce the articulated arm reach without moving either hand off the bar.
-      const d = rigDist(shoulder, hand),
-        reach = RIG_ARM[0] + RIG_ARM[1] - 0.006;
-      if (d > reach) {
-        for (let k = 0; k < 3; k++)
-          shoulder[k] = hand[k] + ((shoulder[k] - hand[k]) * reach) / d;
-      }
+        chest[0] + 0.018,
+        chest[1] - 0.057 + 0.044 * lean * q,
+        chest[2] + q * 0.209,
+      ];
+      const hand =
+        q > 0
+          ? [
+              0.428,
+              0.826 - 0.187 * Math.sin(wheel),
+              0.035 + 0.187 * Math.cos(wheel),
+            ]
+          : [
+              0.056 - 0.285 * Math.sin(lever),
+              0.611 + 0.285 * Math.cos(lever),
+              -0.381,
+            ];
       const elbow = rigElbow(shoulder, hand, RIG_ARM[0], RIG_ARM[1], [
-        -0.1,
-        -0.85,
-        q * 0.75,
+        -0.52,
+        -0.75,
+        q * 0.86,
       ]);
       legs.push({ hip: hipJoint, knee, ankle });
       arms.push({ shoulder, elbow, hand });
@@ -114,8 +111,14 @@ export function shipyard(scene, renderer) {
       turn,
       speed,
       lean,
-      helmetYaw: clamp(-yawRate * 0.22 - steer * 0.07, -0.28, 0.28),
-      helmetPitch: clamp(0.06 + turn * 0.14 - (b.pitch || 0) * 0.5, -0.1, 0.25),
+      wheel,
+      lever,
+      helmetYaw: clamp(-b.r * 0.39 - steer * 0.115, -0.53, 0.53),
+      helmetPitch: clamp(
+        0.12 + 0.07 * tuck - 0.115 * turn - b.pitch * 0.45,
+        -0.14,
+        0.27,
+      ),
     };
   }
   const mat = (c) =>
@@ -160,9 +163,14 @@ export function shipyard(scene, renderer) {
   });
   const vest = mat(0x303e4b);
   const sphereGeo = new THREE.SphereGeometry(1, 12, 9);
+  const trimGeo = new THREE.SphereGeometry(1, 8, 5);
+  const pipeGeo = new THREE.CapsuleGeometry(1, 1, 2, 6);
   const limbGeo = new THREE.CapsuleGeometry(1, 1, 3, 8);
   function oval(parent, m, x, y, z, sx, sy, sz) {
-    const o = new THREE.Mesh(sphereGeo, m);
+    const o = new THREE.Mesh(
+      Math.max(sx, sy, sz) < 0.128 ? trimGeo : sphereGeo,
+      m,
+    );
     o.position.set(x, y, z);
     o.scale.set(sx, sy, sz);
     parent.add(o);
@@ -172,7 +180,7 @@ export function shipyard(scene, renderer) {
     const A = new THREE.Vector3(...a),
       B = new THREE.Vector3(...b),
       d = B.clone().sub(A);
-    const o = new THREE.Mesh(limbGeo, m);
+    const o = new THREE.Mesh(r < 0.052 ? pipeGeo : limbGeo, m);
     o.position.copy(A).add(B).multiplyScalar(0.5);
     o.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
@@ -499,7 +507,7 @@ export function shipyard(scene, renderer) {
       rod(motor, rubber, [0.04, 0.44, q * 0.21], [0.2, 0.63, q * 0.26], 0.028);
     }
     oval(motor, metal, -0.49, -0.1, 0, 0.11, 0.055, 0.055);
-    // Articulated pilot: knees and ankles stay on deck, hands grip the fixed steering bar.
+    // The cockpit rig is driven by the same load state as the lateral force.
     const rider = new THREE.Group();
     g.add(rider);
     const suit = new THREE.MeshStandardMaterial({
@@ -559,7 +567,7 @@ export function shipyard(scene, renderer) {
     box(0.035, 0.065, 0.075, metal, 0.205, -0.09, 0, upper);
     rod(upper, boot, [0.218, -0.16, 0], [0.218, 0.21, 0], 0.012);
     const chestStripe = oval(upper, suit, 0.195, 0.035, 0, 0.075, 0.21, 0.252);
-    numberPlate(upper, num, -0.305, 0.04, 0, -Math.PI / 2, 0.3, 0.28);
+    numberPlate(upper, num, -0.315, 0.04, 0, -Math.PI / 2, 0.358, 0.32);
     const legs = [-1, 1].map((q) => ({
       q,
       thigh: segment(suit),
@@ -657,10 +665,86 @@ export function shipyard(scene, renderer) {
     box(0.045, 0.023, 0.42, white, -0.503, 0.762, 0, motor);
     for (let k = 0; k < 4; k++)
       box(0.042, 0.025, 0.24, boot, -0.475, 0.8 + 0.023 * k, 0, motor);
-    const rig = { hips, upper, torso, jacket, chestStripe, legs, arms, helmet };
-    // Steering bar is fixed to the hull, independent of rider lean.
-    rod(g, metal, [0.51, 0.55, 0], [0.51, 0.92, 0], 0.035);
-    rod(g, rubber, [0.51, 0.94, -0.22], [0.51, 0.94, 0.22], 0.055);
+    // Axle points forward. The right glove travels around the rim. The
+    // left glove follows the throttle pivot beside the port coaming.
+    const wheel = new THREE.Group(),
+      lever = new THREE.Group();
+    wheel.position.set(0.428, 0.826, 0.035);
+    lever.position.set(0.056, 0.611, -0.381);
+    g.add(wheel, lever);
+    rod(g, metal, [0.67, 0.55, 0.035], [0.428, 0.826, 0.035], 0.039);
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.187, 0.021, 7, 26),
+      rubber,
+    );
+    rim.rotation.y = Math.PI / 2;
+    wheel.add(rim);
+    for (let j = 0; j < 3; j++)
+      rod(
+        wheel,
+        metal,
+        [0, 0, 0],
+        [0, Math.sin(j * 2.094) * 0.185, Math.cos(j * 2.094) * 0.185],
+        0.019,
+      );
+    oval(wheel, col, 0, 0, 0, 0.039, 0.052, 0.052);
+    box(0.205, 0.122, 0.089, dark, 0.056, 0.586, -0.381, g);
+    rod(lever, metal, [0, 0, 0], [0, 0.285, 0], 0.022);
+    rod(lever, rubber, [0, 0.285, -0.052], [0, 0.285, 0.052], 0.041);
+    // Low, tapered wood coamings and hand rails around the open cockpit.
+    for (const side of [-1, 1]) {
+      const face = new THREE.Shape();
+      face.moveTo(-1.51, 0.475);
+      face.lineTo(-1.36, 0.615);
+      face.lineTo(0.3, 0.704);
+      face.lineTo(0.62, 0.48);
+      face.closePath();
+      const guard = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(face, { depth: 0.049, bevelEnabled: false }),
+        mat(0xc18c54),
+      );
+      guard.position.z = side * 0.462 - 0.024;
+      g.add(guard);
+      rod(
+        g,
+        white,
+        [-1.35, 0.616, 0.462 * side],
+        [0.31, 0.715, 0.462 * side],
+        0.024,
+      );
+      rod(
+        g,
+        rubber,
+        [0.31, 0.7, 0.462 * side],
+        [0.62, 0.487, 0.462 * side],
+        0.021,
+      );
+    }
+    // Numbered motor cowling and triangular lane-colour pennant.
+    numberPlate(motor, num, -0.539, 0.53, 0, -Math.PI / 2, 0.255, 0.185);
+    rod(g, metal, [1.78, 0.46, 0], [1.78, 0.865, 0], 0.009);
+    const flag = new THREE.BufferGeometry();
+    flag.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(
+        [1.78, 0.857, 0, 1.78, 0.656, 0, 1.412, 0.722, 0.024],
+        3,
+      ),
+    );
+    flag.computeVertexNormals();
+    g.add(new THREE.Mesh(flag, col));
+    const rig = {
+      hips,
+      upper,
+      torso,
+      jacket,
+      chestStripe,
+      legs,
+      arms,
+      helmet,
+      wheel,
+      lever,
+    };
     scene.add(g);
     // Contrast cuffs and elbow pads travel with the forearms.
     for (let a of arms) {
@@ -689,6 +773,8 @@ export function shipyard(scene, renderer) {
     let p = riderPose(b, enhanced),
       r = model.rig;
     r.hips.position.set(...p.hip);
+    r.wheel.rotation.x = p.wheel;
+    r.lever.rotation.z = p.lever;
     rigA.set(...p.hip);
     rigB.set(...p.chest);
     rigD.copy(rigB).sub(rigA);
@@ -710,9 +796,10 @@ export function shipyard(scene, renderer) {
       a.elbow.position.set(...w.elbow);
       a.glove.position.set(...w.hand);
     }
+    model.updateLimbs?.();
     r.helmet.position.set(...p.head);
     r.helmet.rotation.set(
-      clamp(p.lean * 0.55 - p.bank * 0.3, -0.24, 0.24),
+      clamp(p.lean * 0.19 - p.bank * 0.3, -0.24, 0.24),
       p.helmetYaw,
       -p.helmetPitch,
       "YXZ",

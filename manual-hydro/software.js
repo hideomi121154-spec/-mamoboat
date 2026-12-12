@@ -31,10 +31,13 @@ export function software(canvas) {
     let p = r.p,
       wide = cam === "wide",
       pov = cam === "pov" && !p.crash;
-    let cos = Math.cos(p.yaw),
-      sin = Math.sin(p.yaw),
-      back = wide ? 11 : pov ? -0.38 : 5.3,
-      h = wide ? 6.4 : pov ? 1.07 : 2.12;
+    const load = p.crash ? 0 : p.load;
+    let angle =
+        p.yaw + (pov ? 0 : Math.sin(p.course - p.yaw) * 0.78) + p.r * 0.14,
+      cos = Math.cos(angle),
+      sin = Math.sin(angle),
+      back = wide ? 11 : pov ? -0.38 : 5.65 + 1.58 * load,
+      h = wide ? 6.4 : pov ? 1.02 + 0.28 * load : 2.33 + 1.12 * load;
     let focal = Math.min(height * (pov ? 0.78 : 1.08), width * 1.12),
       horizon = height * (wide ? 0.18 : 0.32);
     function project(x, y, z) {
@@ -124,6 +127,20 @@ export function software(canvas) {
       }
       for (let j = -60; j < 60; j += 5)
         face(s * 207, 0, j, 5, 2, 0, 1, j % 2 ? "white" : "#216bb4");
+      if (r.laps === 1 && !menu && !p.crash)
+        for (let i = 0; i < 23; i++) {
+          const angle = (i * Math.PI) / 22;
+          oval(
+            project(
+              s * (145 + 21 * Math.sin(angle)),
+              0.08,
+              s * 21 * Math.cos(angle),
+            ),
+            0.46,
+            0.09,
+            "#62ffeda6",
+          );
+        }
       let mark = project(s * 150, 0, 0);
       objects.push([
         mark[2],
@@ -146,7 +163,11 @@ export function software(canvas) {
       for (let j = 1; j < 45; j++) {
         let a = b.trail[j];
         for (let s of [-1, 1]) {
-          let w = s * (0.45 + 0.19 * j);
+          let w =
+            s *
+            (0.45 +
+              0.19 * j +
+              Math.max(0, -a.turn * s) * Math.min(5, j * 0.42));
           oval(
             project(a.x - w * Math.sin(a.yaw), 0.05, a.z + w * Math.cos(a.yaw)),
             0.56 + j * 0.032,
@@ -201,7 +222,7 @@ export function software(canvas) {
               local(
                 -0.65 - age * 2,
                 0.07 + Math.sin(age * 3.14) * (0.26 + Math.max(0, -b.r * s)),
-                s * (0.65 + age * (0.7 + Math.max(0, -b.r * s))),
+                s * (0.65 + age * (0.7 + 2.6 * Math.max(0, -b.r * s))),
               ),
               0.042,
               0.034,
@@ -209,11 +230,14 @@ export function software(canvas) {
             );
           }
           if (b.crash < 0.5) {
-            oval(local(-0.32, 0.67, b.r * 0.18), 0.32, 0.4, color);
-            oval(local(-0.53, 0.73, b.r * 0.18), 0.22, 0.24, "#172535");
-            oval(local(0.02, 1.09, b.r * 0.29), 0.206, 0.23, color);
-            oval(local(0.03, 1.19, b.r * 0.29), 0.14, 0.045, "#ebf7ff");
-            let num = local(-0.57, 0.76, b.r * 0.18);
+            const rise = b.load * 0.37,
+              lean = b.load * Math.max(-1, Math.min(1, b.r * 2));
+            oval(local(-0.5, 0.5 + 0.5 * rise, lean * 0.13), 0.32, 0.24, color);
+            oval(local(-0.32, 0.67 + rise, lean * 0.24), 0.32, 0.4, color);
+            oval(local(-0.53, 0.73 + rise, lean * 0.24), 0.22, 0.24, "#172535");
+            oval(local(0.15, 1.04 + rise, lean * 0.46), 0.206, 0.23, color);
+            oval(local(0.15, 1.14 + rise, lean * 0.46), 0.14, 0.045, "#ebf7ff");
+            let num = local(-0.57, 0.76 + rise, lean * 0.24);
             if (num[2] > 0.23) {
               c.fillStyle = "white";
               c.textAlign = "center";

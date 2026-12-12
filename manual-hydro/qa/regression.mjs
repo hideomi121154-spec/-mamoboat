@@ -75,3 +75,19 @@ Object.assign(wake.boats[2].trail[3], { x: 20, z: 44, speed: 22 });
 step(wake, input);
 assert.ok(wake.p.wash > 0.8);
 console.log("F/L, missed buoy & retry, wall, collision, capsize, wash passed");
+
+// A single hull in clean water. Measure heading vs. velocity, not camera angle.
+const solo = create(),
+  hull = solo.p;
+for (const b of solo.boats) if (b !== hull) b.finish = 1;
+Object.assign(hull, { x: 0, z: 23, u: 22, v: 22, gas: 1 });
+let peak = 0,
+  drift = 0;
+for (let i = 0; i < 600; i++) {
+  step(solo, { steer: i < 454 ? -1 : 0, gas: 1 });
+  drift = (wrap(hull.course - hull.yaw) * 180) / Math.PI;
+  peak = Math.max(peak, drift);
+  if (i === 450) assert.ok(hull.load > 0.95 && hull.v < 18 && hull.v > 15);
+}
+assert.ok(peak > 12 && peak < 14 && Math.abs(drift) < 1 && hull.load < 0.02);
+console.log("Peak slip and residual after release (deg)", peak, drift);

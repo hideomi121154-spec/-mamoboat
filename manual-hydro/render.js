@@ -116,17 +116,24 @@ export function renderer(canvas, params) {
       currentTier = tier;
     }
     lighting(night);
-    guide.visible = !menu && !b.crash;
+    guide.visible = r.laps === 1 && !menu && !b.crash;
     let shot = menu ? "hero" : b.crash ? "chase" : cam;
     if (shot !== view) {
       view = shot;
       theta = b.yaw;
       refresh = true;
     }
-    theta += wrap(b.yaw - theta) * (1 - Math.exp(-11 * dt));
+    // Let the camera trail the velocity vector. The boat may yaw inside the
+    // frame without immediately dragging the entire horizon with it.
+    const slide = clamp(wrap(b.course - b.yaw), -0.41, 0.41);
+    const turning = b.crash ? 0 : b.load;
+    const follow = b.yaw + slide * (shot === "pov" ? 0.07 : 0.81);
+    theta +=
+      wrap(follow - theta) * (1 - Math.exp(-(shot === "pov" ? 15 : 7) * dt));
+
     let speed = clamp(b.v / 22, 0, 1),
       bob = b.y * 0.57 + speed * 0.006 * Math.sin(clock * 39),
-      ang = theta + 0.21 * wrap(b.course - b.yaw);
+      ang = menu ? b.yaw : theta;
     let c = Math.cos(ang),
       s = Math.sin(ang);
     function at(x, h, z = 0) {
@@ -136,28 +143,29 @@ export function renderer(canvas, params) {
     if (menu) {
       camera.fov = aspect < 1 ? 55 : clamp(74 / aspect, 34, 52);
       let d = aspect < 1 ? 1.88 : 1.27;
-      camera.position.copy(at(-2.65 * d, 1.025 * d, 2.24 * d));
-      camera.lookAt(at(-0.73, aspect < 1 ? 1.0 : 0.55, aspect < 1 ? 0 : -1.28));
+      camera.position.copy(at(-2.65 * d, 1.235 * d, 2.61 * d));
+      camera.lookAt(at(-0.73, aspect < 1 ? 1.0 : 0.58, aspect < 1 ? 0 : -1.28));
       camera.rotateZ(-0.047);
     } else if (shot === "pov") {
       camera.fov = 75 + speed * 7;
-      camera.position.copy(at(0.35, 1.025 + bob, b.r * 0.099));
-      camera.lookAt(at(11, -1.22, b.r * 2));
+      camera.position.copy(at(0.326, 0.86 + 0.346 * turning + bob, 0.31 * b.r));
+      camera.lookAt(at(11, -0.9, b.r * 3.65));
       camera.rotateZ(-b.roll * 0.36);
     } else if (shot === "wide") {
       camera.fov = 49;
-      camera.position.copy(at(-10, 6.7));
-      camera.lookAt(at(5, 0.1, b.r * 2));
+      camera.position.copy(at(-12.9, 8.9, -b.r * 3));
+      camera.lookAt(at(4, 0.1, b.r * 3));
     } else {
-      camera.fov = 51 + speed * 9;
+      camera.fov = 48 + speed * 7 + turning * 4;
       camera.position.copy(
         at(
-          (aspect < 1 ? -6.0 : -4.6) - speed * 0.64,
-          1.82 + bob + 0.34 * speed + 0.55 * Math.abs(b.r),
+          (aspect < 1 ? -7.9 : -6.15) - speed * 0.58 - turning * 1.96,
+          2.49 + bob + 0.4 * speed + 1.61 * turning,
+          -b.r * 1.02,
         ),
       );
-      camera.lookAt(at(5.35, -0.2, b.r * 2.22));
-      camera.rotateZ(-b.roll * 0.25);
+      camera.lookAt(at(5.65, -0.16, b.r * (aspect < 1 ? 1.83 : 4.4)));
+      camera.rotateZ(-b.roll * 0.09);
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -182,7 +190,11 @@ export function renderer(canvas, params) {
       }
       if (!far) {
         m.rider.visible = !(a === b && shot === "pov") && a.crash < 0.51;
-        animateRider(m, hero ? { ...a, r: -0.86, steer: -1, v: 19 } : a, true);
+        animateRider(
+          m,
+          hero ? { ...a, r: -0.86, steer: -1, v: 19, load: 0.92 } : a,
+          true,
+        );
         m.motor.rotation.y = a.steer * 0.34;
         m.prop.rotation.x = clock * 36;
       }

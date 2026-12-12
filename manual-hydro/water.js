@@ -181,14 +181,25 @@ export function bay(scene) {
 export function effects(scene, U) {
   const rows = 48,
     cols = 9,
-    verts = new Float32Array(6 * rows * cols * 3),
-    coords = new Float32Array(6 * rows * cols * 2),
+    fans = 6 * rows * cols,
+    fanRows = 10,
+    fanCols = 6,
+    total = fans + 12 * fanRows * fanCols,
+    verts = new Float32Array(total * 3),
+    coords = new Float32Array(total * 2),
     index = [];
   for (let i = 0; i < 6; i++)
     for (let j = 0; j < rows - 1; j++)
       for (let k = 0; k < cols - 1; k++) {
         let n = (i * rows + j) * cols + k;
         index.push(n, n + cols, n + 1, n + 1, n + cols, n + cols + 1);
+      }
+  // Both sides of every hull share the foam buffer and material.
+  for (let side = 0; side < 12; side++)
+    for (let j = 0; j < fanRows - 1; j++)
+      for (let k = 0; k < fanCols - 1; k++) {
+        const n = fans + (side * fanRows + j) * fanCols + k;
+        index.push(n, n + fanCols, n + 1, n + 1, n + fanCols, n + fanCols + 1);
       }
   let ribbon = new T.BufferGeometry();
   ribbon.setAttribute(
@@ -219,6 +230,11 @@ export function effects(scene, U) {
  float a=abs(q.x+.32*(f-.36));float crest=exp(-95.*(a-.73)*(a-.73));
  float froth=smoothstep(.21,.49,f+.12*crest+.15*(1.-a)*q.y);
  float mixA=clamp(crest*.68+froth*1.12*(1.-a),0.,1.)*q.y*(.54+.46*smoothstep(.26,.5,texture2D(noise,p.xz*.94-time*.042).b))*(1.-smoothstep(.78,1.,a));
+ if(q.x>1.5){
+   float edge=q.x-2.;
+   float drops=texture2D(noise,p.xz*.91+p.y*.64-time*.30).b;
+   mixA=q.y*(.32+.68*smoothstep(.15,.50,drops))*(1.-smoothstep(.48,1.,edge+.48*(.39-drops)));
+ }
  gl_FragColor=vec4(mix(vec3(.81,.96,1.),vec3(.43,.70,.96),night),mixA);
  #include <colorspace_fragment>
  }`,
@@ -273,13 +289,48 @@ export function effects(scene, U) {
         z: b.z - 1.25 * Math.sin(b.yaw),
         speed: b.v,
         yaw: b.yaw,
-        turn: b.r,
+        turn: b.crash ? 0 : b.r,
+        drift: b.course - b.yaw,
       };
       for (let j = 0; j < rows; j++) {
         let p = j ? b.trail[j - 1] : tip,
           f = j / 47,
           s = Math.sin(p.yaw),
           c = Math.cos(p.yaw);
+        // Cross-flow lifts a short, curved sheet at the outside chine.
+        // Use sample ages so spray stays in the water as steering unwinds.
+        if (j < fanRows) {
+          const age = j ? age0 + (j - 1) * 0.075 : 0;
+          const phase = Math.min(1, age / 0.59);
+          for (let a = 0; a < 2; a++) {
+            const side = a * 2 - 1;
+            const power = b.finish
+              ? 0
+              : Math.min(1, p.speed / 17) *
+                Math.min(
+                  1,
+                  Math.max(0, -side * p.turn) *
+                    (0.43 + 3.7 * Math.abs(p.drift || 0)),
+                );
+            for (let k = 0; k < fanCols; k++) {
+              const v = k / (fanCols - 1),
+                n = fans + ((2 * i + a) * fanRows + j) * fanCols + k;
+              const l = side * (0.56 + power * v * (0.45 + age * 9));
+              const d = 1.23 - age * 2.65 - v * 0.48;
+              verts[3 * n] = p.x - s * l + c * d;
+              verts[3 * n + 1] =
+                0.062 +
+                power *
+                  (0.16 + 1.28 * Math.sin(phase * Math.PI)) *
+                  Math.sin(v * 2.25) *
+                  (0.96 + 0.11 * Math.sin(14 * p.x + 6 * p.z + t * 9 + v * 3));
+              verts[3 * n + 2] = p.z + c * l + s * d;
+              coords[2 * n] = 2 + v;
+              coords[2 * n + 1] =
+                power * (1 - phase * phase) * Math.min(1, 0.27 + age * 13);
+            }
+          }
+        }
         for (let k = 0; k < cols; k++) {
           let a = k / 4 - 1,
             l =
@@ -319,7 +370,7 @@ export function effects(scene, U) {
           d = (k % 3 === 0 ? 1.91 : 0.59) - age * (3 + seeds[q + 1] * 5);
         let y =
           0.04 +
-          age * speed * (1.43 + seeds[q + 3] * (2.95 + load * 5.3)) -
+          age * speed * (1.43 + seeds[q + 3] * (2.95 + load * 7.9)) -
           (cloud ? 3.6 : 4.9) * age * age;
         if (y < 0.03 || speed < 0.12) continue;
         pos[n * 3] = p.x + (o.x - p.x) * mix - s * l + c * d;
@@ -328,7 +379,8 @@ export function effects(scene, U) {
         attr[n * 2] = cloud
           ? 0.205 + life * 0.45
           : 0.014 + seeds[q + 1] * 0.062;
-        attr[n * 2 + 1] = (1 - life) * (cloud ? 0.32 : 1.45) * speed;
+        attr[n * 2 + 1] =
+          (1 - life) * (cloud ? 0.32 + load * 0.28 : 1.45) * speed;
         n++;
       }
     }
