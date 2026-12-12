@@ -357,19 +357,39 @@ h2 {
       #00132bcf
     );
   }
+  /* Keep thumb controls clear of the host app's bottom toolbar. */
+  :root {
+    --bottom: max(90px, env(safe-area-inset-bottom), 13vh);
+    --bottom: max(90px, env(safe-area-inset-bottom), 13dvh);
+  }
+  #lobby, #hud, #overlay {
+    height: 100dvh;
+  }
   #intro {
-    inset: max(6vh, env(safe-area-inset-top)) 7vw auto;
+    inset: max(5vh, env(safe-area-inset-top)) 7vw var(--bottom);
+    display: flex;
+    flex-direction: column;
     transform: none;
     width: auto;
   }
   h1 {
-    font-size: 19vw;
+    font-size: min(19vw, 15vh);
   }
   .sub {
     margin: 2vh 0;
   }
   #intro > .switches {
-    margin-top: min(43vh, 95vw);
+    margin-top: auto;
+  }
+  #start {
+    height: clamp(46px, 8vh, 60px);
+    flex-shrink: 0;
+  }
+  #overlay {
+    padding-bottom: var(--bottom);
+  }
+  .panel {
+    max-height: calc(100dvh - var(--bottom) - 12px);
   }
   #map {
     position: absolute;
