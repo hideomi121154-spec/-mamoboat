@@ -71,6 +71,15 @@ const C = Object.freeze({
   halfW: 0.668,
   restitution: 0.08,
 });
+// Plan-view clearance to the buoy base using the collision hull, in metres.
+export function markGap(b, mark = L) {
+  const c = Math.cos(b.yaw),
+    s = Math.sin(b.yaw),
+    dx = mark - b.x;
+  const along = Math.max(0, Math.abs(dx * c - b.z * s) - C.halfL);
+  const across = Math.max(0, Math.abs(dx * s + b.z * c) - C.halfW);
+  return Math.max(0, Math.hypot(along, across) - 0.98);
+}
 function velocity(b) {
   return {
     x: b.u * Math.cos(b.yaw) - b.v * Math.sin(b.yaw),
@@ -257,7 +266,10 @@ export function pilot(b, race) {
         speed = Math.min(speed, Math.max(9, o.v - 1));
     }
   }
-  let aim = route(b.s + clamp(b.v * 0.68, 7, 15), lane);
+  let lead = clamp(b.v * 0.68, 7, 15);
+  let aim = race.turnAim?.(b, race, lane, lead);
+  if (aim) speed += aim.boost;
+  else aim = route(b.s + lead, lane);
   let err = wrap(
     Math.atan2(aim.z - b.z, aim.x - b.x) -
       b.yaw -

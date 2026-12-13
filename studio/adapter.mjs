@@ -1,3 +1,4 @@
+import { turnAim, options, settle } from "./corner.mjs";
 export function windowSize(pending, action) {
   return (
     pending.radius *
@@ -12,6 +13,7 @@ import {
   pilot,
   valid,
   ranking,
+  markGap,
 } from "./engine/sim.mjs";
 export { DT };
 export function race(player, seed = 1) {
@@ -19,6 +21,7 @@ export function race(player, seed = 1) {
     b = r.p,
     inputs = [],
     used = new Set();
+  r.turnAim = turnAim;
   let pending = null,
     result = null;
   const { start, turn, motor } = player.stats;
@@ -29,20 +32,7 @@ export function race(player, seed = 1) {
     const startPhase = stage === "start";
     const actions = startPhase
       ? ["全速スタート", "助走を合わせる"]
-      : ["外を回る", "出口重視"];
-    if (
-      !startPhase &&
-      b.lane > 1 &&
-      !r.boats.some(
-        (o) =>
-          o !== b &&
-          !o.crash &&
-          o.lane < b.lane &&
-          b.lane - o.lane < 3.2 &&
-          Math.abs(o.s - b.s) < 6,
-      )
-    )
-      actions[1] = "内を突く";
+      : options(b, r);
     const skill = startPhase ? start : turn;
     const bonus =
       has(startPhase ? "鋭いスタート" : "精密旋回") ||
@@ -73,6 +63,7 @@ export function race(player, seed = 1) {
         : 0.63
       : -(aggressive ? 0.93 : 0.48);
     const event = { stage, action, position, success, effect };
+    if (stage === "turn") b.plan = event;
     inputs.push(event);
     pending = null;
     return event;
@@ -86,15 +77,22 @@ export function race(player, seed = 1) {
     // Keep launch speed within the valid start window. No changes to judges or physics.
     const inCorner = b.gate === 1 || (b.gate === 2 && b.x > 85);
     b.top = r.t < 0.8 ? 22.2 : normalTop;
-    b.brake = inCorner && inputs[1]?.action === "出口重視" ? 38 : 34;
+
     b.apex = 15.8 + (turn - 50) * 0.006 + (inCorner ? corner * 0.73 : 0);
-    b.line = 4 + (inCorner && inputs[1]?.action === "内を突く" ? -1.1 : 0);
+
+    settle(r);
+    if (b.slot) b.apex += (b.slot - b.id) * 0.43;
     const ai = pilot(b, r);
     if (r.t < -3.7 && r.t >= -5.15)
       ai.gas = clamp(0.933 + 0.064 * launch + 0.00035 * (start - 50), 0.81, 1);
     if (b.gate === 1 && b.x > 100 && b.x < 143 && corner < 0)
-      ai.gas *= 1 + 0.37 * corner;
+      ai.gas =
+        inputs[1].position > 0.5 && b.x > 125
+          ? 1
+          : ai.gas * (1 + 0.37 * corner);
     step(r, ai);
+    if (b.x > 115 && !b.crash)
+      r.nearest = Math.min(r.nearest ?? Infinity, markGap(b));
     if (r.boats.every((o) => o.finish || o.crash) || r.t > 55) {
       const order = ranking(r).sort(
         (a, b) =>

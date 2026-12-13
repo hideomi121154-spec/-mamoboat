@@ -116,7 +116,7 @@ export function renderer(canvas, params) {
       currentTier = tier;
     }
     lighting(night);
-    guide.visible = r.laps === 1 && !menu && !b.crash;
+    guide.visible = !r.turnAim && r.laps === 1 && !menu && !b.crash;
     let shot = menu ? "hero" : b.crash ? "chase" : cam;
     if (shot !== view) {
       view = shot;
@@ -157,14 +157,27 @@ export function renderer(canvas, params) {
       camera.lookAt(at(4, 0.1, b.r * 3));
     } else {
       camera.fov = 48 + speed * 7 + turning * 4;
+      // Rise over the pack without snapping to a fixed broadcast angle.
+      const lift = opts.lift || 0;
+      camera.fov += lift * 4;
       camera.position.copy(
         at(
-          (aspect < 1 ? -7.9 : -6.15) - speed * 0.58 - turning * 1.96,
-          2.49 + bob + 0.4 * speed + 1.61 * turning,
-          -b.r * 1.02,
+          (aspect < 1 ? -7.9 : -6.15) -
+            speed * 0.58 -
+            turning * 1.96 -
+            lift * 5,
+          2.49 +
+            bob +
+            0.4 * speed +
+            1.61 * turning +
+            lift * (aspect < 1 ? 19 : 10.8),
+          -b.r * 1.02 + lift * 3,
         ),
       );
-      camera.lookAt(at(5.65, -0.16, b.r * (aspect < 1 ? 1.83 : 4.4)));
+      const focus = at(5.65 - lift * 2, -0.16, b.r * (aspect < 1 ? 1.83 : 4.4));
+      // Share the frame with the mark and the inside boats through entry.
+      const delta = new T.Vector3(L - focus.x, 0, -focus.z).clampLength(0, 10);
+      camera.lookAt(focus.addScaledVector(delta, 0.32 * lift));
       camera.rotateZ(-b.roll * 0.09);
     }
     camera.updateProjectionMatrix();
@@ -183,7 +196,7 @@ export function renderer(canvas, params) {
         !!m.far &&
         !(params.has("qa") && params.has("full")) &&
         camera.position.distanceToSquared(m.g.position) >
-          [18, 30, 68][tier] ** 2;
+          ([18, 30, 68][tier] + (opts.lift || 0) * 12) ** 2;
       if (m.far) {
         m.far.visible = far;
         for (let part of m.detail) part.visible = !far;

@@ -31,15 +31,20 @@ export function software(canvas) {
     let p = r.p,
       wide = cam === "wide",
       pov = cam === "pov" && !p.crash;
+    const lift = opt.lift || 0;
     const load = p.crash ? 0 : p.load;
     let angle =
         p.yaw + (pov ? 0 : Math.sin(p.course - p.yaw) * 0.78) + p.r * 0.14,
       cos = Math.cos(angle),
       sin = Math.sin(angle),
-      back = wide ? 11 : pov ? -0.38 : 5.65 + 1.58 * load,
-      h = wide ? 6.4 : pov ? 1.02 + 0.28 * load : 2.33 + 1.12 * load;
+      back = wide ? 11 : pov ? -0.38 : 5.65 + 1.58 * load + lift * 7,
+      h = wide
+        ? 6.4
+        : pov
+          ? 1.02 + 0.28 * load
+          : 2.33 + 1.12 * load + lift * 3.6;
     let focal = Math.min(height * (pov ? 0.78 : 1.08), width * 1.12),
-      horizon = height * (wide ? 0.18 : 0.32);
+      horizon = height * (wide ? 0.18 : 0.32 - lift * 0.19);
     function project(x, y, z) {
       let d = (x - p.x) * cos + (z - p.z) * sin + back,
         l = (z - p.z) * cos - (x - p.x) * sin;
@@ -127,7 +132,7 @@ export function software(canvas) {
       }
       for (let j = -60; j < 60; j += 5)
         face(s * 207, 0, j, 5, 2, 0, 1, j % 2 ? "white" : "#216bb4");
-      if (r.laps === 1 && !menu && !p.crash)
+      if (!r.turnAim && r.laps === 1 && !menu && !p.crash)
         for (let i = 0; i < 23; i++) {
           const angle = (i * Math.PI) / 22;
           oval(

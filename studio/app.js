@@ -1,3 +1,4 @@
+import { smooth } from "./engine/sim.mjs";
 import { motor, sound, silence } from "./audio.js";
 import { race, DT, windowSize } from "./adapter.mjs";
 import { manifest, skills, scenes, events, train } from "./data.mjs";
@@ -195,7 +196,11 @@ function choose() {
   modal(
     stage === "start" ? "START" : "TURN 01",
     scenes[stage] + "の作戦",
-    "作戦を選び、針が中央の帯に入ったらタップ。",
+    stage === "start"
+      ? "作戦を選び、針が中央の帯に入ったらタップ。"
+      : actions[1] === "差し"
+        ? "外を握るか、先行艇を行かせて内を差すか。"
+        : "外を握るか、艇の間を狙って切り込むか。",
     actions.map((name, i) => {
       const safe = windowSize(game.pending, name) > game.pending.radius;
       return button(
@@ -239,9 +244,15 @@ function press() {
     result.success ? "タイミング成功！" : "タイミングミス",
     result.success
       ? result.stage === "turn"
-        ? "旋回速度アップ！"
+        ? result.action === "まくり"
+          ? "スピードを保って外から攻める！"
+          : "艇首を内に向けて、出口で加速！"
         : "加速に乗った！"
-      : "立て直そう。",
+      : result.stage === "turn"
+        ? result.position > 0.5
+          ? "握りすぎた！ 外に膨らむ。"
+          : "仕掛けが早い！ 減速して立て直す。"
+        : "立て直そう。",
     [],
   );
 }
@@ -275,7 +286,9 @@ function end() {
     )
     .join("\n");
   modal(
-    "RACE RESULT",
+    Number.isFinite(game.state.nearest)
+      ? "1マーク最接近　約" + game.state.nearest.toFixed(1) + " m"
+      : "RACE RESULT",
     m.profile.name + "　" + (place ? place + "着" : "記録なし"),
     times,
     [
@@ -334,9 +347,11 @@ function tick(now) {
         : r.t < 0
           ? "助走 " + (-r.t).toFixed(1)
           : "1周　" + r.t.toFixed(1) + " s");
+    const lift =
+      cam === "chase" && !b.crash && b.gate <= 2 ? smooth(101, 138, b.x) : 0;
     const info = engine.draw(
       r,
-      { night: false, tier, cam, menu: false },
+      { night: false, tier, cam, menu: false, lift },
       delta / 1000,
       r.t + 6,
     );
