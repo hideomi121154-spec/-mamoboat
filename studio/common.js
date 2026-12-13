@@ -59,6 +59,13 @@ export function showShot(m, e) {
   $("cut").hidden = false;
 }
 export const defaults = () => manifest(structuredClone(DEFAULT_PACK));
+// Upgrade only the old bundled themes on read. Manual imports keep their colors.
+export function restorePalette(pack, theme) {
+  if (!pack || pack.paletteVersion || pack.characterId !== "ren") return pack;
+  const pair = [pack.theme?.accent, pack.theme?.button].join("/").toLowerCase();
+  if (!["#5cf9f0/#e0ff42", "#51e9ff/#ffcf43"].includes(pair)) return pack;
+  return { ...pack, theme: { ...theme } };
+}
 export function store(value) {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("mamo-studio-v01", 1);
@@ -70,8 +77,13 @@ export function store(value) {
       try {
         const tx = db.transaction("packs", value ? "readwrite" : "readonly"),
           items = tx.objectStore("packs");
-        const op = value ? items.put(value, "current") : items.get("current");
-        tx.oncomplete = () => resolve(op.result);
+        const op = value
+          ? items.put({ ...value, paletteVersion: 1 }, "current")
+          : items.get("current");
+        tx.oncomplete = () =>
+          resolve(
+            value ? op.result : restorePalette(op.result, DEFAULT_PACK.theme),
+          );
         tx.onabort = () => reject(tx.error || Error("保存に失敗しました"));
       } catch (e) {
         reject(e);

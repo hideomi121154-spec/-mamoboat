@@ -2,9 +2,9 @@
   box-sizing: border-box;
 }
 :root {
-  --accent: #51e9ff;
-  --button: #ffcf43;
-  --navy: #05132a;
+  --accent: #8ee9da;
+  --button: #d33740;
+  --navy: #081e27;
   --gap: clamp(12px, 3vw, 54px);
   --top: max(10px, env(safe-area-inset-top));
   --bottom: max(13px, env(safe-area-inset-bottom));
@@ -47,8 +47,8 @@ a {
   text-decoration: none;
   text-align: center;
   border-radius: 7px;
-  background: linear-gradient(165deg, #153c64, #071e3b 76%);
-  border-color: #9cc8f978;
+  background: linear-gradient(165deg, #204956, #102936 76%);
+  border-color: #a9d7d570;
   box-shadow:
     inset 0 1px #e5faff29,
     0 3px 8px #0004;
@@ -88,19 +88,19 @@ button:disabled {
     linear-gradient(
       115deg,
       transparent 63%,
-      #ffffff31 63% 68%,
+      #ffffff18 63% 68%,
       transparent 68% 70%,
-      #ffffff1c 70% 72%,
+      #ffffff10 70% 72%,
       transparent 72%
     ),
-    linear-gradient(#ffffff59, transparent 52%, #8b3c0024), var(--button);
+    linear-gradient(#ffb2723d, transparent 56%, #65002126), var(--button);
   color: var(--ink, #041931);
-  text-shadow: none;
-  border: 1px solid #fff9;
+  text-shadow: 0 1px 2px #45141638;
+  border: 1px solid #ffe0b69e;
   box-shadow:
-    inset 0 1px #fff8,
+    inset 0 1px #fff5,
     inset 0 -3px #5b24002e,
-    0 4px 12px #0004;
+    0 4px 14px #2a0e175c;
 }
 
 #water,
@@ -116,8 +116,9 @@ button:disabled {
 #home {
   isolation: isolate;
   background:
-    linear-gradient(90deg, #04162cfa 0%, #051936d6 29%, #07285128 68%),
-    linear-gradient(0deg, #00122c 0%, transparent 68%),
+    radial-gradient(ellipse at 93% 0%, #ffb76f80, transparent 43%),
+    linear-gradient(100deg, #061c26f5 0%, #072737c9 31%, #14666724 75%),
+    linear-gradient(0deg, #061923 0%, transparent 68%),
     url(day.jpg) 65% center/cover;
 }
 header,
@@ -190,7 +191,7 @@ h1,
 }
 #lab,
 #edit {
-  background: linear-gradient(125deg, #123963ef, #061937eb);
+  background: linear-gradient(125deg, #173e4bf2, #0b2029f2);
   font-size: clamp(13px, 1.4vw, 16px);
   padding: 8px 13px;
 }
@@ -217,9 +218,9 @@ h1,
   left: 65%;
   width: 24%;
   transform: skew(-18deg);
-  background: linear-gradient(#3fffff18, #00d6ff61);
-  border-left: 4px solid #74fcff77;
-  border-right: 2px solid #a6ffff66;
+  background: linear-gradient(#ffd29218, #31c6a253);
+  border-left: 4px solid #ffe1ad8a;
+  border-right: 2px solid #a6ffdd66;
 }
 .hero img {
   position: absolute;
@@ -235,7 +236,7 @@ h1,
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #011128 2%, #07162a00 42%);
+  background: linear-gradient(0deg, #041922 3%, #07162a00 42%);
 }
 .intro {
   position: absolute;
@@ -249,6 +250,7 @@ h1,
   text-shadow: 0 1px 5px #001631;
 }
 .intro .eyebrow {
+  color: #ffdeb1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -267,10 +269,10 @@ h1 {
   transform: skew(-9deg);
   font-style: normal;
   -webkit-text-stroke: 0.012em;
-  filter: drop-shadow(0 0.045em 0 #063b8e) drop-shadow(0 0.08em 0.1em #001632);
+  filter: drop-shadow(0 0.045em 0 #6f342e) drop-shadow(0 0.08em 0.1em #001632);
 }
 h1 span {
-  background: linear-gradient(170deg, white -20%, var(--accent) 53%, #409dff);
+  background: linear-gradient(170deg, #fff5d8 2%, #ffd298 46%, #ff8969 96%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -335,8 +337,8 @@ h1 span {
   white-space: nowrap;
   letter-spacing: 0.05em;
   padding: 3px 10px;
-  background: #042645e6;
-  border: 1px solid #61daf77a;
+  background: #0d343ae6;
+  border: 1px solid #83d3c575;
   border-radius: 4px;
 }
 #trait:empty {
@@ -349,19 +351,21 @@ h1 span {
 #target:not(:empty) {
   border: 1px solid transparent;
   background:
-    linear-gradient(110deg, #0b2b4ffa, #04142efc 70%, #072346fa) padding-box,
+    radial-gradient(ellipse at top right, #31514e44, transparent 64%)
+      padding-box,
+    linear-gradient(115deg, #113741, #081d2a 68%, #0a2128) padding-box,
     linear-gradient(
         120deg,
-        #e6fbff,
+        #ffe0b4,
         var(--accent) 15%,
-        #4275a6 37%,
-        #30679c 68%,
-        #a3eaff 98%
+        #3c6a72 37%,
+        #325563 68%,
+        #e5b782 98%
       )
       border-box;
   box-shadow:
     inset 0 1px #ffffff22,
-    inset 0 -2px #143862,
+    inset 0 -2px #15343d,
     0 7px 18px #00102259;
 }
 #stats {
@@ -382,10 +386,10 @@ h1 span {
   line-height: 1.4;
 }
 .stat:nth-child(2) {
-  --tint: #66ffc6;
+  --tint: #ffcc88;
 }
 .stat:nth-child(3) {
-  --tint: #ffcc54;
+  --tint: #ff907b;
 }
 .stat b {
   float: right;
@@ -403,21 +407,21 @@ h1 span {
   position: relative;
   height: 9px;
   margin-top: 7px;
-  background: #314764;
+  background: #2d454e;
   transform: skew(-12deg);
   border-radius: 1px;
 }
 .stat i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #3488ff, var(--tint) 70%);
+  background: linear-gradient(90deg, #24a69c, var(--tint) 70%);
   border-top: 1px solid #fffa;
 }
 .stat:nth-child(2) i {
-  background: linear-gradient(90deg, #05abc5, var(--tint));
+  background: linear-gradient(90deg, #d9914b, var(--tint));
 }
 .stat:nth-child(3) i {
-  background: linear-gradient(90deg, #ff8855, var(--tint));
+  background: linear-gradient(90deg, #cb4750, var(--tint));
 }
 .stat div:after,
 .velocity i:after {
@@ -427,7 +431,7 @@ h1 span {
   background: repeating-linear-gradient(
     90deg,
     transparent 0 calc(10% - 2px),
-    #071b34 calc(10% - 2px) 10%
+    #0b2129 calc(10% - 2px) 10%
   );
 }
 .actions button {
@@ -446,8 +450,8 @@ h1 span {
   width: 1.04em;
 }
 #practice {
-  border-color: #75cffdbb;
-  background: linear-gradient(155deg, #1469ad, #063b79 75%);
+  border-color: #8dd9cc9e;
+  background: linear-gradient(155deg, #17646a, #124250 75%);
 }
 
 #hud {
@@ -469,7 +473,7 @@ h1 span {
   padding: 0 14px;
 }
 .strip .rank {
-  background: linear-gradient(110deg, #0853a4, #0c80d3);
+  background: linear-gradient(110deg, #11626c, #1d827c);
   clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
   line-height: 46px;
   padding: 0 22px 0 15px;
@@ -529,7 +533,7 @@ h1 span {
 
 #overlay,
 #cut {
-  background: #00112675;
+  background: #05181d70;
   display: grid;
   place-items: center;
   padding: var(--top) var(--right) var(--bottom) var(--left);
@@ -538,7 +542,7 @@ h1 span {
 #box {
   max-width: 630px;
   width: 100%;
-  border-width: 2px;
+  border-width: 1px;
   border-radius: 13px;
   padding: clamp(16px, 3.3vh, 32px) clamp(16px, 3.5vw, 36px);
   text-align: center;
@@ -576,7 +580,7 @@ h2 {
 #body {
   white-space: pre-line;
   line-height: 1.56;
-  color: #d4eaff;
+  color: #deeeeb;
   font-size: clamp(14px, 2.15vh, 18px);
 }
 #buttons {
@@ -622,7 +626,7 @@ h2 {
   width: 100%;
   border-radius: 7px;
   color: #ddf5ff;
-  background: #103051;
+  background: #173639;
   box-shadow: inset 0 0 0 1px #528fc67d;
 }
 #box[data-phase="verdict"][data-hit="true"] .feedback {
@@ -640,7 +644,7 @@ h2 {
   gap: 6px;
   text-align: left;
   padding-inline: 10px;
-  background: linear-gradient(160deg, #153c64, #092649);
+  background: linear-gradient(160deg, #204956, #0a2632);
 }
 .workout b {
   font-size: 17px;
@@ -732,11 +736,11 @@ h2 {
   transform: translateX(-50%);
   background:
     repeating-linear-gradient(115deg, transparent 0 7px, #fff3 7px 10px),
-    linear-gradient(#d5fdff, var(--accent) 25%, #1095bb);
+    linear-gradient(#d5fdff, var(--accent) 25%, #249889);
   box-shadow:
     inset 2px 0 white,
     inset -2px 0 white,
-    0 0 15px #47eaff77;
+    0 0 15px #60efcf77;
 }
 #zone:after {
   content: "";
@@ -752,7 +756,7 @@ h2 {
   bottom: -6px;
   width: 5px;
   transform: translateX(-50%);
-  background: #ff3456;
+  background: #ff4e44;
   box-shadow:
     0 0 0 1.5px white,
     0 0 7px #03162a;
@@ -915,7 +919,7 @@ h2 {
   font-size: 16px;
 }
 #studio {
-  background: #04132a;
+  background: #071e29;
   display: flex;
   flex-direction: column;
 }
@@ -978,7 +982,7 @@ aside button {
 nav {
   position: sticky;
   top: 0;
-  background: #04132a;
+  background: #071e29;
   gap: 4px;
   padding-bottom: 7px;
   z-index: 1;
@@ -1166,10 +1170,10 @@ label select,
   }
   .hero img {
     right: -12%;
-    bottom: 14%;
+    bottom: 9%;
   }
   .dock {
-    bottom: calc(var(--bottom) + 8vh);
+    bottom: calc(var(--bottom) + 2vh);
   }
 }
 @media (orientation: landscape) and (max-height: 350px) {
@@ -1239,7 +1243,7 @@ label select,
   margin-right: auto;
 }
 #review canvas {
-  background: linear-gradient(160deg, #0c4167, #052646);
+  background: linear-gradient(160deg, #104451, #082c36);
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -1419,6 +1423,7 @@ label select,
     max-width: none;
   }
   .actions #play {
+    font-size: clamp(18px, 5.6vw, 25px);
     flex: 1.7;
   }
 }

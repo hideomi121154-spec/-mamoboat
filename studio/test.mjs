@@ -13,6 +13,22 @@ const m = {
   traits: ["精密旋回"],
   events: [{ trigger: "training", stat: "start", gain: 4 }],
 };
+import { restorePalette } from "./common.js";
+for (const [accent, button] of [
+  ["#5cf9f0", "#e0ff42"],
+  ["#51e9ff", "#ffcf43"],
+]) {
+  const old = { ...m, characterId: "ren", theme: { accent, button } };
+  const next = restorePalette(old, configured.theme);
+  assert.deepEqual(next, { ...old, theme: configured.theme });
+  for (const keep of [
+    { ...old, paletteVersion: 1 },
+    { ...old, theme: { accent, button: "#cc2233" } },
+    { ...old, characterId: "other" },
+  ]) {
+    assert.equal(restorePalette(keep, configured.theme), keep);
+  }
+}
 const original = {
   profile: MamoPlayer.normalize({ name: "テスト", appearance: { eye: 1 } }),
   start: 35,
