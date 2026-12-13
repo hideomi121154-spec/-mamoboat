@@ -1,3 +1,4 @@
+import { setup, decide, record } from "./tactics.mjs";
 import { turnAim, options, settle } from "./corner.mjs";
 export function windowSize(pending, action) {
   return (
@@ -22,6 +23,7 @@ export function race(player, seed = 1) {
     inputs = [],
     used = new Set();
   r.turnAim = turnAim;
+  setup(r, player);
   let pending = null,
     result = null;
   const { start, turn, motor } = player.stats;
@@ -80,6 +82,7 @@ export function race(player, seed = 1) {
 
     b.apex = 15.8 + (turn - 50) * 0.006 + (inCorner ? corner * 0.73 : 0);
 
+    if (r.frame % 6 === 0 && r.t >= 4 && !r.resorted) decide(r);
     settle(r);
     if (b.slot) b.apex += (b.slot - b.id) * 0.43;
     const ai = pilot(b, r);
@@ -91,6 +94,8 @@ export function race(player, seed = 1) {
           ? 1
           : ai.gas * (1 + 0.37 * corner);
     step(r, ai);
+    if (r.frame % 6 === 0 && r.frame >= 11 / DT && r.frame <= 19 / DT)
+      record(r);
     if (b.x > 115 && !b.crash)
       r.nearest = Math.min(r.nearest ?? Infinity, markGap(b));
     if (r.boats.every((o) => o.finish || o.crash) || r.t > 55) {

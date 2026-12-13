@@ -306,6 +306,7 @@ function sample(b, race) {
         }
       }
     }
+  w *= b.washFactor ?? 1;
   b.wash = w;
   b.wave = w * Math.sin(phase);
 }

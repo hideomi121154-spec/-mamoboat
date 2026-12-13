@@ -127,3 +127,47 @@ while (!current.result && current.state.frame < 7800) {
   current.tick();
 }
 assert.ok(current.result && current.result.order.length === 6);
+
+// Counterfactual: identical grid, launch and timing. Only boat 4's tactic changes.
+const { example } = await import("./review.js");
+const hold = example(m, 0),
+  close = example(m, 1);
+assert.equal(hold.boats[4].tactic, "まくり差し");
+assert.equal(close.boats[4].tactic, "まくり");
+assert.equal(close.p.tactic, "まくり差し");
+assert.equal(hold.hits, 0);
+assert.equal(close.hits, 0);
+assert.equal(hold.history.length, 161);
+assert.deepEqual(hold.history, example(m, 0).history);
+assert.ok(
+  hold.history.every(
+    (row) => row.length === 6 && row.every((p) => p.every(Number.isFinite)),
+  ),
+);
+const atEight = hold.history[60];
+assert.ok(atEight[2][0] < atEight[4][0] && atEight[4][0] < atEight[3][0]);
+assert.ok(hold.history[70][4][1] < hold.history[70][2][1]);
+function distance(r, index) {
+  return Math.min(
+    ...r.history.map((row) => {
+      const [x, z, yaw] = row[index];
+      return markGap({ x, z, yaw });
+    }),
+  );
+}
+const cutGap = distance(hold, 4),
+  wideGap = distance(close, 4);
+assert.ok(cutGap < 3 && wideGap > cutGap + 6);
+console.log({ cutGap, wideGap });
+assert.equal(p.stats.attack, 50);
+assert.throws(() => player({ ...original, calm: -1 }));
+const elite = race({
+  ...m,
+  stats: { ...m.stats, pass: 90, waves: 90 },
+  traits: ["一瞬の隙", "荒水面巧者"],
+}).state.p;
+assert.ok(
+  elite.washFactor < hold.p.washFactor &&
+    elite.skill.pass > hold.p.skill.pass &&
+    elite.skill.gap > 0,
+);

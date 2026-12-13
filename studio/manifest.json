@@ -1,14 +1,28 @@
 {
   "schemaVersion": 1,
   "characterId": "ren",
-  "framing": { "helmet": 2, "raceSuit": 2 },
+  "framing": {
+    "helmet": 2,
+    "raceSuit": 2
+  },
   "profile": {
     "schemaVersion": 1,
     "id": "studio-ren",
     "name": "天海 蓮",
-    "appearance": { "characterId": "ren" }
+    "appearance": {
+      "characterId": "ren"
+    }
   },
-  "stats": { "start": 55, "turn": 62, "motor": 52 },
+  "stats": {
+    "start": 55,
+    "turn": 62,
+    "motor": 52,
+    "judgment": 50,
+    "pass": 50,
+    "attack": 50,
+    "waves": 50,
+    "calm": 50
+  },
   "traits": ["精密旋回"],
   "images": {
     "portrait": "ren-v2-neutral.png",
@@ -20,7 +34,10 @@
     "smile": "ren-opening-red.webp",
     "tired": "ren-tired-red.webp"
   },
-  "theme": { "accent": "#5cf9f0", "button": "#e0ff42" },
+  "theme": {
+    "accent": "#5cf9f0",
+    "button": "#e0ff42"
+  },
   "events": [
     {
       "trigger": "start",
@@ -57,6 +74,46 @@
       "duration": 1800,
       "stat": "motor",
       "gain": 3
+    },
+    {
+      "trigger": "training",
+      "face": "helmet",
+      "line": "前の艇が膨らむ。次はそこを狙える。",
+      "duration": 1600,
+      "stat": "judgment",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "raceSuit",
+      "line": "一瞬だけ待つ。今の差し、手応えあったぞ！",
+      "duration": 1600,
+      "stat": "pass",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "smile",
+      "line": "外からでも届く。もう一度、全速で！",
+      "duration": 1600,
+      "stat": "attack",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "tired",
+      "line": "引き波を越えた後も、艇が暴れなかった。",
+      "duration": 1600,
+      "stat": "waves",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "portrait",
+      "line": "焦るな。出口まで見えてる。",
+      "duration": 1600,
+      "stat": "calm",
+      "gain": 4
     }
   ]
 }

@@ -1,7 +1,15 @@
 import { smooth } from "./engine/sim.mjs";
 import { motor, sound, silence } from "./audio.js";
 import { race, DT, windowSize } from "./adapter.mjs";
-import { manifest, skills, scenes, events, train } from "./data.mjs";
+import { review, example } from "./review.js";
+import {
+  manifest,
+  mainSkills,
+  skills,
+  scenes,
+  events,
+  train,
+} from "./data.mjs";
 import {
   $,
   el,
@@ -26,7 +34,7 @@ let m = defaults(),
   cursor = 0,
   last = 0,
   acc = 0,
-  seed = 1,
+  seed = Number(new URLSearchParams(location.search).get("heat")) === 3 ? 3 : 1,
   timer,
   tier = 1,
   cam = "chase",
@@ -57,6 +65,7 @@ function toast(msg) {
 }
 function home() {
   silence();
+  $("review")?.remove();
   phase = "home";
   game = null;
   theme(m);
@@ -67,7 +76,7 @@ function home() {
   $("name").textContent = m.profile.name;
   $("trait").textContent = m.traits.join("・");
   $("stats").replaceChildren(
-    ...Object.entries(skills).map(([k, label]) => {
+    ...Object.entries(mainSkills).map(([k, label]) => {
       const block = el("span", label, "stat"),
         bar = el("div"),
         fill = el("i");
@@ -103,6 +112,8 @@ function route() {
 function modal(tag, title, desc, buttons) {
   silence();
   $("overlay").hidden = false;
+  $("box").scrollTop = 0;
+  $("buttons").classList.toggle("practice", phase === "training");
   $("overline").textContent = tag;
   $("heading").textContent = title;
   $("body").replaceChildren(desc);
@@ -110,28 +121,35 @@ function modal(tag, title, desc, buttons) {
 }
 $("practice").onclick = () => {
   phase = "training";
-  modal("TRAINING", "練習を選択", "能力は100まで上昇します。", [
+  modal("TRAINING", "練習を選択", "現在の能力と上昇値　／　上限 100", [
     ...events(m, "training").map((e) =>
-      button(skills[e.stat] + " ＋" + e.gain, async () => {
-        if (phase !== "training") return;
-        phase = "saving";
-        $("overlay").hidden = true;
-        showShot(m, e);
-        const next = structuredClone(m),
-          gain = train(next, e);
-        let status = skills[e.stat] + " ＋" + gain;
-        try {
-          await store(next);
-        } catch (err) {
-          status = "未保存　" + storageError(err);
-        }
-        m = next;
-        if (phase === "saving") {
-          phase = "trained";
-          remaining = e.duration;
-          toast(status);
-        }
-      }),
+      button(
+        skills[e.stat] +
+          " " +
+          m.stats[e.stat] +
+          " ＋" +
+          Math.min(e.gain, 100 - m.stats[e.stat]),
+        async () => {
+          if (phase !== "training") return;
+          phase = "saving";
+          $("overlay").hidden = true;
+          showShot(m, e);
+          const next = structuredClone(m),
+            gain = train(next, e);
+          let status = skills[e.stat] + " ＋" + gain;
+          try {
+            await store(next);
+          } catch (err) {
+            status = "未保存　" + storageError(err);
+          }
+          m = next;
+          if (phase === "saving") {
+            phase = "trained";
+            remaining = e.duration;
+            toast(status);
+          }
+        },
+      ),
     ),
     button("戻る", home),
   ]);
@@ -145,6 +163,7 @@ function begin() {
   $("home").hidden = $("overlay").hidden = true;
   $("water").hidden = $("hud").hidden = false;
   if (enabled) sound(true);
+  $("target").textContent = "";
   game = race(m, seed);
   phase = "run";
   acc = 0;
@@ -262,7 +281,21 @@ addEventListener("keydown", (e) => {
     press();
   }
 });
+function showReview(state, choice) {
+  phase = "review";
+  $("home").hidden = $("overlay").hidden = true;
+  $("review")?.remove();
+  const demo = choice !== undefined;
+  document.body.append(
+    review(state, demo ? home : end, demo ? () => compare(1 - choice) : null),
+  );
+}
+function compare(choice) {
+  showReview(example(m, choice), choice);
+}
+$("lab").onclick = () => compare(0);
 function end() {
+  $("review")?.remove();
   phase = "end";
   $("hud").hidden = true;
   const { order, place } = game.result;
@@ -300,6 +333,7 @@ function end() {
         },
         "primary",
       ),
+      button("1マーク再生", () => showReview(game.state)),
       button("ホーム", home),
     ],
   );
@@ -347,6 +381,11 @@ function tick(now) {
         : r.t < 0
           ? "助走 " + (-r.t).toFixed(1)
           : "1周　" + r.t.toFixed(1) + " s");
+    const note =
+      b.gate <= 2 && b.x > 100 && b.tactic
+        ? "4号艇　" + b.tactic + (b.held ? "　進路調整" : "")
+        : "";
+    if ($("target").textContent !== note) $("target").textContent = note;
     const lift =
       cam === "chase" && !b.crash && b.gate <= 2 ? smooth(101, 138, b.x) : 0;
     const info = engine.draw(

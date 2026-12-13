@@ -1,4 +1,12 @@
-import { skills, scenes, slots, manifest, player } from "./data.mjs";
+import {
+  mainSkills,
+  tactics,
+  skills,
+  scenes,
+  slots,
+  manifest,
+  player,
+} from "./data.mjs";
 import {
   $,
   el,
@@ -295,8 +303,17 @@ export function editor(source, onSave, onExit) {
         }),
         field("選手ID", m.profile.id, (v) => (m.profile.id = v)),
         row(
-          ...Object.entries(skills).map(([k, n]) =>
+          ...Object.entries(mainSkills).map(([k, n]) =>
             field(n, m.stats[k], (v) => (m.stats[k] = v), "number"),
+          ),
+        ),
+        ...[0, 3].map((i) =>
+          row(
+            ...Object.entries(tactics)
+              .slice(i, i + 3)
+              .map(([k, n]) =>
+                field(n, m.stats[k], (v) => (m.stats[k] = v), "number"),
+              ),
           ),
         ),
         field(
@@ -310,7 +327,7 @@ export function editor(source, onSave, onExit) {
         ),
         el(
           "p",
-          "能力値は0〜100。鋭いスタート・勝負強さは発進、精密旋回・冷静な判断は旋回の成功幅を広げます。整備の極意は機力に加算。",
+          "能力値は0〜100。鋭いスタート・勝負強さは発進、精密旋回・冷静な判断は旋回の成功幅を広げます。整備の極意は機力に加算。判断力と冷静さは混戦、攻撃性は外攻め、差し技術は切り込み、波乗り技術は引き波に影響。全速まくり・電光石火の差し・インの絶対王者・荒水面巧者・一瞬の隙・展開読みも使用可能。",
         ),
       );
     } else {

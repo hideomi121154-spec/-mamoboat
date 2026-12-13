@@ -1,5 +1,13 @@
 import "../success/player-model.js";
-export const skills = { start: "スタート", turn: "旋回", motor: "機力" };
+export const mainSkills = { start: "スタート", turn: "旋回", motor: "機力" };
+export const tactics = {
+  judgment: "判断力",
+  pass: "差し技術",
+  attack: "攻撃性",
+  waves: "波乗り技術",
+  calm: "冷静さ",
+};
+export const skills = { ...mainSkills, ...tactics };
 export const scenes = {
   start: "スタート",
   turn: "第1ターン",
@@ -36,6 +44,10 @@ export function player(source) {
   const raw = source.stats || source,
     stats = {};
   for (const k of Object.keys(skills)) {
+    if (Object.hasOwn(tactics, k) && !Object.hasOwn(raw, k)) {
+      stats[k] = 50;
+      continue;
+    }
     check(
       Number.isInteger(raw[k]) && raw[k] >= 0 && raw[k] <= 100,
       skills[k] + "は0〜100の整数です",
