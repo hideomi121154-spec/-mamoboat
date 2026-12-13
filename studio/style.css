@@ -321,6 +321,18 @@ h1 span {
   transform: skew(-9deg);
   -webkit-text-stroke: 0.03em;
 }
+#name,
+.shot b {
+  color: #fff;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.12em 0.85em 0.12em 0.54em;
+  background: linear-gradient(103deg, #ed253c 0 0.23em, #fff 0.24em 0.31em, transparent 0.32em),
+    linear-gradient(110deg, #0641b8, #0064e6);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.36em) 100%, 0 100%);
+  text-shadow: 0 1px 2px #002874;
+  font-weight: 900;
+}
 #name {
   overflow: hidden;
   white-space: nowrap;
@@ -328,7 +340,8 @@ h1 span {
   max-width: 48vw;
 }
 #trait {
-  color: var(--accent);
+  color: #0641b8;
+  text-shadow: none;
   font-weight: 700;
   font-size: clamp(12px, 2vh, 16px);
   max-width: 30vw;
@@ -337,8 +350,8 @@ h1 span {
   white-space: nowrap;
   letter-spacing: 0.05em;
   padding: 3px 10px;
-  background: #0d343ae6;
-  border: 1px solid #83d3c575;
+  background: #fff;
+  border: 1px solid #77baff;
   border-radius: 4px;
 }
 #trait:empty {
@@ -551,6 +564,7 @@ h1 span {
   overflow-wrap: anywhere;
 }
 #overline {
+  color: #fff;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -563,9 +577,10 @@ h1 span {
   width: 12%;
   height: 2px;
   transform: skew(-30deg);
-  background: linear-gradient(90deg, transparent, var(--accent));
+  background: linear-gradient(90deg, transparent, #ff3447);
 }
 #overline:after {
+  background: linear-gradient(90deg, transparent, #318cff);
   transform: rotate(180deg) skew(-30deg);
 }
 h2 {
@@ -574,7 +589,7 @@ h2 {
   font-weight: 900;
   letter-spacing: 0.04em;
   line-height: 1.28;
-  text-shadow: 0 2px #133b67;
+  text-shadow: 0 2px 3px #0009;
   transform: skew(-6deg);
 }
 #body {
@@ -905,8 +920,8 @@ h2 {
   flex: 1;
 }
 .shot b {
-  color: var(--accent);
   display: block;
+  font-size: clamp(17px, 2.6vw, 25px);
 }
 .shot strong {
   display: block;
@@ -1382,7 +1397,8 @@ label select,
 }
 .shot strong {
   font-weight: 900;
-  text-shadow: 0 3px #093d7c;
+  color: #fff;
+  text-shadow: 0 2px 3px #0009;
 }
 .shot b {
   letter-spacing: 0.12em;
