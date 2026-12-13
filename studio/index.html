@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>MAMO BOAT STUDIO • MINATO GP</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="water"></canvas>
+    <main id="home" hidden>
+      <header>
+        <strong class="logo"><i></i>MAMO BOAT</strong
+        ><a href="#studio" id="edit">素材管理</a>
+      </header>
+      <div class="hero"><img id="ren" alt="" /></div>
+      <section class="intro">
+        <div class="eyebrow">MINATO GRAND PRIX</div>
+        <h1>水上の<span>挑戦者</span></h1>
+        <div class="course">みなと競艇場　 /　6艇・1周</div>
+      </section>
+      <section class="dock">
+        <div class="driver">
+          <b class="number">4</b><b id="name"></b><small id="trait"></small>
+        </div>
+        <div id="stats"></div>
+        <div class="actions">
+          <button id="practice">育成</button
+          ><button id="play" class="primary">レース開始</button>
+        </div>
+      </section>
+    </main>
+    <section id="hud" hidden>
+      <div class="strip">
+        <span><b id="place"></b> / 6</span><span id="speed"></span
+        ><span id="running">自動走行</span><button id="audio">音 OFF</button
+        ><button id="cam">追走</button><button id="pause">一時停止</button>
+      </div>
+    </section>
+    <div id="overlay" hidden>
+      <section id="box">
+        <div class="eyebrow" id="overline"></div>
+        <h2 id="heading"></h2>
+        <div id="body"></div>
+        <div id="buttons"></div>
+      </section>
+    </div>
+    <div id="cut" hidden></div>
+    <div id="notice" role="status"></div>
+    <section id="studio" hidden>
+      <header>
+        <strong class="logo"><i></i>STUDIO <small>v0.1</small></strong
+        ><button id="exit">ゲームへ</button>
+      </header>
+      <div id="workspace">
+        <aside>
+          <div id="preview"></div>
+          <button id="previewBtn">演出を再生</button>
+          <p id="saved" role="status"></p>
+          <button class="primary" id="save">端末に保存</button>
+        </aside>
+        <section class="editor">
+          <nav id="tabs"></nav>
+          <section id="fields"></section>
+        </section>
+      </div>
+    </section>
+    <script src="game.js"></script>
+  </body>
+</html>

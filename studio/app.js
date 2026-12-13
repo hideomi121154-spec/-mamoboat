@@ -1,0 +1,377 @@
+import { motor, sound, silence } from "./audio.js";
+import { race, DT, windowSize } from "./adapter.mjs";
+import { manifest, skills, scenes, events, train } from "./data.mjs";
+import {
+  $,
+  el,
+  button,
+  theme,
+  picture,
+  showShot,
+  defaults,
+  store,
+  storageError,
+} from "./common.js";
+import { editor } from "./editor.js";
+import { renderer } from "./engine/render.js";
+import { software } from "./engine/software.js";
+let m = defaults(),
+  closeEditor = null,
+  game,
+  engine,
+  phase = "home",
+  remaining = 0,
+  action = "",
+  cursor = 0,
+  last = 0,
+  acc = 0,
+  seed = 1,
+  timer,
+  tier = 1,
+  cam = "chase",
+  slow = 0,
+  frames = 0,
+  elapsed = 0;
+const diag = new URLSearchParams(location.search).has("qa");
+if (diag)
+  window.qa = {
+    get game() {
+      return game;
+    },
+    get phase() {
+      return phase;
+    },
+    get data() {
+      return m;
+    },
+    get cursor() {
+      return cursor;
+    },
+    frames: [],
+  };
+function toast(msg) {
+  clearTimeout(timer);
+  $("notice").textContent = msg;
+  timer = setTimeout(() => ($("notice").textContent = ""), 2200);
+}
+function home() {
+  silence();
+  phase = "home";
+  game = null;
+  theme(m);
+  for (const id of ["studio", "hud", "overlay", "cut", "water"])
+    $(id).hidden = true;
+  $("home").hidden = false;
+  $("ren").replaceWith(Object.assign(picture(m, "portrait"), { id: "ren" }));
+  $("name").textContent = m.profile.name;
+  $("trait").textContent = m.traits.join("・");
+  $("stats").replaceChildren(
+    ...Object.entries(skills).map(([k, label]) => {
+      const block = el("span", label, "stat"),
+        bar = el("div"),
+        fill = el("i");
+      fill.style.width = m.stats[k] + "%";
+      bar.append(fill);
+      block.append(el("b", m.stats[k]), bar);
+      return block;
+    }),
+  );
+  $("practice").disabled = !events(m, "training").length;
+}
+function route() {
+  if (location.hash === "#studio") {
+    if (phase === "saving") {
+      location.hash = "";
+      return;
+    }
+    if (closeEditor) return;
+    home();
+    $("home").hidden = true;
+    $("studio").hidden = false;
+    closeEditor = editor(
+      m,
+      (v) => (m = v),
+      () => (location.hash = ""),
+    );
+  } else if (phase === "saving") return;
+  else if (!closeEditor || closeEditor()) {
+    closeEditor = null;
+    home();
+  } else location.hash = "studio";
+}
+function modal(tag, title, desc, buttons) {
+  silence();
+  $("overlay").hidden = false;
+  $("overline").textContent = tag;
+  $("heading").textContent = title;
+  $("body").replaceChildren(desc);
+  $("buttons").replaceChildren(...buttons);
+}
+$("practice").onclick = () => {
+  phase = "training";
+  modal("TRAINING", "練習を選択", "能力は100まで上昇します。", [
+    ...events(m, "training").map((e) =>
+      button(skills[e.stat] + " ＋" + e.gain, async () => {
+        if (phase !== "training") return;
+        phase = "saving";
+        $("overlay").hidden = true;
+        showShot(m, e);
+        const next = structuredClone(m),
+          gain = train(next, e);
+        let status = skills[e.stat] + " ＋" + gain;
+        try {
+          await store(next);
+        } catch (err) {
+          status = "未保存　" + storageError(err);
+        }
+        m = next;
+        if (phase === "saving") {
+          phase = "trained";
+          remaining = e.duration;
+          toast(status);
+        }
+      }),
+    ),
+    button("戻る", home),
+  ]);
+};
+let enabled = false;
+$("audio").onclick = () => {
+  enabled = sound(!enabled);
+  $("audio").textContent = enabled ? "音 ON" : "音 OFF";
+};
+function begin() {
+  $("home").hidden = $("overlay").hidden = true;
+  $("water").hidden = $("hud").hidden = false;
+  if (enabled) sound(true);
+  game = race(m, seed);
+  phase = "run";
+  acc = 0;
+  tier = 1;
+  slow = 0;
+  frames = elapsed = 0;
+  if (!engine) {
+    const canvas = $("water");
+    if (
+      canvas.getContext("webgl2", {
+        antialias: true,
+        powerPreference: "high-performance",
+      })
+    ) {
+      try {
+        engine = renderer(canvas, new URLSearchParams());
+      } catch {
+        canvas.replaceWith(Object.assign(el("canvas"), { id: "water" }));
+      }
+    }
+    if (!engine) engine = software($("water"));
+  }
+  last = performance.now();
+}
+$("play").onclick = begin;
+$("cam").onclick = () => {
+  cam = { chase: "wide", wide: "pov", pov: "chase" }[cam];
+  $("cam").textContent = { chase: "追走", wide: "俯瞰", pov: "選手" }[cam];
+};
+$("pause").onclick = () => {
+  phase = "paused";
+  modal("MINATO GP", "一時停止", engine.gl ? "3D描画" : "簡易描画", [
+    button(
+      "再開",
+      () => {
+        phase = "run";
+        $("overlay").hidden = true;
+      },
+      "primary",
+    ),
+    button("やり直す", begin),
+    button("ホーム", home),
+  ]);
+};
+function choose() {
+  $("cut").hidden = true;
+  phase = "choose";
+  const { stage, actions } = game.pending;
+  modal(
+    stage === "start" ? "START" : "TURN 01",
+    scenes[stage] + "の作戦",
+    "作戦を選び、針が中央の帯に入ったらタップ。",
+    actions.map((name, i) => {
+      const safe = windowSize(game.pending, name) > game.pending.radius;
+      return button(
+        name + "　" + (safe ? "安定" : "勝負"),
+        () => timing(name),
+        i === 0 ? "primary" : "",
+      );
+    }),
+  );
+}
+function timing(name) {
+  if (phase !== "choose") return;
+  phase = "timing";
+  action = name;
+  remaining = 0;
+  cursor = 0;
+  const track = el("div");
+  track.id = "meter";
+  const zone = el("div"),
+    needle = el("i");
+  needle.id = "needle";
+  zone.id = "zone";
+  zone.style.width = windowSize(game.pending, name) * 200 + "%";
+  track.append(zone, needle);
+  const tap = button("ここでタップ", press, "primary");
+  tap.id = "tap";
+  tap.onpointerdown = (e) => {
+    e.preventDefault();
+    press();
+  };
+  modal(scenes[game.pending.stage], action, track, [tap]);
+}
+function press() {
+  if (phase !== "timing") return;
+  const result = game.input(action, cursor);
+  if (!result) return;
+  phase = "verdict";
+  remaining = 900;
+  modal(
+    result.action,
+    result.success ? "タイミング成功！" : "タイミングミス",
+    result.success
+      ? result.stage === "turn"
+        ? "旋回速度アップ！"
+        : "加速に乗った！"
+      : "立て直そう。",
+    [],
+  );
+}
+addEventListener("keydown", (e) => {
+  if (phase === "timing" && e.code === "Space") {
+    e.preventDefault();
+    press();
+  }
+});
+function end() {
+  phase = "end";
+  $("hud").hidden = true;
+  const { order, place } = game.result;
+  const times = order
+    .map(
+      (b, i) =>
+        (b.finish && b.st >= 0 && b.st < 1 ? i + 1 + "着" : "―") +
+        "　" +
+        b.id +
+        "号艇　" +
+        (b.crash
+          ? "転覆"
+          : b.st < 0
+            ? "F"
+            : b.st >= 1
+              ? "L"
+              : b.finish
+                ? b.finish.toFixed(2) + " 秒"
+                : "未完走") +
+        (b === game.state.p ? "　自艇" : ""),
+    )
+    .join("\n");
+  modal(
+    "RACE RESULT",
+    m.profile.name + "　" + (place ? place + "着" : "記録なし"),
+    times,
+    [
+      button(
+        "もう一度",
+        () => {
+          seed = (seed % 8) + 1;
+          begin();
+        },
+        "primary",
+      ),
+      button("ホーム", home),
+    ],
+  );
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  const interval = now - last;
+  if (phase === "run" && interval < (tier ? 14 : 30)) return;
+  const delta = Math.max(0, Math.min(200, interval));
+  last = now;
+  if (document.hidden) return;
+  if (phase === "timing") {
+    remaining += delta;
+    cursor = 1 - Math.abs(1 - ((remaining / 980) % 2));
+    $("needle").style.left = cursor * 100 + "%";
+  } else if (["cut", "trained", "verdict"].includes(phase)) {
+    remaining -= delta;
+    if (remaining <= 0) {
+      if (phase === "cut") choose();
+      else if (phase === "trained") home();
+      else {
+        phase = "run";
+        $("overlay").hidden = true;
+      }
+    }
+  } else if (phase === "run") {
+    acc += delta / 1000;
+    while (acc >= DT) {
+      game.tick();
+      acc -= DT;
+      if (game.pending || game.result) {
+        acc = 0;
+        break;
+      }
+    }
+    const r = game.state,
+      b = r.p;
+    motor(r);
+    $("place").textContent = game.place;
+    $("speed").textContent = Math.round(b.v * 3.6) + " km/h";
+    $("running").textContent =
+      (engine.gl ? "" : "簡易 · ") +
+      (b.finish
+        ? "他艇待ち"
+        : r.t < 0
+          ? "助走 " + (-r.t).toFixed(1)
+          : "1周　" + r.t.toFixed(1) + " s");
+    const info = engine.draw(
+      r,
+      { night: false, tier, cam, menu: false },
+      delta / 1000,
+      r.t + 6,
+    );
+    if (diag) qa.frames.push([interval, info.calls, info.width, info.height]);
+    frames++;
+    elapsed += delta;
+    if (elapsed > 1200) {
+      slow = (frames * 1000) / elapsed < 36 ? slow + 1 : 0;
+      if (slow >= 2) tier = 0;
+      frames = elapsed = 0;
+    }
+    if (game.result) end();
+    else if (game.pending) {
+      silence();
+      phase = "cut";
+      const list = events(m, game.pending.stage),
+        e = list[Math.floor(Math.random() * list.length)];
+      showShot(m, e);
+      remaining = e.duration;
+    }
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  last = performance.now();
+  if (document.hidden) silence();
+});
+async function boot() {
+  try {
+    const data = await store();
+    if (data) m = manifest(data);
+  } catch (err) {
+    toast(storageError(err));
+  }
+  window.onhashchange = route;
+  route();
+  requestAnimationFrame(tick);
+}
+boot();
