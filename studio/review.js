@@ -1,7 +1,7 @@
 import { el, button } from "./common.js";
 import { race } from "./adapter.mjs";
 import { L } from "./engine/sim.mjs";
-const palette = [
+export const palette = [
   "#ffffff",
   "#141927",
   "#ff515e",

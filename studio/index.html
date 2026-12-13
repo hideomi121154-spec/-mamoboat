@@ -13,15 +13,28 @@
     <canvas id="water"></canvas>
     <main id="home" hidden>
       <header>
-        <strong class="logo"><i></i>MAMO BOAT</strong
-        ><button id="lab">1マーク比較</button
-        ><a href="#studio" id="edit">素材管理</a>
+        <strong class="logo"><i></i>MAMO&nbsp;<em>BOAT</em></strong
+        ><button id="lab">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M3 18h8a6 6 0 0 0 0-12H3m3 6h5m-5 3-3-3 3-3" /></svg
+          >1マーク比較</button
+        ><a href="#studio" id="edit"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path
+              d="M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z"
+            /></svg
+          >素材管理</a
+        >
       </header>
       <div class="hero"><img id="ren" alt="" /></div>
       <section class="intro">
         <div class="eyebrow">MINATO GRAND PRIX</div>
         <h1>水上の<span>挑戦者</span></h1>
-        <div class="course">みなと競艇場　 /　6艇・1周</div>
+        <div class="course">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M5 21V4m0 1c6-5 8 4 15-1v10c-7 4-9-5-15 0" /></svg
+          >みなと競艇場 <i></i>6艇・1周
+        </div>
       </section>
       <section class="dock">
         <div class="driver">
@@ -29,17 +42,30 @@
         </div>
         <div id="stats"></div>
         <div class="actions">
-          <button id="practice">育成</button
-          ><button id="play" class="primary">レース開始</button>
+          <button id="practice">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M3 17l7-7 4 4 7-9m-7 0h7v7" /></svg
+            >育成</button
+          ><button id="play" class="primary">
+            レース開始<svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M5 5l6 7-6 7m8-14 6 7-6 7" />
+            </svg>
+          </button>
         </div>
       </section>
     </main>
     <section id="hud" hidden>
       <div id="target"></div>
       <div class="strip">
-        <span><b id="place"></b> / 6</span><span id="speed"></span
+        <span class="rank"><b id="place"></b> / 6</span
+        ><span class="velocity"><b id="speed"></b> km/h<i></i></span
         ><span id="running">自動走行</span><button id="audio">音 OFF</button
-        ><button id="cam">追走</button><button id="pause">一時停止</button>
+        ><button id="cam">追走</button
+        ><button id="pause" aria-label="一時停止">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M8 5v14M16 5v14" />
+          </svg>
+        </button>
       </div>
     </section>
     <div id="overlay" hidden>

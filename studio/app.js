@@ -1,7 +1,7 @@
 import { smooth } from "./engine/sim.mjs";
 import { motor, sound, silence } from "./audio.js";
 import { race, DT, windowSize } from "./adapter.mjs";
-import { review, example } from "./review.js";
+import { review, example, palette } from "./review.js";
 import {
   manifest,
   mainSkills,
@@ -112,6 +112,7 @@ function route() {
 function modal(tag, title, desc, buttons) {
   silence();
   $("overlay").hidden = false;
+  $("box").dataset.phase = phase;
   $("box").scrollTop = 0;
   $("buttons").classList.toggle("practice", phase === "training");
   $("overline").textContent = tag;
@@ -122,13 +123,9 @@ function modal(tag, title, desc, buttons) {
 $("practice").onclick = () => {
   phase = "training";
   modal("TRAINING", "練習を選択", "現在の能力と上昇値　／　上限 100", [
-    ...events(m, "training").map((e) =>
-      button(
-        skills[e.stat] +
-          " " +
-          m.stats[e.stat] +
-          " ＋" +
-          Math.min(e.gain, 100 - m.stats[e.stat]),
+    ...events(m, "training").map((e) => {
+      const option = button(
+        "",
         async () => {
           if (phase !== "training") return;
           phase = "saving";
@@ -149,8 +146,15 @@ $("practice").onclick = () => {
             toast(status);
           }
         },
-      ),
-    ),
+        "workout",
+      );
+      option.append(
+        el("span", skills[e.stat]),
+        el("b", m.stats[e.stat]),
+        el("small", "+" + Math.min(e.gain, 100 - m.stats[e.stat])),
+      );
+      return option;
+    }),
     button("戻る", home),
   ]);
 };
@@ -222,11 +226,9 @@ function choose() {
         : "外を握るか、艇の間を狙って切り込むか。",
     actions.map((name, i) => {
       const safe = windowSize(game.pending, name) > game.pending.radius;
-      return button(
-        name + "　" + (safe ? "安定" : "勝負"),
-        () => timing(name),
-        i === 0 ? "primary" : "",
-      );
+      const pick = button(name, () => timing(name), i === 0 ? "primary" : "");
+      pick.append(el("small", safe ? "安定" : "勝負"));
+      return pick;
     }),
   );
 }
@@ -241,39 +243,48 @@ function timing(name) {
   const zone = el("div"),
     needle = el("i");
   needle.id = "needle";
+  needle.style.left = "0%";
   zone.id = "zone";
   zone.style.width = windowSize(game.pending, name) * 200 + "%";
   track.append(zone, needle);
+  const dial = el("div", null, "dial");
+  const scale = el("div", null, "scale");
+  scale.append(el("span", "早い"), el("b", "成功ゾーン"), el("span", "遅い"));
+  dial.append(track, scale);
   const tap = button("ここでタップ", press, "primary");
   tap.id = "tap";
   tap.onpointerdown = (e) => {
     e.preventDefault();
     press();
   };
-  modal(scenes[game.pending.stage], action, track, [tap]);
+  modal(scenes[game.pending.stage], action, dial, [tap]);
 }
 function press() {
   if (phase !== "timing") return;
   const result = game.input(action, cursor);
   if (!result) return;
+  const dial = $("meter").parentElement;
   phase = "verdict";
   remaining = 900;
+  const feedback = result.success
+    ? result.stage === "turn"
+      ? result.action === "まくり"
+        ? "スピードを保って外から攻める！"
+        : "艇首を内に向けて、出口で加速！"
+      : "加速に乗った！"
+    : result.stage === "turn"
+      ? result.position > 0.5
+        ? "握りすぎた！ 外に膨らむ。"
+        : "仕掛けが早い！ 減速して立て直す。"
+      : "立て直そう。";
+  // Keep the track at its original height while the player reads the result.
   modal(
     result.action,
     result.success ? "タイミング成功！" : "タイミングミス",
-    result.success
-      ? result.stage === "turn"
-        ? result.action === "まくり"
-          ? "スピードを保って外から攻める！"
-          : "艇首を内に向けて、出口で加速！"
-        : "加速に乗った！"
-      : result.stage === "turn"
-        ? result.position > 0.5
-          ? "握りすぎた！ 外に膨らむ。"
-          : "仕掛けが早い！ 減速して立て直す。"
-        : "立て直そう。",
-    [],
+    dial,
+    [el("div", feedback, "feedback")],
   );
+  $("box").dataset.hit = String(result.success);
 }
 addEventListener("keydown", (e) => {
   if (phase === "timing" && e.code === "Space") {
@@ -299,25 +310,30 @@ function end() {
   phase = "end";
   $("hud").hidden = true;
   const { order, place } = game.result;
-  const times = order
-    .map(
-      (b, i) =>
-        (b.finish && b.st >= 0 && b.st < 1 ? i + 1 + "着" : "―") +
-        "　" +
-        b.id +
-        "号艇　" +
-        (b.crash
-          ? "転覆"
-          : b.st < 0
-            ? "F"
-            : b.st >= 1
-              ? "L"
-              : b.finish
-                ? b.finish.toFixed(2) + " 秒"
-                : "未完走") +
-        (b === game.state.p ? "　自艇" : ""),
-    )
-    .join("\n");
+  const times = el("div", null, "finish-list");
+  order.forEach((b, i) => {
+    const own = b === game.state.p;
+    const row = el("div", null, own ? "own" : "");
+    const id = el("b", b.id, "bib");
+    id.style.background = palette[b.id - 1];
+    if (b.id === 1 || b.id === 5) id.style.color = "#04152c";
+    const time = b.crash
+      ? "転覆"
+      : b.st < 0
+        ? "F"
+        : b.st >= 1
+          ? "L"
+          : b.finish
+            ? b.finish.toFixed(2) + " 秒"
+            : "未完走";
+    row.append(
+      el("strong", b.finish && b.st >= 0 && b.st < 1 ? i + 1 + "着" : "―"),
+      id,
+      el("span", own ? "自艇" : "号艇"),
+      el("b", time),
+    );
+    times.append(row);
+  });
   modal(
     Number.isFinite(game.state.nearest)
       ? "1マーク最接近　約" + game.state.nearest.toFixed(1) + " m"
@@ -373,7 +389,14 @@ function tick(now) {
       b = r.p;
     motor(r);
     $("place").textContent = game.place;
-    $("speed").textContent = Math.round(b.v * 3.6) + " km/h";
+    const speed = String(Math.round(b.v * 3.6));
+    if ($("speed").textContent !== speed) {
+      $("speed").textContent = speed;
+      $("speed").parentElement.style.setProperty(
+        "--speed",
+        Math.min(+speed, 100) + "%",
+      );
+    }
     $("running").textContent =
       (engine.gl ? "" : "簡易 · ") +
       (b.finish
