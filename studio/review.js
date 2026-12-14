@@ -1,6 +1,6 @@
 import { el, button } from "./common.js";
 import { race } from "./adapter.mjs";
-import { L } from "./engine/sim.mjs";
+import { L, markGap } from "./engine/sim.mjs";
 export const palette = [
   "#ffffff",
   "#141927",
@@ -10,8 +10,8 @@ export const palette = [
   "#16e69c",
 ];
 // Same simulator as a live race. Advance only through the first turn.
-export function example(player, choice) {
-  const run = race(player, 3);
+export function example(player, choice, seed = 3) {
+  const run = race(player, seed);
   while (run.state.t < 13 && !run.result) {
     const q = run.pending;
     if (q) {
@@ -21,6 +21,21 @@ export function example(player, choice) {
     run.tick();
   }
   return run.state;
+}
+
+// Replay samples are 50 ms apart. Measure only positions the viewer can seek to.
+export function closestFrame(log, index) {
+  let gap = Infinity,
+    frame = 0;
+  for (let j = 0; j < log.length; j++) {
+    const [x, z, yaw] = log[j][index];
+    const d = markGap({ x, z, yaw });
+    if (d < gap) {
+      gap = d;
+      frame = j;
+    }
+  }
+  return { frame, gap };
 }
 
 export function review(r, back, compare) {
@@ -35,7 +50,8 @@ export function review(r, back, compare) {
     clock = el("b");
   const log = r.history,
     last = log.length - 1;
-  let focus = compare ? 4 : 3,
+  const nearest = r.boats.map((_, i) => closestFrame(log, i));
+  let focus = 3,
     playing = true,
     pos = 0,
     prev = 0;
@@ -58,7 +74,15 @@ export function review(r, back, compare) {
     playing = false;
     pos = +slider.value;
   };
-  controls.append(play, slider, clock);
+  const seek = button(
+    "",
+    () => {
+      playing = false;
+      pos = nearest[focus].frame;
+    },
+    "closest",
+  );
+  controls.append(play, slider, clock, seek);
   const list = r.boats.map((b, i) => {
     const item = button("", () => {
       focus = i;
@@ -103,6 +127,14 @@ export function review(r, back, compare) {
     )
       return;
     old = j;
+    if (active !== focus) {
+      const value = nearest[focus].gap.toFixed(1);
+      seek.textContent = "最接近 " + value + " m";
+      seek.setAttribute(
+        "aria-label",
+        focus + 1 + "号艇の最接近時に停止　約" + value + "メートル",
+      );
+    }
     active = focus;
     if (canvas.width !== size || canvas.height !== height) {
       canvas.width = size;
@@ -114,7 +146,12 @@ export function review(r, back, compare) {
       item.setAttribute("aria-pressed", String(i === focus)),
     );
     const b = r.boats[focus];
-    if (compare && focus === 4 && b.tactic === "まくり差し")
+    if (b === r.p && b.sweep != null)
+      note.textContent =
+        b.sweep >= 1
+          ? "内側に余裕ができたため、少し内へ寄せてまくる。"
+          : "内の艇と並び、外側に進路を取ってまくる。";
+    else if (compare && focus === 4 && b.tactic === "まくり差し")
       note.textContent = "4号艇を先に行かせ、3号艇の前から内へ。";
     else if (
       compare &&
@@ -209,15 +246,23 @@ export function review(r, back, compare) {
     const [x, z] = log[j][focus],
       cx = X(x),
       cy = Y(z),
-      dy = cy < 34 ? 23 : -23;
+      // Keep the number beyond the selected boat, clear of the buoy and pack.
+      right = Math.abs(cx - X(L)) < 40 && Math.abs(cy - Y(0)) < 44,
+      tx = right ? Math.min(w - 13, cx + 32) : cx,
+      ty = right ? cy + (cy < Y(0) ? -15 : 15) : cy + (cy < 34 ? 23 : -23);
     c.fillStyle = "white";
-    c.fillRect(cx - 0.7, cy + dy, 1.4, -dy);
-    circle(cx, cy + dy, 11, "#fff");
-    circle(cx, cy + dy, 9, palette[focus]);
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(tx, ty);
+    c.lineWidth = 1.4;
+    c.strokeStyle = "white";
+    c.stroke();
+    circle(tx, ty, 11, "#fff");
+    circle(tx, ty, 9, palette[focus]);
     c.textAlign = "center";
     c.fillStyle = [0, 4].includes(focus) ? "#03152c" : "white";
     c.font = "bold 13px Arial";
-    c.fillText(focus + 1, cx, cy + dy + 4.5);
+    c.fillText(focus + 1, tx, ty + 4.5);
     c.textAlign = "left";
   }
   requestAnimationFrame(frame);

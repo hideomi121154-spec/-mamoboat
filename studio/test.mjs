@@ -145,7 +145,7 @@ while (!current.result && current.state.frame < 7800) {
 assert.ok(current.result && current.result.order.length === 6);
 
 // Counterfactual: identical grid, launch and timing. Only boat 4's tactic changes.
-const { example } = await import("./review.js");
+const { example, closestFrame } = await import("./review.js");
 const hold = example(m, 0),
   close = example(m, 1);
 assert.equal(hold.boats[4].tactic, "まくり差し");
@@ -154,6 +154,14 @@ assert.equal(close.p.tactic, "まくり差し");
 assert.equal(hold.hits, 0);
 assert.equal(close.hits, 0);
 assert.equal(hold.history.length, 161);
+// Under the same start, boat 3 can fall behind (seed 3) or stay alongside (seed 1).
+const crowded = example(m, 0, 1);
+assert.ok(hold.p.sweep > 1 && crowded.p.sweep < 0.5);
+assert.ok(hold.nearest < 7 && crowded.nearest > 7.5);
+const point = closestFrame(hold.history, 3);
+assert.equal(point.gap, distance(hold, 3));
+assert.ok(Math.abs(point.gap - hold.nearest) < 0.05);
+assert.ok(point.frame > 0 && point.frame < hold.history.length - 1);
 assert.deepEqual(hold.history, example(m, 0).history);
 assert.ok(
   hold.history.every(

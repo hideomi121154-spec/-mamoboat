@@ -80,6 +80,22 @@ export function turnAim(b, race, lane, lead) {
     advance += enter * stay * (plan.success ? 1.3 : 0);
   }
   if (plan?.action === "まくり") {
+    if (plan.success && x >= -34) {
+      // Commit once at entry. Reserve 3 m laterally until our projected
+      // lead at 0.7 s clears a hull length, then taper off through the exit.
+      if (b.sweep == null) {
+        let room = 3;
+        for (const other of race.boats) {
+          if (other === b || other.crash || other.finish || other.z >= b.z)
+            continue;
+          const leadAtEntry = b.x - other.x + 0.7 * (b.v - other.v);
+          const free = b.z - other.z - 3 + 3 * smooth(3, 7, leadAtEntry);
+          room = Math.min(room, free);
+        }
+        b.sweep = clamp(room, 0, 3);
+      }
+      cut += b.sweep * smooth(-34, -9, x) * smooth(-11, 8, z);
+    }
     boost = plan.success ? 1.12 + b.skill.attack : 0.3;
     if (!plan.success) {
       advance -= (plan.position > 0.5 ? 4.8 : 2) * smooth(-36, -14, x);
