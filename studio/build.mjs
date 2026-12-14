@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { manifest } from "./data.mjs";
 await mkdir("dist", { recursive: true });
 const config = manifest(JSON.parse(await readFile("manifest.json", "utf8")));
@@ -31,3 +31,23 @@ await copyFile(
   ),
   "dist/THREE-LICENSE.txt",
 );
+
+// Serve the career and Studio together so the race frame shares its parent's origin.
+const career = await readFile("../success/index.html", "utf8");
+await mkdir("dist/success", { recursive: true });
+await writeFile(
+  "dist/success/index.html",
+  career.replace(
+    "../studio/dist/index.html?career=1",
+    "../index.html?career=1",
+  ),
+);
+for (const file of new Set([
+  "player-model.js",
+  "race-view.js",
+  ...career.match(
+    /(?:[a-fA-F0-9-]{36}|motor-scenes|ren-[a-z0-9-]+)\.(?:png|webp)/g,
+  ),
+])) {
+  await copyFile("../success/" + file, "dist/success/" + file);
+}

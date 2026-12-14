@@ -167,9 +167,8 @@ function race(){
  lastRank=rank;lastMark=g.mark;
  }
  if(done){
- const own=model.boats[lane],rank=model.finish.indexOf(lane)+1,status=own.status==='FIN'?null:own.status,prize=status?0:[100000,60000,40000,25000,15000,10000][rank-1],fans=status?0:rank===1?100:15;
- if(!isTest){s.money+=prize;s.fans+=fans;if(rank===1){s.wins++;if(s.wins>=2&&!s.traits.includes('勝負師'))s.traits.push('勝負師')}if(rank===3&&!s.traits.includes('3着の亡霊'))s.traits.push('3着の亡霊');
- s.hp=Math.max(0,s.hp-10);s.raceHistory=careerHistory([...s.raceHistory,{month:s.month,rank:status?null:rank,status,st:own.actualST,prize,start:s.start,turn:s.turn,motor:s.motor,fans:s.fans}]);grantFacilityRaceTicket(s.month);s.month++;s.actions=4;}busy=false;render();
+ const own=model.boats[lane],rank=model.finish.indexOf(lane)+1,status=own.status==='FIN'?null:own.status;
+ const {prize,fans}=settleMonthlyRace(rank,status,own.actualST,isTest);busy=false;render();
  $('racePhase').textContent='FINISH';$('racePlace').textContent=status||rank+' 着';$('raceRewards').textContent='ST '+(own.actualST===null?'—':own.actualST.toFixed(2))+(isTest?' ／ テスト・育成データ変更なし':' ／ 賞金 ＋'+prize.toLocaleString()+'円 ／ ファン ＋'+fans+'人');$('raceResult').hidden=false;$('raceBack').disabled=false;$('raceScreen').dataset.finished='1';raceAnnounce(status?'自艇 '+status+'：着順なし':'ゴール！ '+rank+'着');return
  }
  requestAnimationFrame(frame);
@@ -297,7 +296,7 @@ function openSeasonSchedule(){
  panel.showModal();
 }
 function openCareerReport(){const panel=$("panel");if(panel.open||busy)return;$("panelTitle").textContent=s.month>12?"年間育成終了":"レース結果";const body=$("panelBody");body.textContent="";renderCareerReport(body);panel.showModal()}
-function menu(k){if(busy||talkActive)return;if(k==="race"){openRaceScreen();return}if(k==="rest"){playTraining("rest");return}if(k==="out"){openOut();return}if(k==="schedule"){openSeasonSchedule();return}previousMenu(k);if(!$("panel").open||busy)return;let b=$("panelBody");if((k==="train"||k==="motor")&&s.actions>0&&s.month<=12){let types=k==="train"?["start","turn","motor"]:["motor"];b.innerHTML="";for(let type of types){let p=partner(type),n={start:"スタート練習",turn:"旋回練習",motor:"モーター整備"}[type];let d=document.createElement("div");d.style.cssText="border:1px solid #70a9d2;padding:10px;margin:8px 0;border-radius:8px";d.innerHTML="<b>"+n+(bond(p)>=60?" ★友情":"")+"</b><p>"+p.name+" ／ 評価 "+bond(p)+"<br>経験点 ＋"+reward(type)+" ／ 失敗率 "+risk()+"%</p>";let btn=document.createElement("button");btn.textContent="練習する";btn.disabled=s.hp<15;btn.onclick=()=>{ $("panel").close(); trainingTalk(type) };d.append(btn);b.append(d)}let rest=document.createElement("button");rest.textContent="休息（体力＋35）";rest.onclick=()=>choose("rest");b.append(rest)}if(k==="event"){b.innerHTML="<p>交流には1週間を使います。評価60で友情練習、練習時に評価80で特殊能力を習得。</p>";for(let p of cast){let d=document.createElement("div");d.innerHTML="<b>"+p.name+"</b>　評価 "+bond(p)+"<progress max='100' value='"+bond(p)+"'></progress><p>"+p.line+"</p>";for(let i=0;i<2;i++){let btn=document.createElement("button");btn.textContent=i===0?"技術を教わる（経験点＋5）":"一緒に休む（体力＋15）";btn.disabled=s.actions<=0||s.month>12;btn.onclick=()=>{ $("panel").close(); socialTalk(p,i) };d.append(btn)}b.append(d)}}if(k==="data"){b.insertAdjacentHTML("beforeend","<hr><b>仲間の評価</b>"+cast.map(p=>"<p>"+p.name+" "+bond(p)+"/100</p>").join(""));renderCareerReport(b)}}let talkQueue=[],talkActive=false,talkDone=null;const places={room:["選手寮・自室","./FA209A01-1186-42CF-BC5F-F9A928BF3CE4.png"],motor:["モーター整備場","./656EBD4A-79A0-4325-903E-D092AC82D6C9.png?v=f25c374f"],water:["競艇場","./E67E00DC-3907-4D13-A179-64371012AFC0.png?v=a0c464b1"],cafe:["食堂","./209208A1-8BC4-4ECF-9C0D-7111A6007305.png?v=c09eac66"]};
+function menu(k){if(busy||talkActive)return;if(k==="race"){openStudioRace();return}if(k==="rest"){playTraining("rest");return}if(k==="out"){openOut();return}if(k==="schedule"){openSeasonSchedule();return}previousMenu(k);if(!$("panel").open||busy)return;let b=$("panelBody");if((k==="train"||k==="motor")&&s.actions>0&&s.month<=12){let types=k==="train"?["start","turn","motor"]:["motor"];b.innerHTML="";for(let type of types){let p=partner(type),n={start:"スタート練習",turn:"旋回練習",motor:"モーター整備"}[type];let d=document.createElement("div");d.style.cssText="border:1px solid #70a9d2;padding:10px;margin:8px 0;border-radius:8px";d.innerHTML="<b>"+n+(bond(p)>=60?" ★友情":"")+"</b><p>"+p.name+" ／ 評価 "+bond(p)+"<br>経験点 ＋"+reward(type)+" ／ 失敗率 "+risk()+"%</p>";let btn=document.createElement("button");btn.textContent="練習する";btn.disabled=s.hp<15;btn.onclick=()=>{ $("panel").close(); trainingTalk(type) };d.append(btn);b.append(d)}let rest=document.createElement("button");rest.textContent="休息（体力＋35）";rest.onclick=()=>choose("rest");b.append(rest)}if(k==="event"){b.innerHTML="<p>交流には1週間を使います。評価60で友情練習、練習時に評価80で特殊能力を習得。</p>";for(let p of cast){let d=document.createElement("div");d.innerHTML="<b>"+p.name+"</b>　評価 "+bond(p)+"<progress max='100' value='"+bond(p)+"'></progress><p>"+p.line+"</p>";for(let i=0;i<2;i++){let btn=document.createElement("button");btn.textContent=i===0?"技術を教わる（経験点＋5）":"一緒に休む（体力＋15）";btn.disabled=s.actions<=0||s.month>12;btn.onclick=()=>{ $("panel").close(); socialTalk(p,i) };d.append(btn)}b.append(d)}}if(k==="data"){b.insertAdjacentHTML("beforeend","<hr><b>仲間の評価</b>"+cast.map(p=>"<p>"+p.name+" "+bond(p)+"/100</p>").join(""));renderCareerReport(b)}}let talkQueue=[],talkActive=false,talkDone=null;const places={room:["選手寮・自室","./FA209A01-1186-42CF-BC5F-F9A928BF3CE4.png"],motor:["モーター整備場","./656EBD4A-79A0-4325-903E-D092AC82D6C9.png?v=f25c374f"],water:["競艇場","./E67E00DC-3907-4D13-A179-64371012AFC0.png?v=a0c464b1"],cafe:["食堂","./209208A1-8BC4-4ECF-9C0D-7111A6007305.png?v=c09eac66"]};
 let sceneRevision=0,renPortraitRevision=0,previewTired=false;
 let renDialoguePose=resumedCareer?"normal":"opening";
 const openingRenPortrait="./ren-opening-red.webp";
@@ -523,6 +522,55 @@ function openOut(){
   b.append(grid);const gacha=document.createElement("button");gacha.type="button";gacha.className="facilityDraw";gacha.textContent="新たな出会いガチャ　無料チケット "+facilities.tickets+"枚";gacha.onclick=()=>openFacilityGacha();b.append(gacha);if(!d.open)d.showModal();
 }
 $("playerNameHUD").addEventListener("click",openProfile);$("playerNameHUD").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProfile()}});scene("room",null);render();$("speakerHUD").textContent=s.profile.name;$("dialogHUD").addEventListener("click",()=>{if(finishTyping())return;if(talkActive)nextTalk()});showHomeGreeting(resumedCareer);
+function settleMonthlyRace(rank,status,st,isTest=false){
+ const prize=status?0:[100000,60000,40000,25000,15000,10000][rank-1],fans=status?0:rank===1?100:15;
+ if(!isTest){s.money+=prize;s.fans+=fans;if(rank===1){s.wins++;if(s.wins>=2&&!s.traits.includes('勝負師'))s.traits.push('勝負師')}if(rank===3&&!s.traits.includes('3着の亡霊'))s.traits.push('3着の亡霊');
+ s.hp=Math.max(0,s.hp-10);s.raceHistory=careerHistory([...s.raceHistory,{month:s.month,rank:status?null:rank,status,st,prize,start:s.start,turn:s.turn,motor:s.motor,fans:s.fans}]);grantFacilityRaceTicket(s.month);s.month++;s.actions=4;}
+ return {prize,fans};
+}
+
+function openStudioRace(){
+ if(busy||talkActive||s.month>12||$('studioRace'))return;
+ if($('panel').open)$('panel').close();
+ const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+ const month=s.month;
+ let finished=false;
+ dialog.id='studioRace';
+ dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;background:#071e29;overflow:hidden';
+ frame.title='みなと競艇場 3Dレース';
+ frame.style.cssText='display:block;width:100%;height:100%;border:0';
+ const fallback=document.createElement('button');
+ fallback.textContent='3D読込中… 育成に戻る';
+ fallback.style.cssText='position:absolute;top:40%;left:50%;transform:translateX(-50%)';
+ function leave(classic=false){
+   if(!dialog.open)return;
+   clearTimeout(timeout);dialog.close();dialog.remove();
+   if(finished)openCareerReport();
+   else if(classic)openRaceScreen();
+ }
+ const timeout=setTimeout(()=>{
+   fallback.textContent='3Dの読み込みが遅れています。従来版で出走準備へ';
+   fallback.onclick=()=>leave(true);
+ },15000);
+ fallback.onclick=()=>leave();
+ dialog.oncancel=e=>{e.preventDefault();leave()};
+ frame.career={
+   month,profile:{...s.profile},traits:[...s.traits],
+   stats:{start:s.start,turn:s.turn,motor:s.motor},
+   ready:()=>{clearTimeout(timeout);fallback.remove()},leave,
+   finish(rank,status,st){
+     if(finished||!dialog.open||s.month!==month)return;
+     finished=true;
+     settleMonthlyRace(rank,status,st);
+     render();
+   }
+ };
+ frame.src='../studio/dist/index.html?career=1';
+ dialog.append(frame,fallback);
+ document.body.append(dialog);
+ dialog.showModal();
+}
+
 function openRaceScreen(){
  if(busy||talkActive||s.month>12)return;
  if($('panel').open)$('panel').close();

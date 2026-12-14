@@ -24,6 +24,7 @@ import {
 import { editor } from "./editor.js";
 import { renderer } from "./engine/render.js";
 import { software } from "./engine/software.js";
+const career = window.frameElement?.career;
 let m = defaults(),
   closeEditor = null,
   game,
@@ -86,7 +87,7 @@ function home() {
       return block;
     }),
   );
-  $("practice").disabled = !events(m, "training").length;
+  $("practice").disabled = !career && !events(m, "training").length;
 }
 function route() {
   if (location.hash === "#studio") {
@@ -193,10 +194,28 @@ function begin() {
   last = performance.now();
 }
 $("play").onclick = begin;
-$("cam").onclick = () => {
-  cam = { chase: "wide", wide: "pov", pov: "chase" }[cam];
+const onboardKey = "mamo-studio-onboard";
+function setCamera(view) {
+  cam = view;
+  $("onboard").setAttribute("aria-pressed", String(cam === "pov"));
   $("cam").textContent = { chase: "追走", wide: "俯瞰", pov: "選手" }[cam];
-};
+  $("cam").setAttribute("aria-label", $("cam").textContent + "視点を切り替える");
+}
+function switchView(view) {
+  setCamera(view);
+  try {
+    localStorage.setItem(onboardKey, String(view === "pov"));
+  } catch {
+    // Still allow switching in browsers that block persistence.
+  }
+}
+try {
+  if (localStorage.getItem(onboardKey) === "true") cam = "pov";
+} catch {}
+setCamera(cam);
+$("onboard").onclick = () => switchView(cam === "pov" ? "chase" : "pov");
+$("cam").onclick = () =>
+  switchView({ chase: "pov", pov: "wide", wide: "chase" }[cam]);
 $("pause").onclick = () => {
   phase = "paused";
   modal("MINATO GP", "一時停止", engine.gl ? "3D描画" : "簡易描画", [
@@ -208,8 +227,9 @@ $("pause").onclick = () => {
       },
       "primary",
     ),
-    button("やり直す", begin),
-    button("ホーム", home),
+    ...(career
+      ? [button("出走を取り消す", () => career.leave())]
+      : [button("やり直す", begin), button("ホーム", home)]),
   ]);
 };
 function choose() {
@@ -310,6 +330,19 @@ function end() {
   phase = "end";
   $("hud").hidden = true;
   const { order, place } = game.result;
+  if (career) {
+    const boat = game.state.p;
+    const status = place
+      ? null
+      : boat.crash
+        ? "転"
+        : boat.st < 0
+          ? "F"
+          : boat.st >= 1
+            ? "L"
+            : "不完";
+    career.finish(place, status, boat.st);
+  }
   const times = el("div", null, "finish-list");
   order.forEach((b, i) => {
     const own = b === game.state.p;
@@ -341,16 +374,20 @@ function end() {
     m.profile.name + "　" + (place ? place + "着" : "記録なし"),
     times,
     [
-      button(
-        "もう一度",
-        () => {
-          seed = (seed % 8) + 1;
-          begin();
-        },
-        "primary",
-      ),
+      ...(career
+        ? [button("育成に戻る", () => career.leave(), "primary")]
+        : [
+            button(
+              "もう一度",
+              () => {
+                seed = (seed % 8) + 1;
+                begin();
+              },
+              "primary",
+            ),
+          ]),
       button("1マーク再生", () => showReview(game.state)),
-      button("ホーム", home),
+      ...(career ? [] : [button("ホーム", home)]),
     ],
   );
 }
@@ -447,8 +484,29 @@ async function boot() {
   } catch (err) {
     toast(storageError(err));
   }
-  window.onhashchange = route;
-  route();
+  if (career) {
+    m.profile = career.profile;
+    m.stats = { ...defaults().stats, ...career.stats };
+    m.traits = career.traits;
+    seed = 1 + ((career.month - 1) % 8);
+    home();
+    document.querySelector(".intro .eyebrow").textContent =
+      career.month + "月  /  MINATO GP";
+    const back = $("edit");
+    back.textContent = "育成に戻る";
+    back.onclick = (e) => {
+      e.preventDefault();
+      career.leave();
+    };
+    const classic = $("practice");
+    classic.disabled = false;
+    classic.textContent = "従来版（3周）";
+    classic.onclick = () => career.leave(true);
+    career.ready();
+  } else {
+    window.onhashchange = route;
+    route();
+  }
   requestAnimationFrame(tick);
 }
 boot();
