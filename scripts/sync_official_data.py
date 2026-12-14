@@ -1579,6 +1579,8 @@ def build_payload_from_files(
         warnings.append("performance files were present but no result races parsed")
 
     active_codes = {code for code, _ in races}
+    pending_codes = set(events) - active_codes
+    warnings.extend(f"{code} schedule block present but race data not published" for code in sorted(pending_codes))
     payload: dict[str, Any] = {
         "schemaVersion": 10,
         "date": target.isoformat(),
@@ -1599,6 +1601,7 @@ def build_payload_from_files(
         "venues": [],
         "quality": {
             "warnings": warnings,
+            "pendingScheduleVenues": sorted(pending_codes),
             "debug": schedule_debug,
             "performanceDebug": (
                 f"{len(performance_results)} races / "
@@ -1736,6 +1739,7 @@ def build_payload_from_files(
             "code": code,
             "name": venue_name,
             "active": code in active_codes,
+            "schedulePending": code in pending_codes,
             "event": event or None,
             "races": venue_races,
             "boatcast": f"https://race.boatcast.jp/?jo={code}",
@@ -1830,11 +1834,24 @@ def complete_program(payload: dict, target: date) -> bool:
         return False
 
 
-def verified_program_text(path: Path, target: date) -> str | None:
+def pending_program_codes(payload: Mapping[str, Any]) -> set[str]:
+    """Recognize both new pending flags and legacy B-block event metadata."""
+    return {
+        v["code"] for v in payload.get("venues", [])
+        if not v.get("active") and (
+            v.get("schedulePending") or (v.get("event") or {}).get("eventDate") == payload.get("date")
+        )
+    }
+
+
+def verified_program_text(path: Path, target: date, *, require_full_coverage: bool = False) -> str | None:
     """Keep results and odds intact when promoting a dated program to today."""
     try:
         text = path.read_text(encoding="utf-8")
-        return text if complete_program(json.loads(text), target) else None
+        payload = json.loads(text)
+        if require_full_coverage and pending_program_codes(payload):
+            return None
+        return text if complete_program(payload, target) else None
     except (OSError, ValueError):
         return None
 
@@ -1858,7 +1875,7 @@ def ensure_daily_program(output: Path, target: date, cache_dir: Path) -> bool:
     """Restore missing daily files without replacing an already verified copy."""
     current = target == datetime.now(JST).date()
     dated = output.with_name(f"{target.isoformat()}.json")
-    dated_text = verified_program_text(dated, target)
+    dated_text = verified_program_text(dated, target, require_full_coverage=not current)
     if dated_text is not None and not current:
         return True
     current_text = verified_program_text(output, target) if current else None
@@ -1871,7 +1888,7 @@ def ensure_daily_program(output: Path, target: date, cache_dir: Path) -> bool:
             program = build_payload(target, cache_dir, grades.get("events"), schedule_only=True)
             # Before midnight the archive may still be missing entire venues.
             active = {v["code"] for v in program["venues"] if v["active"]}
-            if not current and active != listed_program_venues(target):
+            if not current and (pending_program_codes(program) or active != listed_program_venues(target)):
                 print(f"Official venue list and advance program do not yet agree for {target}")
                 return False
             text = json.dumps(program, ensure_ascii=False, indent=2)
@@ -2628,6 +2645,12 @@ def main():
         previous_payload = json.loads(dated.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
         pass
+    if previous_payload and complete_program(previous_payload, target):
+        previous_codes = {v["code"] for v in previous_payload["venues"] if v["active"]}
+        current_codes = {v["code"] for v in payload["venues"] if v["active"]}
+        lost_codes = previous_codes - current_codes
+        if lost_codes and not args.allow_partial:
+            raise RuntimeError(f"Previously verified program venues disappeared: {sorted(lost_codes)}")
     if args.skip_odds:
         merge_cached_odds(payload, previous_payload)
     else:
