@@ -1116,12 +1116,44 @@
     return `<div class="notice warn live-fact-status">直前公式データ 最終確認 ${esc(label)} / 再確認中…</div>`;
   }
 
+  function awaitingProgram(v, date) {
+    return !v.active && (v.schedulePending === true || v.event?.eventDate === date);
+  }
+
+  function fillPendingPrograms(dataset, supplement) {
+    if (supplement?.date !== dataset.date) return;
+    const available = new Map(supplement.venues.filter(v => v.active).map(v => [v.code, v]));
+    dataset.venues = dataset.venues.map(v =>
+      awaitingProgram(v, dataset.date) && available.has(v.code) ? available.get(v.code) : v
+    );
+  }
+
+  let nameLookup;
+  async function expandProgramNames(dataset) {
+    // The B file reserves four characters. Only expand a matching registration and prefix.
+    nameLookup ||= fetch("racer-names.json?v=20261215", { signal: globalThis.AbortSignal?.timeout?.(3000) })
+      .then(response => response.ok ? response.json() : {}).catch(() => ({}));
+    const names = await nameLookup;
+    for (const venue of dataset.venues) for (const race of venue.races || []) {
+      for (const entry of race.entries) {
+        const prefix = String(entry.name).replace(/\s/g, "");
+        const full = names?.[entry.racerNumber];
+        if (prefix.length === 4 && typeof full === "string" && full.startsWith(prefix)) entry.name = full;
+      }
+    }
+  }
+
+  function refreshDelay() {
+    return isFresh() && DATA.venues.some(venueSchedulePending) ? 30000 : 300000;
+  }
+
   async function fetchDataset(date, force = false) {
     const current = date === C.jstDate();
     const candidates = current
       ? ["data/today.json", `data/${date}.json`]
       : [`data/${date}.json`];
     let lastError = null;
+    let program = null;
 
     for (let index = 0; index < candidates.length; index += 1) {
       const basePath = candidates[index];
@@ -1129,7 +1161,7 @@
         ? `${basePath}?refresh=${Date.now()}-${index}`
         : basePath;
       try {
-        const response = await fetch(path, { cache: "no-store" });
+        const response = await fetch(path, { cache: "no-store", signal: globalThis.AbortSignal?.timeout?.(10000) });
         if (!response.ok) throw new Error(`HTTP ${response.status} ${path}`);
         const dataset = await response.json();
         if (dataset.date !== date) {
@@ -1138,11 +1170,10 @@
         if (dataset.source?.type !== "official-lzh" || !C.validateDataset(dataset)) {
           throw new Error(`構造検証エラー ${path}`);
         }
-        if (current) {
-          const liveFacts = await fetchLiveRaceFacts(date, force);
-          applyLiveRaceFacts(dataset, liveFacts);
-        }
-        return dataset;
+        if (!current) return dataset;
+        if (program) fillPendingPrograms(program, dataset);
+        else program = dataset;
+        if (!program.venues.some(v => awaitingProgram(v, date))) break;
       } catch (error) {
         lastError = error;
         if (index + 1 < candidates.length) {
@@ -1151,6 +1182,12 @@
       }
     }
 
+    if (program) {
+      if (liveLoaded) fillPendingPrograms(program, DATA);
+      const [facts] = await Promise.all([fetchLiveRaceFacts(date, force), expandProgramNames(program)]);
+      applyLiveRaceFacts(program, facts);
+      return program;
+    }
     throw lastError || new Error(`公式データを取得できませんでした: ${date}`);
   }
 
@@ -1465,7 +1502,7 @@
   }
 
   function venueSchedulePending(item) {
-    return isFresh() && !item.active && (item.schedulePending === true || item.event?.eventDate === DATA.date);
+    return isFresh() && awaitingProgram(item, DATA.date);
   }
 
   function vcard(item, compact = false) {
@@ -3845,20 +3882,19 @@ B的中: ${stats.virtualHits}件
     }
   }, 10 * 1000);
  setInterval(() => {
-  if (!document.hidden) {
-    autoRefreshPendingResults();
-  }
-
-  if (!document.hidden && Date.now() - lastLoadAt >= 5 * 60 * 1000) {
+  if (!document.hidden) autoRefreshPendingResults();
+}, 60 * 1000);
+ setInterval(() => {
+  if (!document.hidden && Date.now() - lastLoadAt >= refreshDelay()) {
     loadOfficialData();
   }
-}, 60 * 1000);
+}, 30 * 1000);
  document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     reportBasicPresence();
     autoRefreshPendingResults();
 
-    if (Date.now() - lastLoadAt > 5 * 60 * 1000) {
+    if (Date.now() - lastLoadAt >= refreshDelay()) {
       loadOfficialData();
     }
     if ((document.body.dataset.screen || "home") === "race") {

@@ -11,6 +11,7 @@ import unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import parse_qs, urlsplit
@@ -1871,6 +1872,91 @@ def listed_program_venues(target: date) -> set[str]:
     return codes
 
 
+class RacerLinks(HTMLParser):
+    """Official race index profile links carry the registration number."""
+    def __init__(self):
+        super().__init__()
+        self.names = {}
+        self.number = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href") or ""
+            self.number = parse_qs(urlsplit(href).query).get("toban", [None])[0]
+            self.parts = []
+
+    def handle_data(self, data):
+        if self.number:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.number:
+            name = "".join("".join(self.parts).split())
+            if re.fullmatch(r"[0-9]{4}", self.number) and re.fullmatch(r"[^0-9<>]{2,12}", name):
+                self.names[self.number] = name
+            self.number = None
+
+
+def expand_names(venue, names):
+    for race in venue["races"]:
+        for entry in race["entries"] + ((race.get("result") or {}).get("finish") or []):
+            short = "".join((entry.get("name") or "").split())
+            full = names.get(str(entry.get("racerNumber")), "")
+            if len(short) == 4 and len(full) > 4 and full.startswith(short):
+                entry["name"] = full
+
+
+def enrich_program_names(payload, target, previous):
+    # A failed lookup must never delay settlement or invalidate a verified program.
+    try:
+        names = json.loads((Path(__file__).resolve().parents[1] / "dev/racer-names.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        names = {}
+    prior = {v["code"]: v for v in (previous or {}).get("venues", [])} if (previous or {}).get("date") == payload["date"] else {}
+    for venue in payload["venues"]:
+        if not venue["active"]:
+            continue
+        code = venue["code"]
+        old = prior.get(code, {})
+        known = old.get("officialRacerNames", {})
+        numbers = {str(e["racerNumber"]) for r in venue["races"] for e in r["entries"]}
+        if not numbers.issubset(known):
+            url = f"https://www.boatrace.jp/owpc/pc/race/raceindex?hd={target:%Y%m%d}&jcd={code}"
+            try:
+                with urlopen(Request(url, headers={"User-Agent": "MAMO-BOAT schedule sync"}), timeout=4) as response:
+                    parser = RacerLinks()
+                    parser.feed(response.read().decode("utf-8"))
+                    parser.close()
+                known = {**known, **{k: v for k, v in parser.names.items() if k in numbers}}
+            except (OSError, ValueError, EOFError, HTTPException) as error:
+                print(f"Optional name lookup skipped {code}: {error}")
+            time.sleep(0.3)
+        if known:
+            venue["officialRacerNames"] = known
+        expand_names(venue, {**names, **known})
+
+
+def restore_pending(program, source):
+    """Only add whole missing venues. Keep results, odds and live data intact."""
+    missing = pending_program_codes(program)
+    if not missing or source.get("date") != program["date"]:
+        return False
+    additions = {v["code"]: v for v in source["venues"] if v["active"] and v["code"] in missing}
+    if not additions:
+        return False
+    program["venues"] = [additions.get(v["code"], v) for v in program["venues"]]
+    quality = program.setdefault("quality", {})
+    quality["pendingScheduleVenues"] = sorted(pending_program_codes(program))
+    quality["warnings"] = [w for w in quality.get("warnings", [])
+                           if w not in {f"{c} schedule block present but race data not published" for c in additions}]
+    races = list(_payload_race_index(program).values())
+    quality.setdefault("stats", {}).update(scheduleVenues=sum(v["active"] for v in program["venues"]),
+        scheduleRaces=len(races), scheduleEntries=sum(len(r["entries"]) for r in races))
+    program["generatedAt"] = datetime.now(JST).isoformat()
+    return True
+
+
 def ensure_daily_program(output: Path, target: date, cache_dir: Path) -> bool:
     """Restore missing daily files without replacing an already verified copy."""
     current = target == datetime.now(JST).date()
@@ -1879,8 +1965,29 @@ def ensure_daily_program(output: Path, target: date, cache_dir: Path) -> bool:
     if dated_text is not None and not current:
         return True
     current_text = verified_program_text(output, target) if current else None
-    if dated_text is not None and current_text is not None:
-        return True
+    if current and (current_text or dated_text):
+        base = json.loads(current_text or dated_text)
+        other = json.loads(dated_text) if dated_text else None
+        changed = restore_pending(base, other) if other else False
+        if pending_program_codes(base):
+            try:
+                grades = read_grade_schedule(output.parent / f"grade_schedule_{target.year}.json") or {}
+                fresh = build_payload(target, cache_dir, grades.get("events"), schedule_only=True)
+                if complete_program(fresh, target):
+                    changed |= restore_pending(base, fresh)
+            except (ImportError, OSError, RuntimeError, ValueError) as error:
+                print(f"Retaining partial program for {target}: {error}")
+        if other and restore_pending(other, base):
+            atomic_write_text(dated, json.dumps(other, ensure_ascii=False, indent=2))
+        if changed:
+            current_text = json.dumps(base, ensure_ascii=False, indent=2)
+            if target == datetime.now(JST).date():
+                atomic_write_text(output, current_text)
+            if not dated_text:
+                atomic_write_text(dated, current_text)
+            return True
+        if dated_text is not None and current_text is not None:
+            return True
     text = dated_text or current_text
     if text is None:
         try:
@@ -2674,6 +2781,7 @@ def main():
             max_races=max(1, args.result_max_races),
         )
     merge_cached_carte(payload, previous_payload)
+    enrich_program_names(payload, target, previous_payload)
     reuse_generated_at_when_unchanged(payload, dated)
     text = json.dumps(payload, ensure_ascii=False, indent=2)
     atomic_write_text(dated, text)
