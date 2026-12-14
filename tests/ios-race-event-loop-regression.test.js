@@ -208,23 +208,28 @@ assert.match(app, /data-boat-part=/);
 assert.match(layout, /class="mamo-racer-meta"/);
 assert.match(styles, /#builder\.mamo-selection-matrix/);
 
+for (const asset of ["app.js", "venue-live-priority.js", "growth-entry.js", "bet-review-flow.js", "air-bet-review-compact.css"]) {
+  const versioned = index.split('"').find(value => value.startsWith(asset + "?v="));
+  assert.ok(versioned && serviceWorker.includes('"./' + versioned + '"'), asset + " shell mismatch");
+  assert.ok(serviceWorker.split('"').filter(value => value.startsWith(asset + "?v=")).every(value => value === versioned), asset + " rewrite mismatch");
+}
 // Every cache-busted path must point at the same release, including PWA shell.
 assert.match(index, /styles\.css\?v=20260928-5/);
-assert.match(index, /air-bet-draft-core\.js\?v=20260909-2[\s\S]*pilot-config\.js\?v=20260930-2[\s\S]*app\.js\?v=20261006-1/);
+assert.match(index, /air-bet-draft-core\.js\?v=20260909-2[\s\S]*pilot-config\.js\?v=20260930-2[\s\S]*app\.js\?v=\d{8}-\d+/);
 assert.match(compatibility, /bet-review-flow\.js\?v=20260908-2/);
-assert.match(growth, /venue-live-priority\.js\?v=20260909-1/);
+assert.match(growth, /venue-live-priority\.js\?v=20261215-1/);
 assert.match(serviceWorker, /mamoboat-v494-airbet-allocation-dev/);
-assert.match(serviceWorker, /bet-review-flow\.js\?v=20260928-2/);
-assert.match(index, /air-bet-review-compact\.css\?v=20260928-2/);
+assert.match(serviceWorker, /bet-review-flow\.js\?v=20261208-10/);
+assert.match(index, /air-bet-review-compact\.css\?v=20261208-10/);
 assert.match(index, /air-bet-review-delete-controls\.js\?v=20260928-1/);
-assert.match(serviceWorker, /mamoboat-v546-today-dataset-fallback-dev/);
-assert.match(serviceWorker, /air-bet-review-compact\.css\?v=20260928-2/);
+assert.match(serviceWorker, /const CACHE = "mamoboat-v\d+[^"]+-dev"/);
+assert.match(serviceWorker, /air-bet-review-compact\.css\?v=20261208-10/);
 assert.match(serviceWorker, /air-bet-review-delete-controls\.js\?v=20260928-1/);
 assert.match(serviceWorker, /styles\.css\?v=20260928-5/);
-assert.match(serviceWorker, /app\.js\?v=20261006-1/);
-assert.match(serviceWorker, /venue-live-priority\.js\?v=20260909-1/);
+assert.match(serviceWorker, /app\.js\?v=\d{8}-\d+/);
+assert.match(serviceWorker, /venue-live-priority\.js\?v=20261215-1/);
 assert.match(serviceWorker, /air-bet-draft-core\.js\?v=20260909-2/);
-assert.match(serviceWorker, /air-bet-selection-fixed\.css\?v=20260910-4/);
+assert.match(serviceWorker, /air-bet-selection-fixed\.css\?v=20260928-5/);
 assert.match(serviceWorker, /race-airbet-compact\.js\?v=20260928-1/);
 assert.doesNotMatch(serviceWorker, /air-bet-multi-add|air-bet-selection-reset|mamo-air-bet-review-cleanup/);
 

@@ -12,8 +12,10 @@ for (const relative of ["device-sync.js", "dev/device-sync.js"]) {
 }
 
 const sw = fs.readFileSync(path.join(__dirname, "..", "dev", "sw.js"), "utf8");
-assert.match(sw, /mamoboat-v546-today-dataset-fallback-dev/);
-assert.match(sw, /app\.js\?v=20261006-1/);
+const html = fs.readFileSync(path.join(__dirname, "..", "dev", "index.html"), "utf8");
+const app = html.match(/src="(app\.js\?v=\d{8}-\d+)"/)?.[1];
+assert.match(sw, /const CACHE = "mamoboat-v\d+[^"]+-dev"/);
+assert.ok(app && sw.includes('"./' + app + '"'), "cache the active app version");
 assert.match(sw, /pilot-config\.js\?v=20260930-2/);
 assert.match(sw, /url\.pathname\.endsWith\("\/device-sync\.js"\)/);
 assert.match(sw, /url\.pathname\.endsWith\("\/app\.js"\)/);
