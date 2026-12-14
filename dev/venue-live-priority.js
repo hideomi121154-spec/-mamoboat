@@ -133,6 +133,7 @@
   }
 
   function ensureGuide(list, liveCount) {
+    const pendingCount = Number(list?.dataset.pendingCount) || 0;
     const screen = document.getElementById("venues");
     let guide = screen?.querySelector(".mamo-live-guide");
     if (!screen || !list) return;
@@ -143,7 +144,7 @@
     }
     guide.innerHTML = liveCount == null
       ? '<div><b>開催情報を確認中</b><small>本日のデータが取得できるまで件数は未確定です</small></div><strong>—</strong>'
-      : `<div><b>● 今、AIR BETできるレース場</b><small>受付中は締切が近い順に表示しています</small></div><strong>${liveCount}場</strong>`;
+      : `<div><b>● 今、AIR BETできるレース場</b><small>受付中は締切が近い順に表示しています${pendingCount ? `・番組表同期待ち ${pendingCount}場（本日開催で確認）` : ""}</small></div><strong>${liveCount}場</strong>`;
   }
 
   function enhance() {
@@ -164,6 +165,7 @@
     const liveRows = rows.filter(row => row.live).sort((a,b) => a.close - b.close);
     const endedRows = rows.filter(row => !row.live && row.card.classList.contains("closed"));
     const offRows = rows.filter(row => row.card.classList.contains("inactive"));
+    const pendingRows = rows.filter(row => row.card.classList.contains("pending-card"));
     const activeCount = liveRows.length + endedRows.length;
 
     if (liveOnly) {
@@ -173,7 +175,7 @@
     }
 
     if (liveOnly || rail.querySelector('[data-filter="active"]')?.classList.contains("active")) {
-      [...liveRows, ...endedRows, ...offRows].forEach(row => list.appendChild(row.card));
+      [...liveRows, ...endedRows, ...pendingRows, ...offRows].forEach(row => list.appendChild(row.card));
     }
 
     // Counts come from the full validated dataset, not the currently filtered DOM.
