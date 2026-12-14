@@ -1464,8 +1464,26 @@
     return `公式データを利用できないため、B投票を停止しています。${dataError ? ` ${dataError}` : ""}`;
   }
 
+  function venueSchedulePending(item) {
+    return isFresh() && !item.active && (item.schedulePending === true || item.event?.eventDate === DATA.date);
+  }
+
   function vcard(item, compact = false) {
     const event = eventInfo(item);
+    if (venueSchedulePending(item)) {
+      const title = item.event?.scheduleTitle || (event.title !== "開催情報" ? event.title : "公式番組表を確認中");
+      const favorite = S.favorites.includes(item.code);
+      return `<article class="venue-card compact pending-card grade-${gradeClass(event.grade)}">
+        <button class="venue-card-main" disabled aria-label="${esc(item.name)}の番組表は同期待ち">
+          <div class="venue-compact-marker">${gradeBadge(item)}</div>
+          <div class="venue-compact-name"><strong>${esc(item.name)}</strong><small>${esc(VENUE_ROMAJI[item.code] || "")}</small></div>
+          <div class="event-title">${esc(title)}</div>
+          <div class="event-meta"><span>開催情報あり・出走表未取得</span></div>
+          <div class="venue-next"><span>同期確認中</span><strong>番組表待ち</strong></div>
+        </button>
+        <button class="favorite-star ${favorite ? "selected" : ""}" type="button" onclick="toggleFavorite('${item.code}',event)" aria-label="${esc(item.name)}をお気に入り${favorite ? "から外す" : "に追加"}">${favorite ? "★" : "☆"}</button>
+      </article>`;
+    }
     const progress = venueProgress(item);
     const night = venueIsNight(item);
     const stateClass = !item.active ? "inactive" : progress.finished ? "closed" : "active-card";
@@ -1606,7 +1624,9 @@
     $("savedWeek").textContent = `${fmt(totals.week)}円`;
     $("savedMonth").textContent = `${fmt(totals.month)}円`;
     const active = DATA.venues.filter((item) => item.active).sort(homeVenueSort);
-    $("activeCount").textContent = `${active.length}場 / ${active.reduce((sum, item) => sum + (item.races?.length || 0), 0)}R`;
+    const pending = DATA.venues.filter(venueSchedulePending).sort(homeVenueSort);
+    $("activeCount").textContent = `${active.length + pending.length}場 / ${active.reduce((sum, item) => sum + (item.races?.length || 0), 0)}R${pending.length ? ` / 同期待ち${pending.length}場` : ""}`;
+    if (pending.length) $("homeSyncLabel").textContent = `△ 番組表同期待ち ${pending.length}場`;
     document.querySelectorAll("[data-home-filter]").forEach((button) => {
       button.classList.toggle("active", button.dataset.homeFilter === S.homeFilter);
     });
@@ -1614,10 +1634,11 @@
       const command = S.homeFilter === "favorite" ? "favorite" : "venues";
       button.classList.toggle("active", button.dataset.homeCommand === command);
     });
-    let visible = [...active, ...DATA.venues.filter((item) => !item.active)];
+    const scheduled = [...active, ...pending].sort(homeVenueSort);
+    let visible = [...scheduled, ...DATA.venues.filter((item) => !item.active && !venueSchedulePending(item))];
     if (S.homeFilter === "selling") visible = active.filter((item) => !!venueProgress(item).next);
-    if (S.homeFilter === "grade") visible = active.filter((item) => eventInfo(item).grade !== "GENERAL");
-    if (S.homeFilter === "night") visible = active.filter(venueIsNight);
+    if (S.homeFilter === "grade") visible = scheduled.filter((item) => eventInfo(item).grade !== "GENERAL");
+    if (S.homeFilter === "night") visible = scheduled.filter(venueIsNight);
     if (S.homeFilter === "favorite") visible = DATA.venues.filter((item) => S.favorites.includes(item.code));
     $("homeVenues").innerHTML = visible.length
       ? visible.map((item) => vcard(item, true)).join("")
@@ -1651,16 +1672,18 @@
     const fresh = isFresh();
     const state = fresh ? "ready" : lastLoadAt ? "unavailable" : "loading";
     const active = fresh ? DATA.venues.filter((item) => item.active) : [];
+    const pending = fresh ? DATA.venues.filter(venueSchedulePending) : [];
     container.dataset.scheduleState = state;
-    container.dataset.activeCount = fresh ? String(active.length) : "";
-    container.dataset.offCount = fresh ? String(DATA.venues.length - active.length) : "";
+    container.dataset.activeCount = fresh ? String(active.length + pending.length) : "";
+    container.dataset.pendingCount = fresh ? String(pending.length) : "";
+    container.dataset.offCount = fresh ? String(DATA.venues.length - active.length - pending.length) : "";
     container.dataset.liveCount = fresh ? String(active.filter((item) => !!venueProgress(item).next).length) : "";
     if (!fresh) {
       $("dataDate").textContent = C.jstDate();
       container.innerHTML = `<div class="card muted" style="grid-column:1/-1"><b>${state === "loading" ? "本日の開催データを取得中" : "本日の開催データが未反映です"}</b><p>開催状況は未確認です。開催なしという意味ではありません。</p><button class="btn secondary full" onclick="reloadData(this)">最新情報に更新</button></div>`;
     } else {
-      const list = S.filter === "active" ? active
-        : S.filter === "off" ? DATA.venues.filter((item) => !item.active)
+      const list = S.filter === "active" ? [...active, ...pending]
+        : S.filter === "off" ? DATA.venues.filter((item) => !item.active && !venueSchedulePending(item))
         : DATA.venues;
       container.innerHTML = list.length
         ? list.map((item) => vcard(item, true)).join("")

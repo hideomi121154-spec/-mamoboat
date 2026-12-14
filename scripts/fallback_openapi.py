@@ -162,9 +162,13 @@ def main():
     now = datetime.now(JST)
     target = now.date().isoformat()
     today_path = Path("data/today.json")
+    previous = None
     if official.ensure_daily_program(today_path, now.date(), Path(".cache/boatrace_lzh")):
-        print(f"Verified current program: {target}")
-        return
+        previous = json.loads(today_path.read_text(encoding="utf-8"))
+        if not official.pending_program_codes(previous):
+            print(f"Verified current program: {target}")
+            return
+        print(f"Partial program, retry missing venues: {sorted(official.pending_program_codes(previous))}")
 
     url = f"https://boatraceopenapi.github.io/programs/v3/{now.year}/{now.strftime('%Y%m%d')}.json"
     try:
@@ -259,6 +263,38 @@ def main():
         raise ValueError(f"Incomplete fallback program for {target}")
     if {v["code"] for v in venue_rows if v["active"]} != official.listed_program_venues(now.date()):
         raise ValueError(f"Fallback venue list does not match the official program for {target}")
+    # For a partial current-day official program, keep verified venue rows
+    # (including payouts, odds and race facts). Only fill absent programs.
+    if previous:
+        prior = {v["code"]: v for v in previous["venues"] if v["active"]}
+        if not set(prior).issubset({v["code"] for v in venue_rows if v["active"]}):
+            raise ValueError("Fallback would drop a previously verified venue")
+        added = []
+        for index, venue in enumerate(venue_rows):
+            if venue["code"] in prior:
+                venue_rows[index] = prior[venue["code"]]
+            elif venue["active"]:
+                added.append(venue["code"])
+                for race in venue["races"]:
+                    # Do not settle B using a third-party result.
+                    race["result"] = None
+                venue["schedulePending"] = False
+        payload = previous
+        payload["venues"] = venue_rows
+        payload["generatedAt"] = now.isoformat()
+        payload["source"]["fallback"] = True
+        payload["source"]["fallbackUrl"] = url
+        payload["source"]["fallbackScheduleVenues"] = added
+        payload["quality"]["pendingScheduleVenues"] = []
+        payload["quality"]["warnings"].append(
+            f"非公式番組表で補完した場（公式開催一覧と照合済み）: {added}"
+        )
+        stats = payload["quality"]["stats"]
+        stats.update(scheduleVenues=active_venues, scheduleRaces=schedule_races,
+                     scheduleEntries=schedule_races * 6)
+        official._refresh_result_quality(payload)
+        if not official.complete_program(payload, now.date()):
+            raise ValueError("Merged fallback program failed validation")
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     official.atomic_write_text(Path(f"data/{target}.json"), text)
     if datetime.now(JST).date() == now.date():

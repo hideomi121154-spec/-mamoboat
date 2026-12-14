@@ -195,4 +195,24 @@ with tempfile.TemporaryDirectory() as directory:
     sync.reuse_generated_at_when_unchanged(changed, existing_path)
     assert changed["generatedAt"] == "new"
 
+# A B-file may contain an empty venue block before the actual program arrives.
+pending_lines = b_block("07", "蒲 郡", 4000) + ["24BBGN", "ボートレース大村", "24BEND"]
+pending_payload = sync.build_payload_from_files(
+    date(2026, 8, 9), {"B260809.TXT": "\n".join(pending_lines)}
+)
+pending_omura = next(v for v in pending_payload["venues"] if v["code"] == "24")
+assert pending_omura["schedulePending"] is True
+assert pending_omura["active"] is False
+assert pending_omura["races"] == []
+assert pending_payload["quality"]["pendingScheduleVenues"] == ["24"]
+assert sync.pending_program_codes(pending_payload) == {"24"}
+assert sync.pending_program_codes(payload) == set()
+with tempfile.TemporaryDirectory() as directory:
+    path = Path(directory) / "2026-08-09.json"
+    path.write_text(json.dumps(pending_payload), encoding="utf-8")
+    assert sync.verified_program_text(path, date(2026, 8, 9)) is not None
+    assert sync.verified_program_text(path, date(2026, 8, 9), require_full_coverage=True) is None
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert sync.verified_program_text(path, date(2026, 8, 9), require_full_coverage=True) is not None
+
 print("sync transform tests OK")
