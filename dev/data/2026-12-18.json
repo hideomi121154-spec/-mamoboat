@@ -15,7 +15,8 @@
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
     "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
     "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
+    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
   },
   "venues": [
     {
@@ -34085,7 +34086,9 @@
               "exhibitionTime": 6.8
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "まくり差し"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -34393,7 +34396,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261218&jcd=15&rno=12",
-            "previewFetchedAt": "2026-12-18T20:34:49.040350+09:00"
+            "previewFetchedAt": "2026-12-18T20:34:49.040350+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2026-12-19T01:49:50.107008+09:00"
           },
           "resultCheck": {
             "state": "waiting",
@@ -55994,7 +55999,9 @@
               "exhibitionTime": 6.84
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -56302,7 +56309,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261218&jcd=24&rno=12",
-            "previewFetchedAt": "2026-12-18T20:34:57.420773+09:00"
+            "previewFetchedAt": "2026-12-18T20:34:57.420773+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2026-12-19T01:49:51.223821+09:00"
           }
         }
       ],
@@ -56416,5 +56425,6 @@
     "oddsDebug": "cached=16 candidates=2 fetched=2 recent=0 requests=10 stored=18 entries=3816",
     "fastResultDebug": "cached=0 candidates=19 fetched=18 pending=1 requests=19 selection=venue-round-robin storedWeb=34 total=154"
   },
-  "raceCarteEnrichedAt": "2026-12-18T20:37:28.898103+09:00"
+  "raceCarteEnrichedAt": "2026-12-18T20:37:28.898103+09:00",
+  "raceCarteHistoryBackfilledAt": "2026-12-19T01:49:40.684732+09:00"
 }
