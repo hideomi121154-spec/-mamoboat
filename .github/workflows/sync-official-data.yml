@@ -113,7 +113,9 @@ jobs:
             YESTERDAY_JST="$(TZ=Asia/Tokyo date -d yesterday +%F)"
             python scripts/sync_official_data.py --date "$YESTERDAY_JST" --skip-fast-results "${GRADE_ARGS[@]}"
           else
-            python scripts/sync_official_data.py --skip-fast-results "${GRADE_ARGS[@]}"
+            # The 15-minute sync can cover a delayed or missed fast-results run.
+            # Bound the extra work and retain the existing official-only settleability checks.
+            python scripts/sync_official_data.py --result-grace-minutes 5 --result-max-races 8 "${GRADE_ARGS[@]}"
           fi
 
       - name: Recover stale JST current-day data
