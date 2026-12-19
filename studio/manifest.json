@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "characterId": "ren",
+  "framing": {
+    "helmet": 2,
+    "raceSuit": 2
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "id": "studio-ren",
+    "name": "天海 蓮",
+    "appearance": {
+      "characterId": "ren"
+    }
+  },
+  "stats": {
+    "start": 55,
+    "turn": 62,
+    "motor": 52,
+    "judgment": 50,
+    "pass": 50,
+    "attack": 50,
+    "waves": 50,
+    "calm": 50
+  },
+  "traits": ["精密旋回"],
+  "images": {
+    "portrait": "ren-v2-neutral.png",
+    "helmet": "helmet.webp",
+    "raceSuit": "suit.webp",
+    "mechanic": "ren-training-motor.webp"
+  },
+  "expressions": {
+    "smile": "ren-opening-red.webp",
+    "tired": "ren-tired-red.webp"
+  },
+  "theme": {
+    "accent": "#8ee9da",
+    "button": "#d33740"
+  },
+  "events": [
+    {
+      "trigger": "start",
+      "face": "helmet",
+      "line": "大時計を見ろ。今だ！",
+      "duration": 1250
+    },
+    {
+      "trigger": "turn",
+      "face": "helmet",
+      "line": "ここで仕掛ける！",
+      "duration": 1300
+    },
+    {
+      "trigger": "training",
+      "face": "smile",
+      "line": "もう一本！ スタートの勘、つかめてきた。",
+      "duration": 1800,
+      "stat": "start",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "raceSuit",
+      "line": "ターンの出口まで、きれいにつながった！",
+      "duration": 1800,
+      "stat": "turn",
+      "gain": 3
+    },
+    {
+      "trigger": "training",
+      "face": "mechanic",
+      "line": "回転が合ってきた。これなら伸びるぞ。",
+      "duration": 1800,
+      "stat": "motor",
+      "gain": 3
+    },
+    {
+      "trigger": "training",
+      "face": "helmet",
+      "line": "前の艇が膨らむ。次はそこを狙える。",
+      "duration": 1600,
+      "stat": "judgment",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "raceSuit",
+      "line": "一瞬だけ待つ。今の差し、手応えあったぞ！",
+      "duration": 1600,
+      "stat": "pass",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "smile",
+      "line": "外からでも届く。もう一度、全速で！",
+      "duration": 1600,
+      "stat": "attack",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "tired",
+      "line": "引き波を越えた後も、艇が暴れなかった。",
+      "duration": 1600,
+      "stat": "waves",
+      "gain": 4
+    },
+    {
+      "trigger": "training",
+      "face": "portrait",
+      "line": "焦るな。出口まで見えてる。",
+      "duration": 1600,
+      "stat": "calm",
+      "gain": 4
+    }
+  ]
+}
