@@ -1,21 +1,19 @@
 {
   "schemaVersion": 10,
   "date": "2026-12-21",
-  "generatedAt": "2026-12-21T23:54:24.802113+09:00",
+  "generatedAt": "2026-12-22T07:43:14.772312+09:00",
   "source": {
     "type": "official-lzh",
     "schedule": "BOAT RACE 番組表ダウンロード",
     "performance": "BOAT RACE 競走成績ダウンロード",
     "performanceLoaded": true,
-    "performanceComplete": false,
+    "performanceComplete": true,
     "gradeSchedule": "BOAT RACE グレードスケジュール週次キャッシュ",
     "gradeScheduleLoaded": true,
     "odds": "BOAT RACE 公式オッズ画面の締切前・15分周期スナップショット",
     "oddsPolicy": "締切45分以内を15分周期で直列取得・失敗時は直前値を維持",
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
-    "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
-    "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得"
   },
   "venues": [
     {
@@ -16310,15 +16308,15 @@
               "weight": 57.0,
               "motorNumber": 69,
               "boatPart": 75,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.17,
               "nationalWinRate": 5.7,
               "national2Rate": 34.4,
               "national3Rate": 60.8,
               "localWinRate": 5.85,
               "local2Rate": 45.0,
               "local3Rate": 60.0,
+              "averageStart": 0.17,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 31.58,
               "motor3Rate": 50.88,
               "boat2Rate": 47.14,
@@ -16335,15 +16333,15 @@
               "weight": 49.0,
               "motorNumber": 76,
               "boatPart": 45,
-              "flyingCount": 1,
-              "lateCount": 0,
-              "averageStart": 0.17,
               "nationalWinRate": 4.71,
               "national2Rate": 28.79,
               "national3Rate": 40.91,
               "localWinRate": 6.25,
               "local2Rate": 56.25,
               "local3Rate": 68.75,
+              "averageStart": 0.17,
+              "flyingCount": 1,
+              "lateCount": 0,
               "motor2Rate": 23.81,
               "motor3Rate": 39.68,
               "boat2Rate": 29.85,
@@ -16360,15 +16358,15 @@
               "weight": 57.0,
               "motorNumber": 33,
               "boatPart": 50,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.16,
               "nationalWinRate": 5.06,
               "national2Rate": 32.18,
               "national3Rate": 45.98,
               "localWinRate": 4.22,
               "local2Rate": 22.22,
               "local3Rate": 35.8,
+              "averageStart": 0.16,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 41.86,
               "motor3Rate": 54.65,
               "boat2Rate": 46.51,
@@ -16385,15 +16383,15 @@
               "weight": 54.0,
               "motorNumber": 24,
               "boatPart": 13,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.11,
               "nationalWinRate": 6.88,
               "national2Rate": 57.14,
               "national3Rate": 67.62,
               "localWinRate": 6.95,
               "local2Rate": 57.5,
               "local3Rate": 71.25,
+              "averageStart": 0.11,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 39.44,
               "motor3Rate": 54.93,
               "boat2Rate": 36.9,
@@ -16410,15 +16408,15 @@
               "weight": 54.0,
               "motorNumber": 29,
               "boatPart": 20,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.19,
               "nationalWinRate": 6.06,
               "national2Rate": 48.31,
               "national3Rate": 67.42,
               "localWinRate": 5.42,
               "local2Rate": 41.67,
               "local3Rate": 50.0,
+              "averageStart": 0.19,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 26.25,
               "motor3Rate": 45.0,
               "boat2Rate": 42.25,
@@ -16435,15 +16433,15 @@
               "weight": 54.0,
               "motorNumber": 57,
               "boatPart": 41,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.16,
               "nationalWinRate": 5.5,
               "national2Rate": 35.14,
               "national3Rate": 56.76,
               "localWinRate": 6.42,
               "local2Rate": 42.11,
               "local3Rate": 73.68,
+              "averageStart": 0.16,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 31.71,
               "motor3Rate": 48.78,
               "boat2Rate": 18.57,
@@ -16601,6 +16599,14 @@
             "settleable": true,
             "kimarite": "逃げ"
           },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 1.0,
+            "waveHeight": 0.0,
+            "weather": "晴",
+            "windDirection": "北"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
@@ -16612,14 +16618,6 @@
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261221&jcd=07&rno=12",
             "previewFetchedAt": "2026-12-21T23:54:46.376956+09:00"
-          },
-          "environment": {
-            "airTemperature": 5.0,
-            "waterTemperature": 12.0,
-            "windSpeed": 1.0,
-            "waveHeight": 0.0,
-            "weather": "晴",
-            "windDirection": "北"
           }
         }
       ],
@@ -37416,7 +37414,7 @@
                 "position": 4,
                 "boatNumber": 5,
                 "racerNumber": 5404,
-                "name": "内田壮"
+                "name": "内田 壮"
               },
               {
                 "position": 5,
@@ -37506,16 +37504,6 @@
             },
             "statuses": [
               {
-                "boatNumber": 1,
-                "racerNumber": 4094,
-                "status": "03"
-              },
-              {
-                "boatNumber": 2,
-                "racerNumber": 4846,
-                "status": "05"
-              },
-              {
                 "boatNumber": 3,
                 "racerNumber": 5272,
                 "status": "01"
@@ -37526,9 +37514,19 @@
                 "status": "02"
               },
               {
+                "boatNumber": 1,
+                "racerNumber": 4094,
+                "status": "03"
+              },
+              {
                 "boatNumber": 5,
                 "racerNumber": 5404,
                 "status": "04"
+              },
+              {
+                "boatNumber": 2,
+                "racerNumber": 4846,
+                "status": "05"
               },
               {
                 "boatNumber": 6,
@@ -37540,15 +37538,7 @@
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:51.643197+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=1",
             "kimarite": "まくり"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:52.073607+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=1"
           },
           "environment": {
             "airTemperature": 9.0,
@@ -37733,7 +37723,7 @@
                 "position": 1,
                 "boatNumber": 1,
                 "racerNumber": 3563,
-                "name": "堤昇"
+                "name": "堤 昇"
               },
               {
                 "position": 2,
@@ -37745,7 +37735,7 @@
                 "position": 3,
                 "boatNumber": 6,
                 "racerNumber": 3703,
-                "name": "鳥飼眞"
+                "name": "鳥飼 眞"
               },
               {
                 "position": 4,
@@ -37763,7 +37753,7 @@
                 "position": 6,
                 "boatNumber": 4,
                 "racerNumber": 5335,
-                "name": "森陽多"
+                "name": "森 陽多"
               }
             ],
             "sanrensho": [
@@ -37846,19 +37836,19 @@
                 "status": "01"
               },
               {
-                "boatNumber": 2,
-                "racerNumber": 4410,
-                "status": "04"
-              },
-              {
                 "boatNumber": 3,
                 "racerNumber": 4470,
                 "status": "02"
               },
               {
-                "boatNumber": 4,
-                "racerNumber": 5335,
-                "status": "06"
+                "boatNumber": 6,
+                "racerNumber": 3703,
+                "status": "03"
+              },
+              {
+                "boatNumber": 2,
+                "racerNumber": 4410,
+                "status": "04"
               },
               {
                 "boatNumber": 5,
@@ -37866,24 +37856,16 @@
                 "status": "05"
               },
               {
-                "boatNumber": 6,
-                "racerNumber": 3703,
-                "status": "03"
+                "boatNumber": 4,
+                "racerNumber": 5335,
+                "status": "06"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:52.873903+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=2",
             "kimarite": "逃げ"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:53.229686+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=2"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -38074,19 +38056,19 @@
                 "position": 2,
                 "boatNumber": 3,
                 "racerNumber": 5305,
-                "name": "伊藤栞"
+                "name": "伊藤 栞"
               },
               {
                 "position": 3,
                 "boatNumber": 5,
                 "racerNumber": 4072,
-                "name": "森永淳"
+                "name": "森永 淳"
               },
               {
                 "position": 4,
                 "boatNumber": 4,
                 "racerNumber": 4897,
-                "name": "深見亜由美"
+                "name": "深見亜由"
               },
               {
                 "position": 5,
@@ -38175,19 +38157,9 @@
                 "status": "01"
               },
               {
-                "boatNumber": 2,
-                "racerNumber": 4551,
-                "status": "エ"
-              },
-              {
                 "boatNumber": 3,
                 "racerNumber": 5305,
                 "status": "02"
-              },
-              {
-                "boatNumber": 4,
-                "racerNumber": 4897,
-                "status": "04"
               },
               {
                 "boatNumber": 5,
@@ -38195,24 +38167,26 @@
                 "status": "03"
               },
               {
+                "boatNumber": 4,
+                "racerNumber": 4897,
+                "status": "04"
+              },
+              {
                 "boatNumber": 6,
                 "racerNumber": 4570,
                 "status": "05"
+              },
+              {
+                "boatNumber": 2,
+                "racerNumber": 4551,
+                "status": "S0"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:54.030020+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=3",
             "kimarite": "逃げ"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:54.477193+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=3"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -38427,7 +38401,7 @@
                 "position": 6,
                 "boatNumber": 6,
                 "racerNumber": 5428,
-                "name": "古園井綾南"
+                "name": "古園井綾"
               }
             ],
             "sanrensho": [
@@ -38505,9 +38479,9 @@
             },
             "statuses": [
               {
-                "boatNumber": 1,
-                "racerNumber": 4635,
-                "status": "03"
+                "boatNumber": 4,
+                "racerNumber": 4323,
+                "status": "01"
               },
               {
                 "boatNumber": 2,
@@ -38515,14 +38489,14 @@
                 "status": "02"
               },
               {
+                "boatNumber": 1,
+                "racerNumber": 4635,
+                "status": "03"
+              },
+              {
                 "boatNumber": 3,
                 "racerNumber": 3746,
                 "status": "04"
-              },
-              {
-                "boatNumber": 4,
-                "racerNumber": 4323,
-                "status": "01"
               },
               {
                 "boatNumber": 5,
@@ -38539,15 +38513,7 @@
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:55.277472+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=4",
             "kimarite": "差し"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:55.622896+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=4"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -38738,7 +38704,7 @@
                 "position": 2,
                 "boatNumber": 2,
                 "racerNumber": 4600,
-                "name": "井内将太郎"
+                "name": "井内将太"
               },
               {
                 "position": 3,
@@ -38750,19 +38716,19 @@
                 "position": 4,
                 "boatNumber": 4,
                 "racerNumber": 4962,
-                "name": "畑竜生"
+                "name": "畑 竜生"
               },
               {
                 "position": 5,
                 "boatNumber": 5,
                 "racerNumber": 3615,
-                "name": "横田茂"
+                "name": "横田 茂"
               },
               {
                 "position": 6,
                 "boatNumber": 6,
                 "racerNumber": 5404,
-                "name": "内田壮"
+                "name": "内田 壮"
               }
             ],
             "sanrensho": [
@@ -38874,15 +38840,7 @@
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:56.423182+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=5",
             "kimarite": "逃げ"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:56.896227+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=5"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -39091,7 +39049,7 @@
                 "position": 5,
                 "boatNumber": 2,
                 "racerNumber": 3286,
-                "name": "坂東満"
+                "name": "坂東 満"
               },
               {
                 "position": 6,
@@ -39175,6 +39133,21 @@
             },
             "statuses": [
               {
+                "boatNumber": 3,
+                "racerNumber": 4361,
+                "status": "01"
+              },
+              {
+                "boatNumber": 5,
+                "racerNumber": 4871,
+                "status": "02"
+              },
+              {
+                "boatNumber": 4,
+                "racerNumber": 3663,
+                "status": "03"
+              },
+              {
                 "boatNumber": 1,
                 "racerNumber": 4994,
                 "status": "04"
@@ -39183,21 +39156,6 @@
                 "boatNumber": 2,
                 "racerNumber": 3286,
                 "status": "05"
-              },
-              {
-                "boatNumber": 3,
-                "racerNumber": 4361,
-                "status": "01"
-              },
-              {
-                "boatNumber": 4,
-                "racerNumber": 3663,
-                "status": "03"
-              },
-              {
-                "boatNumber": 5,
-                "racerNumber": 4871,
-                "status": "02"
               },
               {
                 "boatNumber": 6,
@@ -39209,15 +39167,7 @@
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:57.696514+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=6",
             "kimarite": "まくり"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:57.990915+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=6"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -39414,7 +39364,7 @@
                 "position": 3,
                 "boatNumber": 4,
                 "racerNumber": 3563,
-                "name": "堤昇"
+                "name": "堤 昇"
               },
               {
                 "position": 4,
@@ -39520,11 +39470,6 @@
                 "status": "02"
               },
               {
-                "boatNumber": 3,
-                "racerNumber": 4846,
-                "status": "05"
-              },
-              {
                 "boatNumber": 4,
                 "racerNumber": 3563,
                 "status": "03"
@@ -39533,6 +39478,11 @@
                 "boatNumber": 5,
                 "racerNumber": 5250,
                 "status": "04"
+              },
+              {
+                "boatNumber": 3,
+                "racerNumber": 4846,
+                "status": "05"
               },
               {
                 "boatNumber": 6,
@@ -39544,15 +39494,7 @@
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:58.791189+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=7",
             "kimarite": "逃げ"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:32:59.066012+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=7"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -39749,13 +39691,13 @@
                 "position": 3,
                 "boatNumber": 2,
                 "racerNumber": 3703,
-                "name": "鳥飼眞"
+                "name": "鳥飼 眞"
               },
               {
                 "position": 4,
                 "boatNumber": 5,
                 "racerNumber": 5428,
-                "name": "古園井綾南"
+                "name": "古園井綾"
               }
             ],
             "sanrensho": [
@@ -39838,19 +39780,14 @@
                 "status": "01"
               },
               {
-                "boatNumber": 2,
-                "racerNumber": 3703,
-                "status": "03"
-              },
-              {
-                "boatNumber": 3,
-                "racerNumber": 4570,
-                "status": "転"
-              },
-              {
                 "boatNumber": 4,
                 "racerNumber": 5197,
                 "status": "02"
+              },
+              {
+                "boatNumber": 2,
+                "racerNumber": 3703,
+                "status": "03"
               },
               {
                 "boatNumber": 5,
@@ -39858,24 +39795,21 @@
                 "status": "04"
               },
               {
+                "boatNumber": 3,
+                "racerNumber": 4570,
+                "status": "S0"
+              },
+              {
                 "boatNumber": 6,
                 "racerNumber": 3454,
-                "status": "不"
+                "status": "S1"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:32:59.866292+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=8",
             "kimarite": "逃げ"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:33:00.165280+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=8"
           },
           "environment": {
             "airTemperature": 10.0,
@@ -40072,25 +40006,25 @@
                 "position": 3,
                 "boatNumber": 2,
                 "racerNumber": 3726,
-                "name": "桂林寛"
+                "name": "桂林 寛"
               },
               {
                 "position": 4,
                 "boatNumber": 6,
                 "racerNumber": 4179,
-                "name": "広次修"
+                "name": "広次 修"
               },
               {
                 "position": 5,
                 "boatNumber": 4,
                 "racerNumber": 5305,
-                "name": "伊藤栞"
+                "name": "伊藤 栞"
               },
               {
                 "position": 6,
                 "boatNumber": 5,
                 "racerNumber": 5335,
-                "name": "森陽多"
+                "name": "森 陽多"
               }
             ],
             "sanrensho": [
@@ -40173,14 +40107,19 @@
                 "status": "01"
               },
               {
+                "boatNumber": 3,
+                "racerNumber": 4978,
+                "status": "02"
+              },
+              {
                 "boatNumber": 2,
                 "racerNumber": 3726,
                 "status": "03"
               },
               {
-                "boatNumber": 3,
-                "racerNumber": 4978,
-                "status": "02"
+                "boatNumber": 6,
+                "racerNumber": 4179,
+                "status": "04"
               },
               {
                 "boatNumber": 4,
@@ -40191,20 +40130,12 @@
                 "boatNumber": 5,
                 "racerNumber": 5335,
                 "status": "06"
-              },
-              {
-                "boatNumber": 6,
-                "racerNumber": 4179,
-                "status": "04"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:48:31.384953+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=9",
             "kimarite": "逃げ"
           },
           "environment": {
@@ -40226,11 +40157,6 @@
             "previewFetchedAt": "2026-12-21T22:25:39.840844+09:00",
             "resultDetail": "official-raceresult",
             "resultDetailFetchedAt": "2026-12-21T22:50:55.046631+09:00"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:48:31.869691+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=9"
           }
         },
         {
@@ -40395,7 +40321,7 @@
                 "position": 1,
                 "boatNumber": 1,
                 "racerNumber": 4413,
-                "name": "水摩敦"
+                "name": "水摩 敦"
               },
               {
                 "position": 2,
@@ -40407,7 +40333,7 @@
                 "position": 3,
                 "boatNumber": 6,
                 "racerNumber": 4962,
-                "name": "畑竜生"
+                "name": "畑 竜生"
               },
               {
                 "position": 4,
@@ -40425,7 +40351,7 @@
                 "position": 6,
                 "boatNumber": 5,
                 "racerNumber": 4897,
-                "name": "深見亜由美"
+                "name": "深見亜由"
               }
             ],
             "sanrensho": [
@@ -40513,9 +40439,9 @@
                 "status": "02"
               },
               {
-                "boatNumber": 3,
-                "racerNumber": 4094,
-                "status": "05"
+                "boatNumber": 6,
+                "racerNumber": 4962,
+                "status": "03"
               },
               {
                 "boatNumber": 4,
@@ -40523,23 +40449,20 @@
                 "status": "04"
               },
               {
+                "boatNumber": 3,
+                "racerNumber": 4094,
+                "status": "05"
+              },
+              {
                 "boatNumber": 5,
                 "racerNumber": 4897,
                 "status": "06"
-              },
-              {
-                "boatNumber": 6,
-                "racerNumber": 4962,
-                "status": "03"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:48:32.669983+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=10",
             "kimarite": "逃げ"
           },
           "environment": {
@@ -40561,11 +40484,6 @@
             "previewFetchedAt": "2026-12-21T22:25:41.072584+09:00",
             "resultDetail": "official-raceresult",
             "resultDetailFetchedAt": "2026-12-21T22:50:45.633364+09:00"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:48:33.482257+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=10"
           }
         },
         {
@@ -40730,7 +40648,7 @@
                 "position": 1,
                 "boatNumber": 1,
                 "racerNumber": 4600,
-                "name": "井内将太郎"
+                "name": "井内将太"
               },
               {
                 "position": 2,
@@ -40843,14 +40761,14 @@
                 "status": "01"
               },
               {
-                "boatNumber": 2,
-                "racerNumber": 4323,
-                "status": "03"
-              },
-              {
                 "boatNumber": 3,
                 "racerNumber": 4410,
                 "status": "02"
+              },
+              {
+                "boatNumber": 2,
+                "racerNumber": 4323,
+                "status": "03"
               },
               {
                 "boatNumber": 4,
@@ -40858,23 +40776,20 @@
                 "status": "04"
               },
               {
-                "boatNumber": 5,
-                "racerNumber": 5272,
-                "status": "06"
-              },
-              {
                 "boatNumber": 6,
                 "racerNumber": 4551,
                 "status": "05"
+              },
+              {
+                "boatNumber": 5,
+                "racerNumber": 5272,
+                "status": "06"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T22:48:34.282685+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=11",
             "kimarite": "逃げ"
           },
           "environment": {
@@ -40896,11 +40811,6 @@
             "previewFetchedAt": "2026-12-21T22:25:41.453225+09:00",
             "resultDetail": "official-raceresult",
             "resultDetailFetchedAt": "2026-12-21T22:50:36.288831+09:00"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T22:48:34.721100+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=11"
           }
         },
         {
@@ -40918,15 +40828,15 @@
               "weight": 53.0,
               "motorNumber": 17,
               "boatPart": 49,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.14,
               "nationalWinRate": 6.97,
               "national2Rate": 46.96,
               "national3Rate": 65.22,
               "localWinRate": 7.93,
               "local2Rate": 68.29,
               "local3Rate": 87.8,
+              "averageStart": 0.14,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 29.41,
               "motor3Rate": 58.82,
               "boat2Rate": 21.5,
@@ -40943,15 +40853,15 @@
               "weight": 53.0,
               "motorNumber": 12,
               "boatPart": 48,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.15,
               "nationalWinRate": 6.71,
               "national2Rate": 54.42,
               "national3Rate": 70.07,
               "localWinRate": 6.43,
               "local2Rate": 50.0,
               "local3Rate": 66.67,
+              "averageStart": 0.15,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 29.41,
               "motor3Rate": 41.18,
               "boat2Rate": 39.25,
@@ -40968,15 +40878,15 @@
               "weight": 52.0,
               "motorNumber": 18,
               "boatPart": 29,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.13,
               "nationalWinRate": 6.99,
               "national2Rate": 56.07,
               "national3Rate": 70.09,
               "localWinRate": 9.44,
               "local2Rate": 88.89,
               "local3Rate": 88.89,
+              "averageStart": 0.13,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 50.0,
               "motor3Rate": 62.5,
               "boat2Rate": 30.09,
@@ -40993,15 +40903,15 @@
               "weight": 55.0,
               "motorNumber": 61,
               "boatPart": 18,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.13,
               "nationalWinRate": 6.6,
               "national2Rate": 50.0,
               "national3Rate": 72.66,
               "localWinRate": 6.67,
               "local2Rate": 51.11,
               "local3Rate": 70.37,
+              "averageStart": 0.13,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 18.75,
               "motor3Rate": 37.5,
               "boat2Rate": 22.52,
@@ -41018,15 +40928,15 @@
               "weight": 55.0,
               "motorNumber": 51,
               "boatPart": 59,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.16,
               "nationalWinRate": 6.52,
               "national2Rate": 46.56,
               "national3Rate": 71.76,
               "localWinRate": 5.75,
               "local2Rate": 25.0,
               "local3Rate": 62.5,
+              "averageStart": 0.16,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 33.33,
               "motor3Rate": 53.33,
               "boat2Rate": 29.73,
@@ -41043,15 +40953,15 @@
               "weight": 53.0,
               "motorNumber": 49,
               "boatPart": 65,
-              "flyingCount": 0,
-              "lateCount": 0,
-              "averageStart": 0.15,
               "nationalWinRate": 6.2,
               "national2Rate": 45.67,
               "national3Rate": 62.99,
               "localWinRate": 6.91,
               "local2Rate": 54.55,
               "local3Rate": 63.64,
+              "averageStart": 0.15,
+              "flyingCount": 0,
+              "lateCount": 0,
               "motor2Rate": 33.33,
               "motor3Rate": 45.83,
               "boat2Rate": 30.09,
@@ -41077,7 +40987,7 @@
                 "position": 3,
                 "boatNumber": 3,
                 "racerNumber": 4072,
-                "name": "森永淳"
+                "name": "森永 淳"
               },
               {
                 "position": 4,
@@ -41193,23 +41103,20 @@
                 "status": "04"
               },
               {
-                "boatNumber": 5,
-                "racerNumber": 4089,
-                "status": "06"
-              },
-              {
                 "boatNumber": 6,
                 "racerNumber": 4470,
                 "status": "05"
+              },
+              {
+                "boatNumber": 5,
+                "racerNumber": 4089,
+                "status": "06"
               }
             ],
             "refundBoats": [],
             "payoutStatus": "paid",
             "notEstablishedTypes": [],
             "settleable": true,
-            "source": "official-web-result",
-            "fetchedAt": "2026-12-21T23:54:23.470252+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=12",
             "kimarite": "抜き"
           },
           "odds": {
@@ -41522,11 +41429,6 @@
             "previewFetchedAt": "2026-12-21T22:36:42.259342+09:00",
             "resultDetail": "official-raceresult-kimarite-v2",
             "resultDetailFetchedAt": "2026-12-21T23:54:35.909599+09:00"
-          },
-          "resultCheck": {
-            "state": "confirmed",
-            "checkedAt": "2026-12-21T23:54:24.001618+09:00",
-            "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261221&jcd=20&rno=12"
           }
         }
       ],
@@ -50652,21 +50554,21 @@
       "21 芦屋 event: grade=一般 day=4日目 title=ルーキーシリーズ第25戦スカパー!・JLCカップ",
       "23 唐津 event: grade=GⅢ day=2日目 title=第27回酒の聚楽太閤杯"
     ],
-    "performanceDebug": "132 races / 792 entries / 132 trifecta / 1319 all payouts",
+    "performanceDebug": "144 races / 864 entries / 144 trifecta / 1439 all payouts",
     "performanceDetails": [
       "K261221.TXT:2 begin 23 唐津",
       "K261221.TXT:282 begin 21 芦屋",
       "K261221.TXT:562 begin 20 若松",
-      "K261221.TXT:570 begin 19 下関",
-      "K261221.TXT:850 begin 16 児島",
-      "K261221.TXT:1130 begin 13 尼崎",
-      "K261221.TXT:1410 begin 11 びわこ",
-      "K261221.TXT:1690 begin 09 津",
-      "K261221.TXT:1970 begin 07 蒲郡",
-      "K261221.TXT:2250 begin 06 浜名湖",
-      "K261221.TXT:2530 begin 02 戸田",
-      "K261221.TXT:2810 begin 01 桐生",
-      "K261221.TXT: 12 venue blocks / 132 races / 792 result rows / 132 sanrensho / 1319 all payouts / fallbacks=0",
+      "K261221.TXT:842 begin 19 下関",
+      "K261221.TXT:1122 begin 16 児島",
+      "K261221.TXT:1402 begin 13 尼崎",
+      "K261221.TXT:1682 begin 11 びわこ",
+      "K261221.TXT:1962 begin 09 津",
+      "K261221.TXT:2242 begin 07 蒲郡",
+      "K261221.TXT:2522 begin 06 浜名湖",
+      "K261221.TXT:2802 begin 02 戸田",
+      "K261221.TXT:3082 begin 01 桐生",
+      "K261221.TXT: 12 venue blocks / 144 races / 864 result rows / 144 sanrensho / 1439 all payouts / fallbacks=0",
       "01 桐生: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "02 戸田: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "06 浜名湖: 12 result races / 72 rows / 12 sanrensho / 119 all payouts",
@@ -50676,6 +50578,7 @@
       "13 尼崎: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "16 児島: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "19 下関: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
+      "20 若松: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "21 芦屋: 12 result races / 72 rows / 12 sanrensho / 120 all payouts",
       "23 唐津: 12 result races / 72 rows / 12 sanrensho / 120 all payouts"
     ],
@@ -50689,30 +50592,25 @@
       "scheduleVenues": 12,
       "scheduleRaces": 144,
       "scheduleEntries": 864,
-      "performanceRaces": 132,
-      "matchedResultRaces": 132,
+      "performanceRaces": 144,
+      "matchedResultRaces": 144,
       "completedResultRaces": 144,
-      "resultRows": 792,
-      "sanrenshoPayouts": 132,
-      "totalPayoutEntries": 1319,
+      "resultRows": 864,
+      "sanrenshoPayouts": 144,
+      "totalPayoutEntries": 1439,
       "payoutsByType": {
-        "win": 132,
-        "place": 263,
-        "exacta": 132,
-        "quinella": 132,
-        "wide": 396,
-        "trifecta": 132,
-        "trio": 132
+        "win": 144,
+        "place": 287,
+        "exacta": 144,
+        "quinella": 144,
+        "wide": 432,
+        "trifecta": 144,
+        "trio": 144
       },
       "gradedVenues": 1,
-      "oddsRaces": 12,
-      "oddsEntries": 2452,
-      "lzhCompletedResultRaces": 132,
-      "webResultRaces": 12,
+      "lzhCompletedResultRaces": 144,
+      "webResultRaces": 0,
       "cachedWebResultRaces": 0
-    },
-    "oddsDebug": "cached=11 candidates=1 fetched=1 recent=0 requests=5 stored=12 entries=2452",
-    "fastResultDebug": "cached=0 candidates=1 fetched=1 pending=0 requests=1 selection=venue-round-robin storedWeb=12 total=144"
-  },
-  "raceCarteEnrichedAt": "2026-12-21T22:48:36.359725+09:00"
+    }
+  }
 }
