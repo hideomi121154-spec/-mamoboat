@@ -15,7 +15,8 @@
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
     "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
     "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
+    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
   },
   "venues": [
     {
@@ -33345,7 +33346,8 @@
               "motor2Rate": 24.0,
               "motor3Rate": 42.0,
               "boat2Rate": 39.13,
-              "boat3Rate": 60.87
+              "boat3Rate": 60.87,
+              "exhibitionTime": 6.69
             },
             {
               "boatNumber": 2,
@@ -33369,7 +33371,8 @@
               "motor2Rate": 25.93,
               "motor3Rate": 38.89,
               "boat2Rate": 33.67,
-              "boat3Rate": 46.94
+              "boat3Rate": 46.94,
+              "exhibitionTime": 6.67
             },
             {
               "boatNumber": 3,
@@ -33393,7 +33396,8 @@
               "motor2Rate": 35.71,
               "motor3Rate": 57.14,
               "boat2Rate": 24.18,
-              "boat3Rate": 42.86
+              "boat3Rate": 42.86,
+              "exhibitionTime": 6.67
             },
             {
               "boatNumber": 4,
@@ -33417,7 +33421,8 @@
               "motor2Rate": 32.69,
               "motor3Rate": 46.15,
               "boat2Rate": 34.34,
-              "boat3Rate": 56.57
+              "boat3Rate": 56.57,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 5,
@@ -33441,7 +33446,8 @@
               "motor2Rate": 22.22,
               "motor3Rate": 42.59,
               "boat2Rate": 19.1,
-              "boat3Rate": 41.57
+              "boat3Rate": 41.57,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 6,
@@ -33465,7 +33471,8 @@
               "motor2Rate": 38.98,
               "motor3Rate": 47.46,
               "boat2Rate": 40.91,
-              "boat3Rate": 53.41
+              "boat3Rate": 53.41,
+              "exhibitionTime": 6.78
             }
           ],
           "result": {
@@ -33624,7 +33631,19 @@
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20261223&jcd=15&rno=11",
             "raceCardFetchedAt": "2026-12-23T23:40:04.784957+09:00",
             "resultDetail": "official-raceresult",
-            "resultDetailFetchedAt": "2026-12-23T23:42:45.712730+09:00"
+            "resultDetailFetchedAt": "2026-12-23T23:42:45.712730+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261223&jcd=15&rno=11",
+            "previewFetchedAt": "2026-12-24T04:33:32.251182+09:00"
+          },
+          "environment": {
+            "airTemperature": 9.0,
+            "waterTemperature": 15.0,
+            "windSpeed": 1.0,
+            "waveHeight": 1.0,
+            "weather": "曇",
+            "windDirection": "北東"
           }
         },
         {
@@ -50183,7 +50202,8 @@
               "motor2Rate": 29.41,
               "motor3Rate": 58.82,
               "boat2Rate": 21.5,
-              "boat3Rate": 42.99
+              "boat3Rate": 42.99,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 2,
@@ -50207,7 +50227,8 @@
               "motor2Rate": 31.25,
               "motor3Rate": 56.25,
               "boat2Rate": 47.73,
-              "boat3Rate": 61.36
+              "boat3Rate": 61.36,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 3,
@@ -50231,7 +50252,8 @@
               "motor2Rate": 36.84,
               "motor3Rate": 52.63,
               "boat2Rate": 27.68,
-              "boat3Rate": 44.64
+              "boat3Rate": 44.64,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 4,
@@ -50255,7 +50277,8 @@
               "motor2Rate": 50.0,
               "motor3Rate": 56.25,
               "boat2Rate": 39.82,
-              "boat3Rate": 56.64
+              "boat3Rate": 56.64,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 5,
@@ -50279,7 +50302,8 @@
               "motor2Rate": 21.43,
               "motor3Rate": 35.71,
               "boat2Rate": 27.93,
-              "boat3Rate": 42.34
+              "boat3Rate": 42.34,
+              "exhibitionTime": 6.82
             },
             {
               "boatNumber": 6,
@@ -50303,7 +50327,8 @@
               "motor2Rate": 40.0,
               "motor3Rate": 66.67,
               "boat2Rate": 26.61,
-              "boat3Rate": 37.61
+              "boat3Rate": 37.61,
+              "exhibitionTime": 6.81
             }
           ],
           "result": {
@@ -50456,14 +50481,25 @@
             "settleable": true,
             "kimarite": "逃げ"
           },
-          "environment": {},
+          "environment": {
+            "airTemperature": 10.0,
+            "waterTemperature": 13.0,
+            "windSpeed": 1.0,
+            "waveHeight": 1.0,
+            "weather": "曇",
+            "windDirection": "北北東"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20261223&jcd=20&rno=11",
             "raceCardFetchedAt": "2026-12-23T23:39:56.232110+09:00",
             "resultDetail": "official-raceresult",
-            "resultDetailFetchedAt": "2026-12-23T23:42:26.856932+09:00"
+            "resultDetailFetchedAt": "2026-12-23T23:42:26.856932+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261223&jcd=20&rno=11",
+            "previewFetchedAt": "2026-12-24T04:33:31.829702+09:00"
           }
         },
         {
@@ -50493,7 +50529,8 @@
               "motor2Rate": 18.75,
               "motor3Rate": 37.5,
               "boat2Rate": 22.52,
-              "boat3Rate": 35.14
+              "boat3Rate": 35.14,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 2,
@@ -50517,7 +50554,8 @@
               "motor2Rate": 21.43,
               "motor3Rate": 28.57,
               "boat2Rate": 44.25,
-              "boat3Rate": 59.29
+              "boat3Rate": 59.29,
+              "exhibitionTime": 6.73
             },
             {
               "boatNumber": 3,
@@ -50541,7 +50579,8 @@
               "motor2Rate": 18.75,
               "motor3Rate": 31.25,
               "boat2Rate": 34.82,
-              "boat3Rate": 44.64
+              "boat3Rate": 44.64,
+              "exhibitionTime": 6.82
             },
             {
               "boatNumber": 4,
@@ -50565,7 +50604,8 @@
               "motor2Rate": 23.53,
               "motor3Rate": 64.71,
               "boat2Rate": 36.21,
-              "boat3Rate": 53.45
+              "boat3Rate": 53.45,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 5,
@@ -50589,7 +50629,8 @@
               "motor2Rate": 40.0,
               "motor3Rate": 40.0,
               "boat2Rate": 35.96,
-              "boat3Rate": 52.63
+              "boat3Rate": 52.63,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 6,
@@ -50613,7 +50654,8 @@
               "motor2Rate": 35.71,
               "motor3Rate": 64.29,
               "boat2Rate": 21.93,
-              "boat3Rate": 37.72
+              "boat3Rate": 37.72,
+              "exhibitionTime": 6.8
             }
           ],
           "result": {
@@ -50766,14 +50808,25 @@
             "settleable": true,
             "kimarite": "まくり"
           },
-          "environment": {},
+          "environment": {
+            "airTemperature": 10.0,
+            "waterTemperature": 13.0,
+            "windSpeed": 1.0,
+            "waveHeight": 1.0,
+            "weather": "曇",
+            "windDirection": "北北東"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20261223&jcd=20&rno=12",
             "raceCardFetchedAt": "2026-12-23T23:39:46.509747+09:00",
             "resultDetail": "official-raceresult",
-            "resultDetailFetchedAt": "2026-12-23T23:42:17.338896+09:00"
+            "resultDetailFetchedAt": "2026-12-23T23:42:17.338896+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20261223&jcd=20&rno=12",
+            "previewFetchedAt": "2026-12-24T04:33:30.225963+09:00"
           }
         }
       ],
@@ -59379,5 +59432,6 @@
     "oddsDebug": "cached=15 candidates=0 fetched=0 recent=0 requests=0 stored=15 entries=3180",
     "fastResultDebug": "cached=0 candidates=0 fetched=0 pending=0 requests=0 selection=venue-round-robin storedWeb=0 total=168"
   },
-  "raceCarteEnrichedAt": "2026-12-23T23:39:35.863796+09:00"
+  "raceCarteEnrichedAt": "2026-12-23T23:39:35.863796+09:00",
+  "raceCarteHistoryBackfilledAt": "2026-12-24T04:33:02.611577+09:00"
 }
