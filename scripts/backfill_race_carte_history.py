@@ -5,11 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from copy import deepcopy
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from threading import Lock
 
-from sync_official_data import ensure_daily_program, prepare_next_program
+from sync_official_data import (
+    _refresh_result_quality,
+    ensure_daily_program,
+    prepare_next_program,
+    refresh_official_results,
+    write_result_archive,
+)
 from race_carte_official_v2 import (
     JST,
     close_dt,
@@ -106,7 +113,12 @@ def enrich_one(code: str, race: dict, date_text: str) -> tuple[bool, int, int, i
             result = race["result"]
             if not result:
                 result[marker] = True
-            changed |= enrich_result(race, date_text, code)
+            close = close_dt(race)
+            # Only use settlement after the official-result safety grace window.
+            checked_at = jst_now()
+            recover = bool(close and date_text == checked_at.date().isoformat()
+                           and checked_at >= close + timedelta(minutes=5))
+            changed |= enrich_result(race, date_text, code, recover_settlement=recover)
             result_done = 1
         except Exception as exc:
             print(f"history result failed {code}-{race.get('number')}R: {exc}")
@@ -116,6 +128,43 @@ def enrich_one(code: str, race: dict, date_text: str) -> tuple[bool, int, int, i
                 result.pop(marker, None)
 
     return changed, card_done, preview_done, result_done
+
+
+def settled_count(payload: dict) -> int:
+    return sum(
+        (race.get("result") or {}).get("settleable") is True
+        for venue in payload.get("venues") or []
+        for race in venue.get("races") or []
+    )
+
+
+def recover_delayed_results(payload: dict, target: date, max_races: int) -> int:
+    # Independent of the official-sync workflow; bounded, serial official-only
+    # retries for races whose deadline passed at least 20 minutes ago.
+    # Remember already-known kimarite when the strict parser fills the payouts.
+    if max_races <= 0:
+        return 0
+    working = deepcopy(payload)
+    details = [
+        (race, (race.get("result") or {}).get("kimarite"))
+        for venue in working.get("venues") or []
+        for race in venue.get("races") or []
+        if (race.get("result") or {}).get("settleable") is not True
+        and (race.get("result") or {}).get("kimarite")
+    ]
+    report = refresh_official_results(
+        working, target, grace_minutes=20,
+        max_races=min(24, max_races), time_budget_seconds=75,
+    )
+    for race, kimarite in details:
+        result = race.get("result") or {}
+        if result.get("settleable") is True and result.get("finish"):
+            result.setdefault("kimarite", kimarite)
+    if report["fetchedRaces"]:
+        payload.clear()
+        payload.update(working)
+        print(f"history fallback recovered settled results: {report['fetchedRaces']}")
+    return report["fetchedRaces"]
 
 
 def main() -> int:
@@ -139,6 +188,10 @@ def main() -> int:
     if payload.get("date") != date_text:
         print(f"race-carte history backfill: {path} is for {payload.get('date')}, expected {date_text}")
         return 0
+    previous_settled = settled_count(payload)
+    recovered = 0
+    if date_text == now.date().isoformat() and not args.date.strip() and not args.venue and not args.race:
+        recovered = recover_delayed_results(payload, date.fromisoformat(date_text), args.max_races)
     cutoff = now - timedelta(hours=max(0.5, args.hours))
     targets: list[tuple[str, dict]] = []
 
@@ -166,7 +219,7 @@ def main() -> int:
     ))
     targets = targets[: max(0, args.max_races)]
 
-    changed = False
+    changed = bool(recovered)
     card_done = preview_done = result_done = 0
     counter_lock = Lock()
 
@@ -189,8 +242,15 @@ def main() -> int:
         "missing kimarite and missing stats retried until confirmed"
     )
     payload["raceCarteHistoryBackfilledAt"] = now.isoformat()
+    newly_settled = settled_count(payload) > previous_settled
+    if newly_settled:
+        _refresh_result_quality(payload, int(payload.get("quality", {}).get("stats", {}).get("cachedWebResultRaces") or 0))
+        payload["generatedAt"] = jst_now().isoformat()
+        changed = True
     if changed:
         save_payload(path, payload)
+        if newly_settled:
+            write_result_archive(payload, path.parent)
 
     print(
         f"race-carte history backfill date={date_text} targets={len(targets)} changed={changed} "

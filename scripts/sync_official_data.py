@@ -2520,7 +2520,11 @@ def build_result_archive(payload: dict[str, Any]) -> dict[str, Any]:
         races = []
         for race in venue.get("races", []):
             result = race.get("result")
-            if not result:
+            # A Race Carte may know only kimarite. It is not a settled result.
+            # Preserve older full records that predate the settleable flag.
+            if not result or not (result.get("settleable") is True or (
+                "settleable" not in result and result.get("finish") and result.get("payouts")
+            )):
                 continue
             races.append(
                 {

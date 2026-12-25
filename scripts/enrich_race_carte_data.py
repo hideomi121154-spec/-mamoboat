@@ -284,18 +284,30 @@ def enrich_preview(race: dict[str, Any], date_text: str, venue_code: str) -> boo
     return changed
 
 
-def enrich_result(race: dict[str, Any], date_text: str, venue_code: str) -> bool:
+def enrich_result(race: dict[str, Any], date_text: str, venue_code: str, *, recover_settlement: bool = False) -> bool:
     if not race.get("result") or race["result"].get("kimarite"):
         return False
     race_no = int(race.get("number") or 0)
     html = fetch_html(
         f"/owpc/pc/race/raceresult?hd={date_text.replace('-', '')}&jcd={venue_code}&rno={race_no}"
     )
+    changed = False
+    if recover_settlement and race["result"].get("settleable") is not True:
+        # The history worker already downloaded this exact official result page.
+        # Re-use the strict seven-payout parser rather than making a second request.
+        from datetime import date
+        from sync_official_data import official_result_page_url, parse_official_result_html
+        target = date.fromisoformat(date_text)
+        settled = parse_official_result_html(html, target)
+        if settled is not None and settled.get("settleable") is True:
+            settled["officialUrl"] = official_result_page_url(target, venue_code, race_no)
+            race["result"] = settled
+            changed = True
     soup = BeautifulSoup(html, "html.parser")
     text = " ".join(soup.stripped_strings).replace("\u3000", " ")
     match = re.search(r"決まり手\s*[:：]?\s*(まくり差し|まくり|逃げ|差し|抜き|恵まれ)", text)
     if not match:
-        return False
+        return changed
     race["result"]["kimarite"] = match.group(1)
     meta = race.setdefault("carteSource", {})
     meta["resultDetail"] = "official-raceresult"
