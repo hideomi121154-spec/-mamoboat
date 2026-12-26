@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "date": "2026-12-26",
-  "generatedAt": "2026-12-26T22:57:26.270431+09:00",
+  "generatedAt": "2026-12-27T04:35:33.370241+09:00",
   "source": {
     "type": "official-lzh",
     "schedule": "BOAT RACE 番組表ダウンロード",
@@ -13,10 +13,7 @@
     "odds": "BOAT RACE 公式オッズ画面の締切前・15分周期スナップショット",
     "oddsPolicy": "締切45分以内を15分周期で直列取得・失敗時は直前値を維持",
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
-    "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
-    "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
-    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
+    "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得"
   },
   "venues": [
     {
@@ -52136,15 +52133,9 @@
         "trio": 144
       },
       "gradedVenues": 1,
-      "oddsRaces": 9,
-      "oddsEntries": 1908,
       "lzhCompletedResultRaces": 144,
       "webResultRaces": 12,
       "cachedWebResultRaces": 12
-    },
-    "oddsDebug": "cached=10 candidates=0 fetched=0 recent=0 requests=0 stored=9 entries=1908",
-    "fastResultDebug": "cached=12 candidates=0 fetched=0 pending=0 requests=0 selection=venue-round-robin storedWeb=12 total=156"
-  },
-  "raceCarteEnrichedAt": "2026-12-26T22:58:45.665799+09:00",
-  "raceCarteHistoryBackfilledAt": "2026-12-27T02:36:03.303842+09:00"
+    }
+  }
 }
