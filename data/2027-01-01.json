@@ -15,7 +15,8 @@
     "fastResults": "BOAT RACE 公式レース結果画面の終了レース限定チェック",
     "fastResultPolicy": "締切5分後から10分周期・未確定のみ・各場均等巡回・直列取得",
     "raceCarteEnrichment": "BOAT RACE official pcexpect/beforeinfo/raceresult",
-    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement"
+    "raceCarteEnrichmentPolicy": "upcoming-first static stats; final preview cached near close; kimarite after settlement",
+    "raceCarteHistoryBackfill": "recent incomplete races via validated official racelist/beforeinfo/raceresult; missing kimarite and missing stats retried until confirmed"
   },
   "venues": [
     {
@@ -5569,7 +5570,21 @@
               "age": 25,
               "weight": 54.0,
               "motorNumber": 47,
-              "boatPart": 64
+              "boatPart": 64,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 4.19,
+              "national2Rate": 22.39,
+              "national3Rate": 34.33,
+              "localWinRate": 4.68,
+              "local2Rate": 25.0,
+              "local3Rate": 47.5,
+              "motor2Rate": 30.95,
+              "motor3Rate": 46.43,
+              "boat2Rate": 41.25,
+              "boat3Rate": 56.25,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 2,
@@ -5580,7 +5595,21 @@
               "age": 46,
               "weight": 53.0,
               "motorNumber": 73,
-              "boatPart": 49
+              "boatPart": 49,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.75,
+              "national2Rate": 39.29,
+              "national3Rate": 58.93,
+              "localWinRate": 5.82,
+              "local2Rate": 43.84,
+              "local3Rate": 60.27,
+              "motor2Rate": 33.33,
+              "motor3Rate": 51.19,
+              "boat2Rate": 36.71,
+              "boat3Rate": 49.37,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 3,
@@ -5591,7 +5620,21 @@
               "age": 45,
               "weight": 53.0,
               "motorNumber": 67,
-              "boatPart": 60
+              "boatPart": 60,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.63,
+              "national2Rate": 37.14,
+              "national3Rate": 61.9,
+              "localWinRate": 5.62,
+              "local2Rate": 26.67,
+              "local3Rate": 64.44,
+              "motor2Rate": 37.5,
+              "motor3Rate": 55.77,
+              "boat2Rate": 33.73,
+              "boat3Rate": 44.58,
+              "exhibitionTime": 6.8
             },
             {
               "boatNumber": 4,
@@ -5602,7 +5645,21 @@
               "age": 25,
               "weight": 50.0,
               "motorNumber": 59,
-              "boatPart": 23
+              "boatPart": 23,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.2,
+              "nationalWinRate": 4.91,
+              "national2Rate": 29.63,
+              "national3Rate": 42.59,
+              "localWinRate": 5.25,
+              "local2Rate": 40.0,
+              "local3Rate": 50.91,
+              "motor2Rate": 30.95,
+              "motor3Rate": 47.62,
+              "boat2Rate": 27.47,
+              "boat3Rate": 51.65,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 5,
@@ -5613,7 +5670,21 @@
               "age": 24,
               "weight": 51.0,
               "motorNumber": 33,
-              "boatPart": 26
+              "boatPart": 26,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 2.43,
+              "national2Rate": 0.0,
+              "national3Rate": 17.5,
+              "localWinRate": 1.74,
+              "local2Rate": 0.0,
+              "local3Rate": 3.7,
+              "motor2Rate": 41.0,
+              "motor3Rate": 54.0,
+              "boat2Rate": 29.73,
+              "boat3Rate": 36.49,
+              "exhibitionTime": 6.82
             },
             {
               "boatNumber": 6,
@@ -5624,12 +5695,46 @@
               "age": 26,
               "weight": 51.0,
               "motorNumber": 20,
-              "boatPart": 68
+              "boatPart": 68,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 7.5,
+              "national2Rate": 59.41,
+              "national3Rate": 77.23,
+              "localWinRate": 8.0,
+              "local2Rate": 67.07,
+              "local3Rate": 82.93,
+              "motor2Rate": 31.33,
+              "motor3Rate": 49.4,
+              "boat2Rate": 32.88,
+              "boat3Rate": 50.68,
+              "exhibitionTime": 6.67
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "まくり"
+          },
+          "environment": {
+            "airTemperature": 4.0,
+            "waterTemperature": 9.0,
+            "windSpeed": 3.0,
+            "waveHeight": 1.0,
+            "weather": "晴",
+            "windDirection": "北西"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=6",
+            "raceCardFetchedAt": "2027-01-02T00:25:53.516769+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=6",
+            "previewFetchedAt": "2027-01-02T00:26:01.883060+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:11.316362+09:00"
+          }
         },
         {
           "number": 7,
@@ -5658,7 +5763,8 @@
               "motor2Rate": 37.5,
               "motor3Rate": 50.0,
               "boat2Rate": 35.06,
-              "boat3Rate": 54.55
+              "boat3Rate": 54.55,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 2,
@@ -5682,7 +5788,8 @@
               "motor2Rate": 28.57,
               "motor3Rate": 45.45,
               "boat2Rate": 34.69,
-              "boat3Rate": 50.0
+              "boat3Rate": 50.0,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 3,
@@ -5706,7 +5813,8 @@
               "motor2Rate": 32.14,
               "motor3Rate": 48.81,
               "boat2Rate": 43.33,
-              "boat3Rate": 57.78
+              "boat3Rate": 57.78,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 4,
@@ -5730,7 +5838,8 @@
               "motor2Rate": 38.55,
               "motor3Rate": 54.22,
               "boat2Rate": 40.82,
-              "boat3Rate": 57.14
+              "boat3Rate": 57.14,
+              "exhibitionTime": 6.85
             },
             {
               "boatNumber": 5,
@@ -5754,7 +5863,8 @@
               "motor2Rate": 30.26,
               "motor3Rate": 51.32,
               "boat2Rate": 41.56,
-              "boat3Rate": 55.84
+              "boat3Rate": 55.84,
+              "exhibitionTime": 6.87
             },
             {
               "boatNumber": 6,
@@ -5778,16 +5888,32 @@
               "motor2Rate": 30.77,
               "motor3Rate": 53.85,
               "boat2Rate": 31.52,
-              "boat3Rate": 45.65
+              "boat3Rate": 45.65,
+              "exhibitionTime": 6.86
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "まくり差し"
+          },
+          "environment": {
+            "airTemperature": 4.0,
+            "waterTemperature": 9.0,
+            "windSpeed": 4.0,
+            "waveHeight": 2.0,
+            "weather": "晴",
+            "windDirection": "北西"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=7",
-            "raceCardFetchedAt": "2027-01-01T18:23:51.353715+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:23:51.353715+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=7",
+            "previewFetchedAt": "2027-01-02T00:27:29.840460+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:40.208114+09:00"
           }
         },
         {
@@ -5946,7 +6072,9 @@
               "exhibitionTime": 6.73
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "抜き"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -6254,7 +6382,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=8",
-            "previewFetchedAt": "2027-01-01T18:24:30.867212+09:00"
+            "previewFetchedAt": "2027-01-01T18:24:30.867212+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:48.933310+09:00"
           }
         },
         {
@@ -6284,7 +6414,8 @@
               "motor2Rate": 43.18,
               "motor3Rate": 62.5,
               "boat2Rate": 40.4,
-              "boat3Rate": 51.52
+              "boat3Rate": 51.52,
+              "exhibitionTime": 6.71
             },
             {
               "boatNumber": 2,
@@ -6308,7 +6439,8 @@
               "motor2Rate": 33.33,
               "motor3Rate": 55.56,
               "boat2Rate": 46.39,
-              "boat3Rate": 67.01
+              "boat3Rate": 67.01,
+              "exhibitionTime": 6.7
             },
             {
               "boatNumber": 3,
@@ -6332,7 +6464,8 @@
               "motor2Rate": 29.67,
               "motor3Rate": 40.66,
               "boat2Rate": 40.23,
-              "boat3Rate": 55.17
+              "boat3Rate": 55.17,
+              "exhibitionTime": 6.85
             },
             {
               "boatNumber": 4,
@@ -6356,7 +6489,8 @@
               "motor2Rate": 39.47,
               "motor3Rate": 56.58,
               "boat2Rate": 40.2,
-              "boat3Rate": 51.96
+              "boat3Rate": 51.96,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 5,
@@ -6380,7 +6514,8 @@
               "motor2Rate": 39.78,
               "motor3Rate": 61.29,
               "boat2Rate": 46.88,
-              "boat3Rate": 70.83
+              "boat3Rate": 70.83,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 6,
@@ -6404,27 +6539,32 @@
               "motor2Rate": 42.31,
               "motor3Rate": 57.69,
               "boat2Rate": 35.71,
-              "boat3Rate": 50.0
+              "boat3Rate": 50.0,
+              "exhibitionTime": 6.83
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 4.0,
             "waterTemperature": 9.0,
             "windSpeed": 3.0,
             "waveHeight": 1.0,
             "weather": "晴",
-            "windDirection": "北西"
+            "windDirection": "北"
           },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=9",
             "raceCardFetchedAt": "2027-01-01T17:58:40.275512+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=9",
-            "previewFetchedAt": "2027-01-01T18:25:14.882400+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:31.853489+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:40.188730+09:00"
           }
         },
         {
@@ -6454,7 +6594,8 @@
               "motor2Rate": 39.33,
               "motor3Rate": 55.06,
               "boat2Rate": 32.5,
-              "boat3Rate": 53.75
+              "boat3Rate": 53.75,
+              "exhibitionTime": 6.81
             },
             {
               "boatNumber": 2,
@@ -6478,7 +6619,8 @@
               "motor2Rate": 46.15,
               "motor3Rate": 54.95,
               "boat2Rate": 38.55,
-              "boat3Rate": 54.22
+              "boat3Rate": 54.22,
+              "exhibitionTime": 6.73
             },
             {
               "boatNumber": 3,
@@ -6502,7 +6644,8 @@
               "motor2Rate": 31.65,
               "motor3Rate": 44.3,
               "boat2Rate": 40.0,
-              "boat3Rate": 54.67
+              "boat3Rate": 54.67,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 4,
@@ -6526,7 +6669,8 @@
               "motor2Rate": 41.57,
               "motor3Rate": 60.67,
               "boat2Rate": 47.83,
-              "boat3Rate": 56.52
+              "boat3Rate": 56.52,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 5,
@@ -6550,7 +6694,8 @@
               "motor2Rate": 37.5,
               "motor3Rate": 55.77,
               "boat2Rate": 33.73,
-              "boat3Rate": 44.58
+              "boat3Rate": 44.58,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 6,
@@ -6574,12 +6719,15 @@
               "motor2Rate": 40.86,
               "motor3Rate": 59.14,
               "boat2Rate": 36.0,
-              "boat3Rate": 52.0
+              "boat3Rate": 52.0,
+              "exhibitionTime": 6.76
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
-            "airTemperature": 4.0,
+            "airTemperature": 3.0,
             "waterTemperature": 9.0,
             "windSpeed": 3.0,
             "waveHeight": 1.0,
@@ -6591,10 +6739,12 @@
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=10",
             "raceCardFetchedAt": "2027-01-01T18:22:38.235223+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=10",
-            "previewFetchedAt": "2027-01-01T18:26:00.637412+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:35.040080+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:44.376054+09:00"
           }
         },
         {
@@ -6624,7 +6774,8 @@
               "motor2Rate": 29.35,
               "motor3Rate": 47.83,
               "boat2Rate": 34.83,
-              "boat3Rate": 59.55
+              "boat3Rate": 59.55,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 2,
@@ -6648,7 +6799,8 @@
               "motor2Rate": 37.5,
               "motor3Rate": 50.0,
               "boat2Rate": 35.06,
-              "boat3Rate": 54.55
+              "boat3Rate": 54.55,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 3,
@@ -6672,7 +6824,8 @@
               "motor2Rate": 34.07,
               "motor3Rate": 50.55,
               "boat2Rate": 29.87,
-              "boat3Rate": 51.95
+              "boat3Rate": 51.95,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 4,
@@ -6696,7 +6849,8 @@
               "motor2Rate": 33.33,
               "motor3Rate": 51.19,
               "boat2Rate": 36.71,
-              "boat3Rate": 49.37
+              "boat3Rate": 49.37,
+              "exhibitionTime": 6.73
             },
             {
               "boatNumber": 5,
@@ -6720,7 +6874,8 @@
               "motor2Rate": 30.59,
               "motor3Rate": 52.94,
               "boat2Rate": 32.31,
-              "boat3Rate": 46.15
+              "boat3Rate": 46.15,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 6,
@@ -6744,16 +6899,32 @@
               "motor2Rate": 31.91,
               "motor3Rate": 53.19,
               "boat2Rate": 37.5,
-              "boat3Rate": 48.75
+              "boat3Rate": 48.75,
+              "exhibitionTime": 6.75
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 9.0,
+            "windSpeed": 3.0,
+            "waveHeight": 1.0,
+            "weather": "晴",
+            "windDirection": "北西"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=11",
-            "raceCardFetchedAt": "2027-01-01T18:24:22.475506+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:24:22.475506+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=11",
+            "previewFetchedAt": "2027-01-02T00:27:48.168881+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:57.642267+09:00"
           }
         },
         {
@@ -6770,7 +6941,21 @@
               "age": 36,
               "weight": 56.0,
               "motorNumber": 30,
-              "boatPart": 76
+              "boatPart": 76,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.12,
+              "nationalWinRate": 7.39,
+              "national2Rate": 47.57,
+              "national3Rate": 66.02,
+              "localWinRate": 8.25,
+              "local2Rate": 66.67,
+              "local3Rate": 86.67,
+              "motor2Rate": 34.34,
+              "motor3Rate": 54.55,
+              "boat2Rate": 35.96,
+              "boat3Rate": 56.18,
+              "exhibitionTime": 6.67
             },
             {
               "boatNumber": 2,
@@ -6781,7 +6966,21 @@
               "age": 38,
               "weight": 52.0,
               "motorNumber": 28,
-              "boatPart": 53
+              "boatPart": 53,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 6.27,
+              "national2Rate": 29.63,
+              "national3Rate": 50.93,
+              "localWinRate": 7.2,
+              "local2Rate": 50.85,
+              "local3Rate": 66.1,
+              "motor2Rate": 38.14,
+              "motor3Rate": 52.58,
+              "boat2Rate": 41.58,
+              "boat3Rate": 56.44,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 3,
@@ -6792,7 +6991,21 @@
               "age": 26,
               "weight": 51.0,
               "motorNumber": 20,
-              "boatPart": 68
+              "boatPart": 68,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 7.5,
+              "national2Rate": 59.41,
+              "national3Rate": 77.23,
+              "localWinRate": 8.0,
+              "local2Rate": 67.07,
+              "local3Rate": 82.93,
+              "motor2Rate": 31.33,
+              "motor3Rate": 49.4,
+              "boat2Rate": 32.88,
+              "boat3Rate": 50.68,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 4,
@@ -6803,7 +7016,21 @@
               "age": 47,
               "weight": 56.0,
               "motorNumber": 11,
-              "boatPart": 31
+              "boatPart": 31,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.6,
+              "national2Rate": 42.96,
+              "national3Rate": 68.15,
+              "localWinRate": 6.34,
+              "local2Rate": 45.28,
+              "local3Rate": 60.38,
+              "motor2Rate": 34.18,
+              "motor3Rate": 51.9,
+              "boat2Rate": 34.41,
+              "boat3Rate": 50.54,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 5,
@@ -6814,7 +7041,21 @@
               "age": 45,
               "weight": 52.0,
               "motorNumber": 41,
-              "boatPart": 12
+              "boatPart": 12,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.28,
+              "national2Rate": 41.96,
+              "national3Rate": 65.18,
+              "localWinRate": 7.08,
+              "local2Rate": 58.75,
+              "local3Rate": 72.5,
+              "motor2Rate": 32.14,
+              "motor3Rate": 48.81,
+              "boat2Rate": 43.33,
+              "boat3Rate": 57.78,
+              "exhibitionTime": 6.73
             },
             {
               "boatNumber": 6,
@@ -6825,12 +7066,46 @@
               "age": 41,
               "weight": 52.0,
               "motorNumber": 31,
-              "boatPart": 72
+              "boatPart": 72,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 7.13,
+              "national2Rate": 57.85,
+              "national3Rate": 80.99,
+              "localWinRate": 7.58,
+              "local2Rate": 65.0,
+              "local3Rate": 81.67,
+              "motor2Rate": 57.14,
+              "motor3Rate": 72.38,
+              "boat2Rate": 30.86,
+              "boat3Rate": 40.74,
+              "exhibitionTime": 6.69
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 2.0,
+            "waterTemperature": 9.0,
+            "windSpeed": 2.0,
+            "waveHeight": 1.0,
+            "weather": "晴",
+            "windDirection": "北西"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=07&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:26:21.949020+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=07&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:31.539355+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:39.986709+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=07"
@@ -12856,7 +13131,20 @@
               "age": 49,
               "weight": 52.0,
               "motorNumber": 74,
-              "boatPart": 66
+              "boatPart": 66,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.96,
+              "national2Rate": 45.39,
+              "national3Rate": 62.41,
+              "localWinRate": 7.67,
+              "local2Rate": 62.7,
+              "local3Rate": 76.98,
+              "motor2Rate": 45.45,
+              "motor3Rate": 63.64,
+              "boat2Rate": 33.33,
+              "boat3Rate": 58.33
             },
             {
               "boatNumber": 2,
@@ -12867,7 +13155,20 @@
               "age": 37,
               "weight": 53.0,
               "motorNumber": 18,
-              "boatPart": 68
+              "boatPart": 68,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.35,
+              "national2Rate": 48.53,
+              "national3Rate": 66.91,
+              "localWinRate": 6.71,
+              "local2Rate": 46.2,
+              "local3Rate": 70.76,
+              "motor2Rate": 42.86,
+              "motor3Rate": 52.38,
+              "boat2Rate": 0.0,
+              "boat3Rate": 100.0
             },
             {
               "boatNumber": 3,
@@ -12878,7 +13179,20 @@
               "age": 40,
               "weight": 51.0,
               "motorNumber": 20,
-              "boatPart": 76
+              "boatPart": 76,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 5.74,
+              "national2Rate": 38.68,
+              "national3Rate": 54.72,
+              "localWinRate": 5.71,
+              "local2Rate": 37.1,
+              "local3Rate": 57.26,
+              "motor2Rate": 22.22,
+              "motor3Rate": 44.44,
+              "boat2Rate": 41.67,
+              "boat3Rate": 66.67
             },
             {
               "boatNumber": 4,
@@ -12889,7 +13203,20 @@
               "age": 34,
               "weight": 55.0,
               "motorNumber": 62,
-              "boatPart": 45
+              "boatPart": 45,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 5.26,
+              "national2Rate": 29.29,
+              "national3Rate": 53.54,
+              "localWinRate": 4.62,
+              "local2Rate": 26.61,
+              "local3Rate": 39.52,
+              "motor2Rate": 53.33,
+              "motor3Rate": 80.0,
+              "boat2Rate": 25.0,
+              "boat3Rate": 37.5
             },
             {
               "boatNumber": 5,
@@ -12900,7 +13227,20 @@
               "age": 54,
               "weight": 53.0,
               "motorNumber": 46,
-              "boatPart": 55
+              "boatPart": 55,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.21,
+              "nationalWinRate": 5.37,
+              "national2Rate": 37.17,
+              "national3Rate": 47.79,
+              "localWinRate": 5.06,
+              "local2Rate": 28.89,
+              "local3Rate": 46.67,
+              "motor2Rate": 45.45,
+              "motor3Rate": 72.73,
+              "boat2Rate": 22.22,
+              "boat3Rate": 44.44
             },
             {
               "boatNumber": 6,
@@ -12911,7 +13251,20 @@
               "age": 42,
               "weight": 54.0,
               "motorNumber": 66,
-              "boatPart": 58
+              "boatPart": 58,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.35,
+              "national2Rate": 46.77,
+              "national3Rate": 62.1,
+              "localWinRate": 6.34,
+              "local2Rate": 45.12,
+              "local3Rate": 64.63,
+              "motor2Rate": 22.22,
+              "motor3Rate": 44.44,
+              "boat2Rate": 50.0,
+              "boat3Rate": 70.0
             }
           ],
           "result": {
@@ -12948,8 +13301,19 @@
             "checkedAt": "2027-01-01T17:56:53.085259+09:00",
             "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20270101&jcd=09&rno=12"
           },
-          "environment": {},
-          "carteSource": {}
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=09&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:25:51.523139+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=09&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:00.972493+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=09"
@@ -19973,7 +20337,20 @@
               "age": 28,
               "weight": 51.0,
               "motorNumber": 20,
-              "boatPart": 38
+              "boatPart": 38,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 5.87,
+              "national2Rate": 40.74,
+              "national3Rate": 62.22,
+              "localWinRate": 5.83,
+              "local2Rate": 40.0,
+              "local3Rate": 60.0,
+              "motor2Rate": 35.94,
+              "motor3Rate": 53.13,
+              "boat2Rate": 39.39,
+              "boat3Rate": 54.55
             },
             {
               "boatNumber": 2,
@@ -19984,7 +20361,20 @@
               "age": 22,
               "weight": 54.0,
               "motorNumber": 8,
-              "boatPart": 17
+              "boatPart": 17,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.96,
+              "national2Rate": 53.49,
+              "national3Rate": 70.54,
+              "localWinRate": 6.21,
+              "local2Rate": 42.78,
+              "local3Rate": 62.03,
+              "motor2Rate": 41.38,
+              "motor3Rate": 51.72,
+              "boat2Rate": 29.35,
+              "boat3Rate": 42.39
             },
             {
               "boatNumber": 3,
@@ -19995,7 +20385,20 @@
               "age": 27,
               "weight": 45.0,
               "motorNumber": 47,
-              "boatPart": 44
+              "boatPart": 44,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 4.18,
+              "national2Rate": 24.14,
+              "national3Rate": 35.34,
+              "localWinRate": 3.23,
+              "local2Rate": 11.11,
+              "local3Rate": 26.19,
+              "motor2Rate": 46.67,
+              "motor3Rate": 66.67,
+              "boat2Rate": 31.96,
+              "boat3Rate": 43.3
             },
             {
               "boatNumber": 4,
@@ -20006,7 +20409,20 @@
               "age": 42,
               "weight": 55.0,
               "motorNumber": 29,
-              "boatPart": 40
+              "boatPart": 40,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 5.55,
+              "national2Rate": 43.88,
+              "national3Rate": 52.04,
+              "localWinRate": 5.36,
+              "local2Rate": 35.71,
+              "local3Rate": 49.21,
+              "motor2Rate": 33.33,
+              "motor3Rate": 52.38,
+              "boat2Rate": 21.74,
+              "boat3Rate": 44.57
             },
             {
               "boatNumber": 5,
@@ -20028,7 +20444,20 @@
               "age": 47,
               "weight": 59.0,
               "motorNumber": 44,
-              "boatPart": 58
+              "boatPart": 58,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.51,
+              "national2Rate": 21.65,
+              "national3Rate": 42.27,
+              "localWinRate": 4.0,
+              "local2Rate": 15.69,
+              "local3Rate": 34.31,
+              "motor2Rate": 37.5,
+              "motor3Rate": 59.38,
+              "boat2Rate": 29.35,
+              "boat3Rate": 48.91
             }
           ],
           "result": {
@@ -20065,8 +20494,19 @@
             "checkedAt": "2027-01-01T17:56:59.964722+09:00",
             "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20270101&jcd=15&rno=3"
           },
-          "environment": {},
-          "carteSource": {}
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=3",
+            "raceCardFetchedAt": "2027-01-02T00:25:52.565350+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=3",
+            "previewFetchedAt": "2027-01-02T00:26:02.915086+09:00"
+          }
         },
         {
           "number": 4,
@@ -20082,7 +20522,20 @@
               "age": 48,
               "weight": 55.0,
               "motorNumber": 19,
-              "boatPart": 31
+              "boatPart": 31,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.28,
+              "national2Rate": 31.82,
+              "national3Rate": 50.91,
+              "localWinRate": 5.59,
+              "local2Rate": 38.03,
+              "local3Rate": 52.11,
+              "motor2Rate": 42.19,
+              "motor3Rate": 54.69,
+              "boat2Rate": 41.0,
+              "boat3Rate": 63.0
             },
             {
               "boatNumber": 2,
@@ -20093,7 +20546,20 @@
               "age": 52,
               "weight": 56.0,
               "motorNumber": 36,
-              "boatPart": 1
+              "boatPart": 1,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.42,
+              "national2Rate": 24.32,
+              "national3Rate": 36.04,
+              "localWinRate": 4.61,
+              "local2Rate": 23.58,
+              "local3Rate": 40.57,
+              "motor2Rate": 31.25,
+              "motor3Rate": 46.88,
+              "boat2Rate": 40.2,
+              "boat3Rate": 60.78
             },
             {
               "boatNumber": 3,
@@ -20104,7 +20570,20 @@
               "age": 59,
               "weight": 53.0,
               "motorNumber": 65,
-              "boatPart": 53
+              "boatPart": 53,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.22,
+              "nationalWinRate": 4.69,
+              "national2Rate": 28.07,
+              "national3Rate": 42.11,
+              "localWinRate": 4.71,
+              "local2Rate": 30.61,
+              "local3Rate": 44.9,
+              "motor2Rate": 44.07,
+              "motor3Rate": 67.8,
+              "boat2Rate": 32.35,
+              "boat3Rate": 47.06
             },
             {
               "boatNumber": 4,
@@ -20115,7 +20594,20 @@
               "age": 25,
               "weight": 52.0,
               "motorNumber": 63,
-              "boatPart": 49
+              "boatPart": 49,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.68,
+              "national2Rate": 40.35,
+              "national3Rate": 58.77,
+              "localWinRate": 7.0,
+              "local2Rate": 48.83,
+              "local3Rate": 74.65,
+              "motor2Rate": 33.93,
+              "motor3Rate": 60.71,
+              "boat2Rate": 31.25,
+              "boat3Rate": 40.63
             },
             {
               "boatNumber": 5,
@@ -20137,7 +20629,20 @@
               "age": 41,
               "weight": 56.0,
               "motorNumber": 48,
-              "boatPart": 6
+              "boatPart": 6,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.96,
+              "national2Rate": 39.69,
+              "national3Rate": 64.12,
+              "localWinRate": 6.03,
+              "local2Rate": 40.0,
+              "local3Rate": 60.69,
+              "motor2Rate": 46.88,
+              "motor3Rate": 62.5,
+              "boat2Rate": 25.0,
+              "boat3Rate": 42.39
             }
           ],
           "result": {
@@ -20174,8 +20679,19 @@
             "checkedAt": "2027-01-01T18:20:28.835012+09:00",
             "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20270101&jcd=15&rno=4"
           },
-          "environment": {},
-          "carteSource": {}
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=4",
+            "raceCardFetchedAt": "2027-01-02T00:25:51.428193+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=4",
+            "previewFetchedAt": "2027-01-02T00:25:59.827904+09:00"
+          }
         },
         {
           "number": 5,
@@ -20191,7 +20707,20 @@
               "age": 55,
               "weight": 53.0,
               "motorNumber": 6,
-              "boatPart": 64
+              "boatPart": 64,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.48,
+              "national2Rate": 25.0,
+              "national3Rate": 41.67,
+              "localWinRate": 5.09,
+              "local2Rate": 30.23,
+              "local3Rate": 51.94,
+              "motor2Rate": 28.13,
+              "motor3Rate": 45.31,
+              "boat2Rate": 40.2,
+              "boat3Rate": 50.0
             },
             {
               "boatNumber": 2,
@@ -20202,7 +20731,20 @@
               "age": 53,
               "weight": 52.0,
               "motorNumber": 60,
-              "boatPart": 41
+              "boatPart": 41,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.18,
+              "national2Rate": 19.1,
+              "national3Rate": 32.58,
+              "localWinRate": 4.26,
+              "local2Rate": 20.47,
+              "local3Rate": 33.07,
+              "motor2Rate": 32.26,
+              "motor3Rate": 53.23,
+              "boat2Rate": 40.59,
+              "boat3Rate": 59.41
             },
             {
               "boatNumber": 3,
@@ -20213,7 +20755,20 @@
               "age": 56,
               "weight": 52.0,
               "motorNumber": 49,
-              "boatPart": 21
+              "boatPart": 21,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.82,
+              "national2Rate": 30.97,
+              "national3Rate": 46.9,
+              "localWinRate": 5.07,
+              "local2Rate": 25.66,
+              "local3Rate": 49.56,
+              "motor2Rate": 37.7,
+              "motor3Rate": 60.66,
+              "boat2Rate": 27.08,
+              "boat3Rate": 41.67
             },
             {
               "boatNumber": 4,
@@ -20224,7 +20779,20 @@
               "age": 32,
               "weight": 50.0,
               "motorNumber": 46,
-              "boatPart": 48
+              "boatPart": 48,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.8,
+              "national2Rate": 53.13,
+              "national3Rate": 67.97,
+              "localWinRate": 6.65,
+              "local2Rate": 46.2,
+              "local3Rate": 67.72,
+              "motor2Rate": 47.92,
+              "motor3Rate": 60.42,
+              "boat2Rate": 32.0,
+              "boat3Rate": 54.0
             },
             {
               "boatNumber": 5,
@@ -20235,7 +20803,20 @@
               "age": 24,
               "weight": 53.0,
               "motorNumber": 15,
-              "boatPart": 60
+              "boatPart": 60,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.13,
+              "national2Rate": 46.34,
+              "national3Rate": 66.67,
+              "localWinRate": 5.01,
+              "local2Rate": 31.73,
+              "local3Rate": 48.08,
+              "motor2Rate": 37.29,
+              "motor3Rate": 54.24,
+              "boat2Rate": 33.66,
+              "boat3Rate": 39.6
             },
             {
               "boatNumber": 6,
@@ -20283,8 +20864,19 @@
             "checkedAt": "2027-01-01T18:20:34.390682+09:00",
             "officialUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20270101&jcd=15&rno=5"
           },
-          "environment": {},
-          "carteSource": {}
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=5",
+            "raceCardFetchedAt": "2027-01-02T00:25:53.439349+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=5",
+            "previewFetchedAt": "2027-01-02T00:26:03.856667+09:00"
+          }
         },
         {
           "number": 6,
@@ -20300,7 +20892,20 @@
               "age": 58,
               "weight": 51.0,
               "motorNumber": 25,
-              "boatPart": 24
+              "boatPart": 24,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 6.59,
+              "national2Rate": 46.97,
+              "national3Rate": 70.45,
+              "localWinRate": 6.57,
+              "local2Rate": 50.77,
+              "local3Rate": 66.15,
+              "motor2Rate": 31.25,
+              "motor3Rate": 40.63,
+              "boat2Rate": 39.0,
+              "boat3Rate": 61.0
             },
             {
               "boatNumber": 2,
@@ -20311,7 +20916,20 @@
               "age": 38,
               "weight": 54.0,
               "motorNumber": 3,
-              "boatPart": 47
+              "boatPart": 47,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.45,
+              "national2Rate": 46.43,
+              "national3Rate": 66.96,
+              "localWinRate": 5.57,
+              "local2Rate": 37.62,
+              "local3Rate": 53.47,
+              "motor2Rate": 32.81,
+              "motor3Rate": 59.38,
+              "boat2Rate": 31.91,
+              "boat3Rate": 54.26
             },
             {
               "boatNumber": 3,
@@ -20322,7 +20940,20 @@
               "age": 48,
               "weight": 49.0,
               "motorNumber": 51,
-              "boatPart": 18
+              "boatPart": 18,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.86,
+              "national2Rate": 41.61,
+              "national3Rate": 62.04,
+              "localWinRate": 7.11,
+              "local2Rate": 48.09,
+              "local3Rate": 74.05,
+              "motor2Rate": 31.67,
+              "motor3Rate": 43.33,
+              "boat2Rate": 24.47,
+              "boat3Rate": 40.43
             },
             {
               "boatNumber": 4,
@@ -20333,7 +20964,20 @@
               "age": 55,
               "weight": 50.0,
               "motorNumber": 28,
-              "boatPart": 11
+              "boatPart": 11,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 4.13,
+              "national2Rate": 17.53,
+              "national3Rate": 35.05,
+              "localWinRate": 4.42,
+              "local2Rate": 24.71,
+              "local3Rate": 37.65,
+              "motor2Rate": 29.69,
+              "motor3Rate": 42.19,
+              "boat2Rate": 28.87,
+              "boat3Rate": 46.39
             },
             {
               "boatNumber": 5,
@@ -20344,7 +20988,20 @@
               "age": 21,
               "weight": 50.0,
               "motorNumber": 23,
-              "boatPart": 25
+              "boatPart": 25,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.23,
+              "nationalWinRate": 1.67,
+              "national2Rate": 2.67,
+              "national3Rate": 6.67,
+              "localWinRate": 1.6,
+              "local2Rate": 8.0,
+              "local3Rate": 8.0,
+              "motor2Rate": 49.15,
+              "motor3Rate": 59.32,
+              "boat2Rate": 42.86,
+              "boat3Rate": 57.14
             },
             {
               "boatNumber": 6,
@@ -20355,12 +21012,36 @@
               "age": 52,
               "weight": 56.0,
               "motorNumber": 39,
-              "boatPart": 54
+              "boatPart": 54,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 3.98,
+              "national2Rate": 21.74,
+              "national3Rate": 26.09,
+              "localWinRate": 4.41,
+              "local2Rate": 23.08,
+              "local3Rate": 38.46,
+              "motor2Rate": 33.9,
+              "motor3Rate": 52.54,
+              "boat2Rate": 39.18,
+              "boat3Rate": 52.58
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {},
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=6",
+            "raceCardFetchedAt": "2027-01-02T00:26:18.856556+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=6",
+            "previewFetchedAt": "2027-01-02T00:26:28.192493+09:00"
+          }
         },
         {
           "number": 7,
@@ -20499,7 +21180,7 @@
               "boatPart": 29
             }
           ],
-          "result": null,
+          "result": {},
           "environment": {
             "weather": "晴"
           },
@@ -20651,7 +21332,7 @@
               "boatPart": 56
             }
           ],
-          "result": null,
+          "result": {},
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -20822,7 +21503,7 @@
               "boat3Rate": 59.41
             }
           ],
-          "result": null,
+          "result": {},
           "environment": {
             "weather": "晴"
           },
@@ -20987,13 +21668,19 @@
               "boat3Rate": 46.46
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {},
+          "environment": {
+            "weather": "晴"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=10",
-            "raceCardFetchedAt": "2027-01-01T18:23:05.443141+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:23:05.443141+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=10",
+            "previewFetchedAt": "2027-01-02T00:27:45.978541+09:00"
           }
         },
         {
@@ -21010,7 +21697,20 @@
               "age": 33,
               "weight": 52.0,
               "motorNumber": 64,
-              "boatPart": 14
+              "boatPart": 14,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 7.63,
+              "national2Rate": 60.15,
+              "national3Rate": 77.44,
+              "localWinRate": 6.97,
+              "local2Rate": 50.34,
+              "local3Rate": 70.75,
+              "motor2Rate": 32.14,
+              "motor3Rate": 55.36,
+              "boat2Rate": 32.65,
+              "boat3Rate": 53.06
             },
             {
               "boatNumber": 2,
@@ -21021,7 +21721,20 @@
               "age": 41,
               "weight": 56.0,
               "motorNumber": 48,
-              "boatPart": 6
+              "boatPart": 6,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.96,
+              "national2Rate": 39.69,
+              "national3Rate": 64.12,
+              "localWinRate": 6.03,
+              "local2Rate": 40.0,
+              "local3Rate": 60.69,
+              "motor2Rate": 46.88,
+              "motor3Rate": 62.5,
+              "boat2Rate": 25.0,
+              "boat3Rate": 42.39
             },
             {
               "boatNumber": 3,
@@ -21032,7 +21745,20 @@
               "age": 38,
               "weight": 54.0,
               "motorNumber": 3,
-              "boatPart": 47
+              "boatPart": 47,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.45,
+              "national2Rate": 46.43,
+              "national3Rate": 66.96,
+              "localWinRate": 5.57,
+              "local2Rate": 37.62,
+              "local3Rate": 53.47,
+              "motor2Rate": 32.81,
+              "motor3Rate": 59.38,
+              "boat2Rate": 31.91,
+              "boat3Rate": 54.26
             },
             {
               "boatNumber": 4,
@@ -21043,7 +21769,20 @@
               "age": 28,
               "weight": 53.0,
               "motorNumber": 21,
-              "boatPart": 62
+              "boatPart": 62,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 6.88,
+              "national2Rate": 51.09,
+              "national3Rate": 64.96,
+              "localWinRate": 6.85,
+              "local2Rate": 51.61,
+              "local3Rate": 66.13,
+              "motor2Rate": 39.66,
+              "motor3Rate": 51.72,
+              "boat2Rate": 38.61,
+              "boat3Rate": 56.44
             },
             {
               "boatNumber": 5,
@@ -21054,7 +21793,20 @@
               "age": 55,
               "weight": 53.0,
               "motorNumber": 6,
-              "boatPart": 64
+              "boatPart": 64,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.48,
+              "national2Rate": 25.0,
+              "national3Rate": 41.67,
+              "localWinRate": 5.09,
+              "local2Rate": 30.23,
+              "local3Rate": 51.94,
+              "motor2Rate": 28.13,
+              "motor3Rate": 45.31,
+              "boat2Rate": 40.2,
+              "boat3Rate": 50.0
             },
             {
               "boatNumber": 6,
@@ -21065,12 +21817,36 @@
               "age": 26,
               "weight": 49.0,
               "motorNumber": 62,
-              "boatPart": 13
+              "boatPart": 13,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.96,
+              "national2Rate": 26.09,
+              "national3Rate": 43.48,
+              "localWinRate": 4.65,
+              "local2Rate": 27.61,
+              "local3Rate": 41.79,
+              "motor2Rate": 39.34,
+              "motor3Rate": 50.82,
+              "boat2Rate": 23.96,
+              "boat3Rate": 44.79
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {},
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=11",
+            "raceCardFetchedAt": "2027-01-02T00:26:19.686063+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=11",
+            "previewFetchedAt": "2027-01-02T00:26:30.072336+09:00"
+          }
         },
         {
           "number": 12,
@@ -21086,7 +21862,20 @@
               "age": 25,
               "weight": 52.0,
               "motorNumber": 63,
-              "boatPart": 49
+              "boatPart": 49,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.68,
+              "national2Rate": 40.35,
+              "national3Rate": 58.77,
+              "localWinRate": 7.0,
+              "local2Rate": 48.83,
+              "local3Rate": 74.65,
+              "motor2Rate": 33.93,
+              "motor3Rate": 60.71,
+              "boat2Rate": 31.25,
+              "boat3Rate": 40.63
             },
             {
               "boatNumber": 2,
@@ -21097,7 +21886,20 @@
               "age": 40,
               "weight": 54.0,
               "motorNumber": 38,
-              "boatPart": 36
+              "boatPart": 36,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.12,
+              "nationalWinRate": 6.43,
+              "national2Rate": 49.45,
+              "national3Rate": 68.13,
+              "localWinRate": 7.34,
+              "local2Rate": 53.24,
+              "local3Rate": 71.94,
+              "motor2Rate": 54.39,
+              "motor3Rate": 68.42,
+              "boat2Rate": 30.23,
+              "boat3Rate": 48.84
             },
             {
               "boatNumber": 3,
@@ -21108,7 +21910,20 @@
               "age": 31,
               "weight": 54.0,
               "motorNumber": 2,
-              "boatPart": 59
+              "boatPart": 59,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.66,
+              "national2Rate": 51.61,
+              "national3Rate": 66.13,
+              "localWinRate": 6.89,
+              "local2Rate": 51.3,
+              "local3Rate": 70.47,
+              "motor2Rate": 35.59,
+              "motor3Rate": 55.93,
+              "boat2Rate": 27.96,
+              "boat3Rate": 43.01
             },
             {
               "boatNumber": 4,
@@ -21119,7 +21934,20 @@
               "age": 48,
               "weight": 49.0,
               "motorNumber": 51,
-              "boatPart": 18
+              "boatPart": 18,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.86,
+              "national2Rate": 41.61,
+              "national3Rate": 62.04,
+              "localWinRate": 7.11,
+              "local2Rate": 48.09,
+              "local3Rate": 74.05,
+              "motor2Rate": 31.67,
+              "motor3Rate": 43.33,
+              "boat2Rate": 24.47,
+              "boat3Rate": 40.43
             },
             {
               "boatNumber": 5,
@@ -21130,7 +21958,20 @@
               "age": 28,
               "weight": 51.0,
               "motorNumber": 20,
-              "boatPart": 38
+              "boatPart": 38,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 5.87,
+              "national2Rate": 40.74,
+              "national3Rate": 62.22,
+              "localWinRate": 5.83,
+              "local2Rate": 40.0,
+              "local3Rate": 60.0,
+              "motor2Rate": 35.94,
+              "motor3Rate": 53.13,
+              "boat2Rate": 39.39,
+              "boat3Rate": 54.55
             },
             {
               "boatNumber": 6,
@@ -21141,12 +21982,36 @@
               "age": 24,
               "weight": 53.0,
               "motorNumber": 15,
-              "boatPart": 60
+              "boatPart": 60,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.13,
+              "national2Rate": 46.34,
+              "national3Rate": 66.67,
+              "localWinRate": 5.01,
+              "local2Rate": 31.73,
+              "local3Rate": 48.08,
+              "motor2Rate": 37.29,
+              "motor3Rate": 54.24,
+              "boat2Rate": 33.66,
+              "boat3Rate": 39.6
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {},
+          "environment": {
+            "weather": "晴"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=15&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:26:44.079077+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 0,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=15&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:54.475708+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=15"
@@ -34673,7 +35538,21 @@
               "age": 29,
               "weight": 51.0,
               "motorNumber": 17,
-              "boatPart": 67
+              "boatPart": 67,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.5,
+              "national2Rate": 50.37,
+              "national3Rate": 65.93,
+              "localWinRate": 6.86,
+              "local2Rate": 51.59,
+              "local3Rate": 68.25,
+              "motor2Rate": 44.3,
+              "motor3Rate": 64.43,
+              "boat2Rate": 37.5,
+              "boat3Rate": 53.29,
+              "exhibitionTime": 6.65
             },
             {
               "boatNumber": 2,
@@ -34684,7 +35563,21 @@
               "age": 28,
               "weight": 47.0,
               "motorNumber": 34,
-              "boatPart": 64
+              "boatPart": 64,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.21,
+              "nationalWinRate": 4.77,
+              "national2Rate": 25.68,
+              "national3Rate": 40.54,
+              "localWinRate": 4.71,
+              "local2Rate": 27.12,
+              "local3Rate": 47.46,
+              "motor2Rate": 30.99,
+              "motor3Rate": 45.07,
+              "boat2Rate": 33.33,
+              "boat3Rate": 50.67,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 3,
@@ -34695,7 +35588,21 @@
               "age": 41,
               "weight": 54.0,
               "motorNumber": 61,
-              "boatPart": 25
+              "boatPart": 25,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 4.71,
+              "national2Rate": 24.66,
+              "national3Rate": 45.21,
+              "localWinRate": 4.5,
+              "local2Rate": 22.34,
+              "local3Rate": 45.74,
+              "motor2Rate": 28.21,
+              "motor3Rate": 46.79,
+              "boat2Rate": 42.0,
+              "boat3Rate": 55.33,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 4,
@@ -34706,7 +35613,21 @@
               "age": 39,
               "weight": 53.0,
               "motorNumber": 31,
-              "boatPart": 65
+              "boatPart": 65,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.97,
+              "national2Rate": 37.9,
+              "national3Rate": 63.71,
+              "localWinRate": 6.28,
+              "local2Rate": 42.2,
+              "local3Rate": 71.56,
+              "motor2Rate": 34.59,
+              "motor3Rate": 54.72,
+              "boat2Rate": 38.06,
+              "boat3Rate": 50.97,
+              "exhibitionTime": 6.7
             },
             {
               "boatNumber": 5,
@@ -34717,7 +35638,21 @@
               "age": 30,
               "weight": 48.0,
               "motorNumber": 28,
-              "boatPart": 35
+              "boatPart": 35,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 3.26,
+              "national2Rate": 17.95,
+              "national3Rate": 25.64,
+              "localWinRate": 3.58,
+              "local2Rate": 13.54,
+              "local3Rate": 30.21,
+              "motor2Rate": 29.49,
+              "motor3Rate": 49.36,
+              "boat2Rate": 33.76,
+              "boat3Rate": 45.22,
+              "exhibitionTime": 6.89
             },
             {
               "boatNumber": 6,
@@ -34728,12 +35663,46 @@
               "age": 57,
               "weight": 51.0,
               "motorNumber": 13,
-              "boatPart": 34
+              "boatPart": 34,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 5.66,
+              "national2Rate": 38.14,
+              "national3Rate": 59.79,
+              "localWinRate": 6.65,
+              "local2Rate": 46.15,
+              "local3Rate": 69.23,
+              "motor2Rate": 33.78,
+              "motor3Rate": 51.35,
+              "boat2Rate": 35.26,
+              "boat3Rate": 55.77,
+              "exhibitionTime": 6.81
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 2.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 4.0,
+            "waveHeight": 4.0,
+            "weather": "曇",
+            "windDirection": "北"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=19&rno=6",
+            "raceCardFetchedAt": "2027-01-02T00:25:52.781398+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=6",
+            "previewFetchedAt": "2027-01-02T00:26:03.118194+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:12.429807+09:00"
+          }
         },
         {
           "number": 7,
@@ -34878,7 +35847,9 @@
               "exhibitionTime": 6.75
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 2.0,
             "waterTemperature": 11.0,
@@ -34895,7 +35866,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=7",
-            "previewFetchedAt": "2027-01-01T17:59:09.439826+09:00"
+            "previewFetchedAt": "2027-01-01T17:59:09.439826+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:01.629097+09:00"
           }
         },
         {
@@ -35054,7 +36027,9 @@
               "exhibitionTime": 6.83
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -35362,7 +36337,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=8",
-            "previewFetchedAt": "2027-01-01T18:24:39.213371+09:00"
+            "previewFetchedAt": "2027-01-01T18:24:39.213371+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:51.678747+09:00"
           }
         },
         {
@@ -35392,7 +36369,8 @@
               "motor2Rate": 32.9,
               "motor3Rate": 49.68,
               "boat2Rate": 32.47,
-              "boat3Rate": 53.25
+              "boat3Rate": 53.25,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 2,
@@ -35416,7 +36394,8 @@
               "motor2Rate": 32.47,
               "motor3Rate": 45.45,
               "boat2Rate": 36.42,
-              "boat3Rate": 52.32
+              "boat3Rate": 52.32,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 3,
@@ -35440,7 +36419,8 @@
               "motor2Rate": 34.52,
               "motor3Rate": 55.95,
               "boat2Rate": 31.21,
-              "boat3Rate": 49.68
+              "boat3Rate": 49.68,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 4,
@@ -35464,7 +36444,8 @@
               "motor2Rate": 32.16,
               "motor3Rate": 49.12,
               "boat2Rate": 36.67,
-              "boat3Rate": 50.0
+              "boat3Rate": 50.0,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 5,
@@ -35488,7 +36469,8 @@
               "motor2Rate": 32.7,
               "motor3Rate": 47.8,
               "boat2Rate": 33.77,
-              "boat3Rate": 48.7
+              "boat3Rate": 48.7,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 6,
@@ -35512,15 +36494,18 @@
               "motor2Rate": 37.11,
               "motor3Rate": 54.09,
               "boat2Rate": 33.77,
-              "boat3Rate": 43.71
+              "boat3Rate": 43.71,
+              "exhibitionTime": 6.77
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 2.0,
             "waterTemperature": 11.0,
-            "windSpeed": 2.0,
-            "waveHeight": 2.0,
+            "windSpeed": 3.0,
+            "waveHeight": 3.0,
             "weather": "曇",
             "windDirection": "北"
           },
@@ -35529,10 +36514,12 @@
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=19&rno=9",
             "raceCardFetchedAt": "2027-01-01T17:58:50.727992+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=9",
-            "previewFetchedAt": "2027-01-01T18:00:40.961829+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:33.903903+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:44.314884+09:00"
           }
         },
         {
@@ -35562,7 +36549,8 @@
               "motor2Rate": 40.0,
               "motor3Rate": 59.38,
               "boat2Rate": 33.55,
-              "boat3Rate": 49.68
+              "boat3Rate": 49.68,
+              "exhibitionTime": 6.69
             },
             {
               "boatNumber": 2,
@@ -35586,7 +36574,8 @@
               "motor2Rate": 35.9,
               "motor3Rate": 53.21,
               "boat2Rate": 32.05,
-              "boat3Rate": 50.64
+              "boat3Rate": 50.64,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 3,
@@ -35610,7 +36599,8 @@
               "motor2Rate": 35.71,
               "motor3Rate": 48.21,
               "boat2Rate": 44.67,
-              "boat3Rate": 61.33
+              "boat3Rate": 61.33,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 4,
@@ -35634,7 +36624,8 @@
               "motor2Rate": 28.48,
               "motor3Rate": 43.05,
               "boat2Rate": 29.41,
-              "boat3Rate": 41.83
+              "boat3Rate": 41.83,
+              "exhibitionTime": 6.8
             },
             {
               "boatNumber": 5,
@@ -35658,7 +36649,8 @@
               "motor2Rate": 36.67,
               "motor3Rate": 52.67,
               "boat2Rate": 34.0,
-              "boat3Rate": 51.33
+              "boat3Rate": 51.33,
+              "exhibitionTime": 6.71
             },
             {
               "boatNumber": 6,
@@ -35682,16 +36674,32 @@
               "motor2Rate": 30.99,
               "motor3Rate": 45.07,
               "boat2Rate": 33.33,
-              "boat3Rate": 50.67
+              "boat3Rate": 50.67,
+              "exhibitionTime": 6.75
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "まくり差し"
+          },
+          "environment": {
+            "airTemperature": 2.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 2.0,
+            "waveHeight": 2.0,
+            "weather": "曇",
+            "windDirection": "北"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=19&rno=10",
-            "raceCardFetchedAt": "2027-01-01T18:22:56.029628+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:22:56.029628+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=10",
+            "previewFetchedAt": "2027-01-02T00:27:44.283311+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:54.715551+09:00"
           }
         },
         {
@@ -35708,7 +36716,21 @@
               "age": 35,
               "weight": 50.0,
               "motorNumber": 63,
-              "boatPart": 70
+              "boatPart": 70,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 5.74,
+              "national2Rate": 40.0,
+              "national3Rate": 56.84,
+              "localWinRate": 6.46,
+              "local2Rate": 50.89,
+              "local3Rate": 67.86,
+              "motor2Rate": 44.17,
+              "motor3Rate": 62.58,
+              "boat2Rate": 35.9,
+              "boat3Rate": 50.64,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 2,
@@ -35719,7 +36741,21 @@
               "age": 38,
               "weight": 49.0,
               "motorNumber": 45,
-              "boatPart": 55
+              "boatPart": 55,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.69,
+              "national2Rate": 53.38,
+              "national3Rate": 71.43,
+              "localWinRate": 6.55,
+              "local2Rate": 51.19,
+              "local3Rate": 69.05,
+              "motor2Rate": 30.12,
+              "motor3Rate": 51.2,
+              "boat2Rate": 35.71,
+              "boat3Rate": 52.6,
+              "exhibitionTime": 6.71
             },
             {
               "boatNumber": 3,
@@ -35730,7 +36766,21 @@
               "age": 39,
               "weight": 53.0,
               "motorNumber": 31,
-              "boatPart": 65
+              "boatPart": 65,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.97,
+              "national2Rate": 37.9,
+              "national3Rate": 63.71,
+              "localWinRate": 6.28,
+              "local2Rate": 42.2,
+              "local3Rate": 71.56,
+              "motor2Rate": 34.59,
+              "motor3Rate": 54.72,
+              "boat2Rate": 38.06,
+              "boat3Rate": 50.97,
+              "exhibitionTime": 6.69
             },
             {
               "boatNumber": 4,
@@ -35741,7 +36791,21 @@
               "age": 50,
               "weight": 55.0,
               "motorNumber": 12,
-              "boatPart": 28
+              "boatPart": 28,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 7.63,
+              "national2Rate": 48.21,
+              "national3Rate": 66.96,
+              "localWinRate": 7.81,
+              "local2Rate": 67.05,
+              "local3Rate": 82.95,
+              "motor2Rate": 46.98,
+              "motor3Rate": 58.39,
+              "boat2Rate": 40.76,
+              "boat3Rate": 57.32,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 5,
@@ -35752,7 +36816,21 @@
               "age": 28,
               "weight": 59.0,
               "motorNumber": 47,
-              "boatPart": 42
+              "boatPart": 42,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 4.41,
+              "national2Rate": 28.13,
+              "national3Rate": 40.63,
+              "localWinRate": 4.58,
+              "local2Rate": 26.42,
+              "local3Rate": 43.4,
+              "motor2Rate": 30.06,
+              "motor3Rate": 44.17,
+              "boat2Rate": 30.46,
+              "boat3Rate": 44.37,
+              "exhibitionTime": 6.81
             },
             {
               "boatNumber": 6,
@@ -35763,12 +36841,46 @@
               "age": 24,
               "weight": 52.0,
               "motorNumber": 54,
-              "boatPart": 27
+              "boatPart": 27,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 4.82,
+              "national2Rate": 23.68,
+              "national3Rate": 45.61,
+              "localWinRate": 3.55,
+              "local2Rate": 18.18,
+              "local3Rate": 31.82,
+              "motor2Rate": 28.48,
+              "motor3Rate": 42.38,
+              "boat2Rate": 36.54,
+              "boat3Rate": 55.13,
+              "exhibitionTime": 6.75
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "差し"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 2.0,
+            "waveHeight": 2.0,
+            "weather": "曇",
+            "windDirection": "北"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=19&rno=11",
+            "raceCardFetchedAt": "2027-01-02T00:26:21.697708+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=11",
+            "previewFetchedAt": "2027-01-02T00:26:31.022108+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:41.407524+09:00"
+          }
         },
         {
           "number": 12,
@@ -35784,7 +36896,21 @@
               "age": 23,
               "weight": 51.0,
               "motorNumber": 62,
-              "boatPart": 23
+              "boatPart": 23,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.51,
+              "national2Rate": 35.59,
+              "national3Rate": 56.78,
+              "localWinRate": 5.34,
+              "local2Rate": 31.82,
+              "local3Rate": 52.73,
+              "motor2Rate": 46.25,
+              "motor3Rate": 63.75,
+              "boat2Rate": 42.24,
+              "boat3Rate": 61.49,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 2,
@@ -35795,7 +36921,21 @@
               "age": 30,
               "weight": 48.0,
               "motorNumber": 28,
-              "boatPart": 35
+              "boatPart": 35,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 3.26,
+              "national2Rate": 17.95,
+              "national3Rate": 25.64,
+              "localWinRate": 3.58,
+              "local2Rate": 13.54,
+              "local3Rate": 30.21,
+              "motor2Rate": 29.49,
+              "motor3Rate": 49.36,
+              "boat2Rate": 33.76,
+              "boat3Rate": 45.22,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 3,
@@ -35806,7 +36946,20 @@
               "age": 23,
               "weight": 46.0,
               "motorNumber": 67,
-              "boatPart": 11
+              "boatPart": 11,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.31,
+              "national2Rate": 31.58,
+              "national3Rate": 49.47,
+              "localWinRate": 5.53,
+              "local2Rate": 36.97,
+              "local3Rate": 57.14,
+              "motor2Rate": 53.75,
+              "motor3Rate": 65.63,
+              "boat2Rate": 30.07,
+              "boat3Rate": 43.79
             },
             {
               "boatNumber": 4,
@@ -35817,7 +36970,21 @@
               "age": 20,
               "weight": 53.0,
               "motorNumber": 58,
-              "boatPart": 61
+              "boatPart": 61,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.2,
+              "nationalWinRate": 2.36,
+              "national2Rate": 1.69,
+              "national3Rate": 10.17,
+              "localWinRate": 1.38,
+              "local2Rate": 0.0,
+              "local3Rate": 0.0,
+              "motor2Rate": 30.16,
+              "motor3Rate": 40.48,
+              "boat2Rate": 31.03,
+              "boat3Rate": 45.52,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 5,
@@ -35828,7 +36995,21 @@
               "age": 19,
               "weight": 53.0,
               "motorNumber": 48,
-              "boatPart": 53
+              "boatPart": 53,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.23,
+              "nationalWinRate": 1.74,
+              "national2Rate": 3.95,
+              "national3Rate": 3.95,
+              "localWinRate": 1.65,
+              "local2Rate": 2.17,
+              "local3Rate": 3.26,
+              "motor2Rate": 31.71,
+              "motor3Rate": 50.61,
+              "boat2Rate": 30.72,
+              "boat3Rate": 50.33,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 6,
@@ -35839,12 +37020,46 @@
               "age": 25,
               "weight": 46.0,
               "motorNumber": 27,
-              "boatPart": 26
+              "boatPart": 26,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 1.93,
+              "national2Rate": 3.49,
+              "national3Rate": 8.14,
+              "localWinRate": 1.38,
+              "local2Rate": 0.0,
+              "local3Rate": 2.22,
+              "motor2Rate": 32.26,
+              "motor3Rate": 52.9,
+              "boat2Rate": 36.36,
+              "boat3Rate": 57.14,
+              "exhibitionTime": 6.71
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 4.0,
+            "waveHeight": 4.0,
+            "weather": "曇",
+            "windDirection": "北"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=19&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:26:24.913234+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 5,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=19&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:35.711786+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:45.329846+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=19"
@@ -36994,7 +38209,21 @@
               "age": 41,
               "weight": 54.0,
               "motorNumber": 27,
-              "boatPart": 37
+              "boatPart": 37,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 6.71,
+              "national2Rate": 52.0,
+              "national3Rate": 63.2,
+              "localWinRate": 7.01,
+              "local2Rate": 61.04,
+              "local3Rate": 71.43,
+              "motor2Rate": 50.0,
+              "motor3Rate": 66.67,
+              "boat2Rate": 36.46,
+              "boat3Rate": 58.33,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 2,
@@ -37005,7 +38234,21 @@
               "age": 28,
               "weight": 53.0,
               "motorNumber": 2,
-              "boatPart": 19
+              "boatPart": 19,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.71,
+              "national2Rate": 37.0,
+              "national3Rate": 53.0,
+              "localWinRate": 5.6,
+              "local2Rate": 34.55,
+              "local3Rate": 63.64,
+              "motor2Rate": 19.05,
+              "motor3Rate": 28.57,
+              "boat2Rate": 37.7,
+              "boat3Rate": 55.74,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 3,
@@ -37016,7 +38259,21 @@
               "age": 21,
               "weight": 53.0,
               "motorNumber": 23,
-              "boatPart": 25
+              "boatPart": 25,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 4.32,
+              "national2Rate": 20.83,
+              "national3Rate": 38.89,
+              "localWinRate": 3.7,
+              "local2Rate": 18.18,
+              "local3Rate": 27.27,
+              "motor2Rate": 28.57,
+              "motor3Rate": 52.38,
+              "boat2Rate": 33.87,
+              "boat3Rate": 56.45,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 4,
@@ -37027,7 +38284,21 @@
               "age": 38,
               "weight": 57.0,
               "motorNumber": 7,
-              "boatPart": 67
+              "boatPart": 67,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.84,
+              "national2Rate": 50.39,
+              "national3Rate": 71.32,
+              "localWinRate": 7.52,
+              "local2Rate": 60.77,
+              "local3Rate": 80.77,
+              "motor2Rate": 62.5,
+              "motor3Rate": 68.75,
+              "boat2Rate": 42.86,
+              "boat3Rate": 59.66,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 5,
@@ -37038,7 +38309,21 @@
               "age": 36,
               "weight": 53.0,
               "motorNumber": 44,
-              "boatPart": 27
+              "boatPart": 27,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.39,
+              "national2Rate": 52.17,
+              "national3Rate": 65.22,
+              "localWinRate": 5.57,
+              "local2Rate": 31.34,
+              "local3Rate": 53.73,
+              "motor2Rate": 40.91,
+              "motor3Rate": 40.91,
+              "boat2Rate": 36.59,
+              "boat3Rate": 52.03,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 6,
@@ -37049,12 +38334,33 @@
               "age": 20,
               "weight": 53.0,
               "motorNumber": 50,
-              "boatPart": 13
+              "boatPart": 13,
+              "exhibitionTime": 6.81
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "抜き"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 6.0,
+            "waveHeight": 6.0,
+            "weather": "晴",
+            "windDirection": "北北西"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=5",
+            "raceCardFetchedAt": "2027-01-02T00:25:53.519512+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=5",
+            "previewFetchedAt": "2027-01-02T00:26:02.902967+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:11.242006+09:00"
+          }
         },
         {
           "number": 6,
@@ -37083,7 +38389,8 @@
               "motor2Rate": 43.75,
               "motor3Rate": 62.5,
               "boat2Rate": 44.72,
-              "boat3Rate": 56.91
+              "boat3Rate": 56.91,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 2,
@@ -37094,7 +38401,8 @@
               "age": 24,
               "weight": 49.0,
               "motorNumber": 3,
-              "boatPart": 65
+              "boatPart": 65,
+              "exhibitionTime": 6.82
             },
             {
               "boatNumber": 3,
@@ -37118,7 +38426,8 @@
               "motor2Rate": 57.14,
               "motor3Rate": 64.29,
               "boat2Rate": 40.83,
-              "boat3Rate": 56.67
+              "boat3Rate": 56.67,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 4,
@@ -37142,7 +38451,8 @@
               "motor2Rate": 22.22,
               "motor3Rate": 38.89,
               "boat2Rate": 29.51,
-              "boat3Rate": 43.44
+              "boat3Rate": 43.44,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 5,
@@ -37166,7 +38476,8 @@
               "motor2Rate": 61.9,
               "motor3Rate": 71.43,
               "boat2Rate": 31.93,
-              "boat3Rate": 42.86
+              "boat3Rate": 42.86,
+              "exhibitionTime": 6.87
             },
             {
               "boatNumber": 6,
@@ -37190,16 +38501,32 @@
               "motor2Rate": 34.78,
               "motor3Rate": 56.52,
               "boat2Rate": 28.32,
-              "boat3Rate": 45.13
+              "boat3Rate": 45.13,
+              "exhibitionTime": 6.92
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "抜き"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 5.0,
+            "waveHeight": 5.0,
+            "weather": "晴",
+            "windDirection": "北北西"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-partial",
             "raceCardParsedRacers": 5,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=6",
-            "raceCardFetchedAt": "2027-01-01T18:24:01.707102+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:24:01.707102+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=6",
+            "previewFetchedAt": "2027-01-02T00:26:27.173027+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:35.564314+09:00"
           }
         },
         {
@@ -37345,7 +38672,9 @@
               "exhibitionTime": 6.76
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 3.0,
             "waterTemperature": 11.0,
@@ -37362,7 +38691,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=7",
-            "previewFetchedAt": "2027-01-01T17:59:37.672924+09:00"
+            "previewFetchedAt": "2027-01-01T17:59:37.672924+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:59.355764+09:00"
           }
         },
         {
@@ -37392,7 +38723,8 @@
               "motor2Rate": 43.75,
               "motor3Rate": 62.5,
               "boat2Rate": 26.83,
-              "boat3Rate": 43.09
+              "boat3Rate": 43.09,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 2,
@@ -37416,7 +38748,8 @@
               "motor2Rate": 46.67,
               "motor3Rate": 66.67,
               "boat2Rate": 28.57,
-              "boat3Rate": 45.54
+              "boat3Rate": 45.54,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 3,
@@ -37440,7 +38773,8 @@
               "motor2Rate": 56.25,
               "motor3Rate": 75.0,
               "boat2Rate": 31.93,
-              "boat3Rate": 46.22
+              "boat3Rate": 46.22,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 4,
@@ -37451,7 +38785,8 @@
               "age": 19,
               "weight": 52.0,
               "motorNumber": 58,
-              "boatPart": 46
+              "boatPart": 46,
+              "exhibitionTime": 6.84
             },
             {
               "boatNumber": 5,
@@ -37475,7 +38810,8 @@
               "motor2Rate": 26.09,
               "motor3Rate": 65.22,
               "boat2Rate": 45.71,
-              "boat3Rate": 54.29
+              "boat3Rate": 54.29,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 6,
@@ -37486,10 +38822,13 @@
               "age": 20,
               "weight": 54.0,
               "motorNumber": 18,
-              "boatPart": 48
+              "boatPart": 48,
+              "exhibitionTime": 6.83
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 3.0,
             "waterTemperature": 11.0,
@@ -37503,10 +38842,12 @@
             "raceCardParsedRacers": 4,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=8",
             "raceCardFetchedAt": "2027-01-01T17:58:29.757016+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=8",
-            "previewFetchedAt": "2027-01-01T18:00:22.296474+09:00"
+            "previewFetchedAt": "2027-01-02T00:26:29.232511+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:39.671072+09:00"
           }
         },
         {
@@ -37536,7 +38877,8 @@
               "motor2Rate": 19.05,
               "motor3Rate": 28.57,
               "boat2Rate": 37.7,
-              "boat3Rate": 55.74
+              "boat3Rate": 55.74,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 2,
@@ -37560,7 +38902,8 @@
               "motor2Rate": 70.59,
               "motor3Rate": 70.59,
               "boat2Rate": 32.5,
-              "boat3Rate": 50.83
+              "boat3Rate": 50.83,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 3,
@@ -37584,7 +38927,8 @@
               "motor2Rate": 17.39,
               "motor3Rate": 43.48,
               "boat2Rate": 41.88,
-              "boat3Rate": 61.54
+              "boat3Rate": 61.54,
+              "exhibitionTime": 6.82
             },
             {
               "boatNumber": 4,
@@ -37608,7 +38952,8 @@
               "motor2Rate": 20.0,
               "motor3Rate": 40.0,
               "boat2Rate": 33.33,
-              "boat3Rate": 54.7
+              "boat3Rate": 54.7,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 5,
@@ -37632,7 +38977,8 @@
               "motor2Rate": 47.37,
               "motor3Rate": 57.89,
               "boat2Rate": 39.13,
-              "boat3Rate": 60.0
+              "boat3Rate": 60.0,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 6,
@@ -37656,10 +39002,13 @@
               "motor2Rate": 28.57,
               "motor3Rate": 52.38,
               "boat2Rate": 33.87,
-              "boat3Rate": 56.45
+              "boat3Rate": 56.45,
+              "exhibitionTime": 6.83
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "抜き"
+          },
           "environment": {
             "airTemperature": 3.0,
             "waterTemperature": 11.0,
@@ -37673,10 +39022,12 @@
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=9",
             "raceCardFetchedAt": "2027-01-01T18:22:29.894359+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=9",
-            "previewFetchedAt": "2027-01-01T18:25:51.310259+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:36.983706+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:46.368567+09:00"
           }
         },
         {
@@ -37706,7 +39057,8 @@
               "motor2Rate": 35.0,
               "motor3Rate": 40.0,
               "boat2Rate": 26.5,
-              "boat3Rate": 43.59
+              "boat3Rate": 43.59,
+              "exhibitionTime": 6.76
             },
             {
               "boatNumber": 2,
@@ -37730,7 +39082,8 @@
               "motor2Rate": 52.17,
               "motor3Rate": 56.52,
               "boat2Rate": 32.23,
-              "boat3Rate": 56.2
+              "boat3Rate": 56.2,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 3,
@@ -37754,7 +39107,8 @@
               "motor2Rate": 27.27,
               "motor3Rate": 45.45,
               "boat2Rate": 29.82,
-              "boat3Rate": 42.98
+              "boat3Rate": 42.98,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 4,
@@ -37778,7 +39132,8 @@
               "motor2Rate": 37.5,
               "motor3Rate": 54.17,
               "boat2Rate": 29.66,
-              "boat3Rate": 43.22
+              "boat3Rate": 43.22,
+              "exhibitionTime": 6.81
             },
             {
               "boatNumber": 5,
@@ -37802,7 +39157,8 @@
               "motor2Rate": 50.0,
               "motor3Rate": 66.67,
               "boat2Rate": 36.46,
-              "boat3Rate": 58.33
+              "boat3Rate": 58.33,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 6,
@@ -37826,16 +39182,32 @@
               "motor2Rate": 41.18,
               "motor3Rate": 64.71,
               "boat2Rate": 28.57,
-              "boat3Rate": 44.54
+              "boat3Rate": 44.54,
+              "exhibitionTime": 6.89
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 5.0,
+            "waveHeight": 5.0,
+            "weather": "曇",
+            "windDirection": "北北西"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-validated-cells",
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=10",
-            "raceCardFetchedAt": "2027-01-01T18:23:14.785266+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:23:14.785266+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=10",
+            "previewFetchedAt": "2027-01-02T00:27:46.817693+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:57.218535+09:00"
           }
         },
         {
@@ -37852,7 +39224,21 @@
               "age": 38,
               "weight": 57.0,
               "motorNumber": 7,
-              "boatPart": 67
+              "boatPart": 67,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.84,
+              "national2Rate": 50.39,
+              "national3Rate": 71.32,
+              "localWinRate": 7.52,
+              "local2Rate": 60.77,
+              "local3Rate": 80.77,
+              "motor2Rate": 62.5,
+              "motor3Rate": 68.75,
+              "boat2Rate": 42.86,
+              "boat3Rate": 59.66,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 2,
@@ -37863,7 +39249,21 @@
               "age": 41,
               "weight": 55.0,
               "motorNumber": 57,
-              "boatPart": 12
+              "boatPart": 12,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.79,
+              "national2Rate": 43.22,
+              "national3Rate": 54.24,
+              "localWinRate": 5.93,
+              "local2Rate": 48.65,
+              "local3Rate": 59.46,
+              "motor2Rate": 26.67,
+              "motor3Rate": 50.0,
+              "boat2Rate": 36.07,
+              "boat3Rate": 50.82,
+              "exhibitionTime": 6.79
             },
             {
               "boatNumber": 3,
@@ -37874,7 +39274,21 @@
               "age": 36,
               "weight": 47.0,
               "motorNumber": 46,
-              "boatPart": 26
+              "boatPart": 26,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.56,
+              "national2Rate": 40.95,
+              "national3Rate": 57.14,
+              "localWinRate": 5.06,
+              "local2Rate": 29.58,
+              "local3Rate": 52.11,
+              "motor2Rate": 43.75,
+              "motor3Rate": 62.5,
+              "boat2Rate": 44.72,
+              "boat3Rate": 56.91,
+              "exhibitionTime": 6.7
             },
             {
               "boatNumber": 4,
@@ -37885,7 +39299,21 @@
               "age": 46,
               "weight": 55.0,
               "motorNumber": 51,
-              "boatPart": 68
+              "boatPart": 68,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.07,
+              "national2Rate": 44.64,
+              "national3Rate": 60.71,
+              "localWinRate": 6.81,
+              "local2Rate": 54.39,
+              "local3Rate": 71.93,
+              "motor2Rate": 34.78,
+              "motor3Rate": 60.87,
+              "boat2Rate": 36.36,
+              "boat3Rate": 52.07,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 5,
@@ -37896,7 +39324,21 @@
               "age": 47,
               "weight": 51.0,
               "motorNumber": 31,
-              "boatPart": 11
+              "boatPart": 11,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.95,
+              "national2Rate": 56.74,
+              "national3Rate": 73.05,
+              "localWinRate": 7.07,
+              "local2Rate": 59.15,
+              "local3Rate": 74.65,
+              "motor2Rate": 43.75,
+              "motor3Rate": 62.5,
+              "boat2Rate": 26.83,
+              "boat3Rate": 43.09,
+              "exhibitionTime": 6.74
             },
             {
               "boatNumber": 6,
@@ -37907,12 +39349,46 @@
               "age": 36,
               "weight": 54.0,
               "motorNumber": 55,
-              "boatPart": 17
+              "boatPart": 17,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 5.59,
+              "national2Rate": 37.23,
+              "national3Rate": 56.38,
+              "localWinRate": 4.69,
+              "local2Rate": 29.23,
+              "local3Rate": 43.08,
+              "motor2Rate": 50.0,
+              "motor3Rate": 87.5,
+              "boat2Rate": 42.02,
+              "boat3Rate": 58.82,
+              "exhibitionTime": 6.75
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 5.0,
+            "waveHeight": 5.0,
+            "weather": "曇",
+            "windDirection": "北北西"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=11",
+            "raceCardFetchedAt": "2027-01-02T00:26:21.773043+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=11",
+            "previewFetchedAt": "2027-01-02T00:26:30.182766+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:38.624301+09:00"
+          }
         },
         {
           "number": 12,
@@ -37928,7 +39404,21 @@
               "age": 40,
               "weight": 54.0,
               "motorNumber": 8,
-              "boatPart": 73
+              "boatPart": 73,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.13,
+              "nationalWinRate": 6.67,
+              "national2Rate": 51.49,
+              "national3Rate": 68.32,
+              "localWinRate": 7.05,
+              "local2Rate": 52.63,
+              "local3Rate": 76.32,
+              "motor2Rate": 38.46,
+              "motor3Rate": 50.0,
+              "boat2Rate": 28.1,
+              "boat3Rate": 47.11,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 2,
@@ -37939,7 +39429,21 @@
               "age": 41,
               "weight": 53.0,
               "motorNumber": 39,
-              "boatPart": 36
+              "boatPart": 36,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.1,
+              "national2Rate": 45.71,
+              "national3Rate": 62.86,
+              "localWinRate": 6.56,
+              "local2Rate": 49.12,
+              "local3Rate": 68.42,
+              "motor2Rate": 34.78,
+              "motor3Rate": 60.87,
+              "boat2Rate": 32.79,
+              "boat3Rate": 44.26,
+              "exhibitionTime": 6.72
             },
             {
               "boatNumber": 3,
@@ -37950,7 +39454,21 @@
               "age": 35,
               "weight": 55.0,
               "motorNumber": 1,
-              "boatPart": 60
+              "boatPart": 60,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 7.17,
+              "national2Rate": 57.5,
+              "national3Rate": 75.0,
+              "localWinRate": 7.05,
+              "local2Rate": 55.42,
+              "local3Rate": 73.49,
+              "motor2Rate": 36.36,
+              "motor3Rate": 50.0,
+              "boat2Rate": 37.61,
+              "boat3Rate": 59.83,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 4,
@@ -37961,7 +39479,21 @@
               "age": 39,
               "weight": 52.0,
               "motorNumber": 10,
-              "boatPart": 33
+              "boatPart": 33,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.18,
+              "national2Rate": 42.16,
+              "national3Rate": 62.75,
+              "localWinRate": 6.1,
+              "local2Rate": 42.86,
+              "local3Rate": 63.74,
+              "motor2Rate": 50.0,
+              "motor3Rate": 64.29,
+              "boat2Rate": 30.4,
+              "boat3Rate": 51.2,
+              "exhibitionTime": 6.8
             },
             {
               "boatNumber": 5,
@@ -37972,7 +39504,21 @@
               "age": 30,
               "weight": 52.0,
               "motorNumber": 45,
-              "boatPart": 59
+              "boatPart": 59,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 7.04,
+              "national2Rate": 46.72,
+              "national3Rate": 59.02,
+              "localWinRate": 6.93,
+              "local2Rate": 46.3,
+              "local3Rate": 57.41,
+              "motor2Rate": 29.41,
+              "motor3Rate": 52.94,
+              "boat2Rate": 30.25,
+              "boat3Rate": 41.18,
+              "exhibitionTime": 6.8
             },
             {
               "boatNumber": 6,
@@ -37983,12 +39529,46 @@
               "age": 40,
               "weight": 53.0,
               "motorNumber": 17,
-              "boatPart": 71
+              "boatPart": 71,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.13,
+              "national2Rate": 42.31,
+              "national3Rate": 63.85,
+              "localWinRate": 5.52,
+              "local2Rate": 35.38,
+              "local3Rate": 55.38,
+              "motor2Rate": 39.13,
+              "motor3Rate": 65.22,
+              "boat2Rate": 42.37,
+              "boat3Rate": 58.47,
+              "exhibitionTime": 6.77
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "まくり差し"
+          },
+          "environment": {
+            "airTemperature": 3.0,
+            "waterTemperature": 11.0,
+            "windSpeed": 4.0,
+            "waveHeight": 4.0,
+            "weather": "曇",
+            "windDirection": "北北西"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=20&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:26:46.110151+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=20&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:56.494583+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:04.828080+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=20"
@@ -46525,7 +48105,9 @@
               "exhibitionTime": 6.86
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "差し"
+          },
           "odds": {
             "source": "official-web-snapshot",
             "policy": "scheduled-15-minute-refresh",
@@ -46833,7 +48415,9 @@
             "preview": "official-beforeinfo-v4-validated-cells",
             "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=3",
-            "previewFetchedAt": "2027-01-01T18:24:48.604365+09:00"
+            "previewFetchedAt": "2027-01-01T18:24:48.604365+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:54.678859+09:00"
           }
         },
         {
@@ -46863,7 +48447,8 @@
               "motor2Rate": 32.09,
               "motor3Rate": 47.01,
               "boat2Rate": 27.27,
-              "boat3Rate": 48.18
+              "boat3Rate": 48.18,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 2,
@@ -46887,7 +48472,8 @@
               "motor2Rate": 28.89,
               "motor3Rate": 42.22,
               "boat2Rate": 23.73,
-              "boat3Rate": 39.83
+              "boat3Rate": 39.83,
+              "exhibitionTime": 6.81
             },
             {
               "boatNumber": 3,
@@ -46911,7 +48497,8 @@
               "motor2Rate": 33.81,
               "motor3Rate": 50.36,
               "boat2Rate": 24.04,
-              "boat3Rate": 33.65
+              "boat3Rate": 33.65,
+              "exhibitionTime": 6.84
             },
             {
               "boatNumber": 4,
@@ -46935,7 +48522,8 @@
               "motor2Rate": 39.1,
               "motor3Rate": 54.89,
               "boat2Rate": 29.91,
-              "boat3Rate": 45.3
+              "boat3Rate": 45.3,
+              "exhibitionTime": 6.81
             },
             {
               "boatNumber": 5,
@@ -46959,7 +48547,8 @@
               "motor2Rate": 34.53,
               "motor3Rate": 50.36,
               "boat2Rate": 32.03,
-              "boat3Rate": 47.66
+              "boat3Rate": 47.66,
+              "exhibitionTime": 6.8
             },
             {
               "boatNumber": 6,
@@ -46983,12 +48572,15 @@
               "motor2Rate": 32.82,
               "motor3Rate": 48.85,
               "boat2Rate": 27.19,
-              "boat3Rate": 42.11
+              "boat3Rate": 42.11,
+              "exhibitionTime": 6.93
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
-            "airTemperature": 4.0,
+            "airTemperature": 5.0,
             "waterTemperature": 12.0,
             "windSpeed": 6.0,
             "waveHeight": 5.0,
@@ -47000,10 +48592,12 @@
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=4",
             "raceCardFetchedAt": "2027-01-01T17:59:00.148326+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=4",
-            "previewFetchedAt": "2027-01-01T18:00:51.272723+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:32.943965+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:42.328304+09:00"
           }
         },
         {
@@ -47033,7 +48627,8 @@
               "motor2Rate": 39.55,
               "motor3Rate": 55.97,
               "boat2Rate": 36.43,
-              "boat3Rate": 48.84
+              "boat3Rate": 48.84,
+              "exhibitionTime": 6.75
             },
             {
               "boatNumber": 2,
@@ -47057,7 +48652,8 @@
               "motor2Rate": 30.88,
               "motor3Rate": 47.79,
               "boat2Rate": 32.31,
-              "boat3Rate": 50.77
+              "boat3Rate": 50.77,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 3,
@@ -47081,7 +48677,8 @@
               "motor2Rate": 32.61,
               "motor3Rate": 50.0,
               "boat2Rate": 30.16,
-              "boat3Rate": 52.38
+              "boat3Rate": 52.38,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 4,
@@ -47105,7 +48702,8 @@
               "motor2Rate": 32.35,
               "motor3Rate": 52.21,
               "boat2Rate": 32.8,
-              "boat3Rate": 48.0
+              "boat3Rate": 48.0,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 5,
@@ -47129,7 +48727,8 @@
               "motor2Rate": 36.76,
               "motor3Rate": 52.21,
               "boat2Rate": 35.94,
-              "boat3Rate": 50.0
+              "boat3Rate": 50.0,
+              "exhibitionTime": 6.83
             },
             {
               "boatNumber": 6,
@@ -47153,10 +48752,13 @@
               "motor2Rate": 22.66,
               "motor3Rate": 42.97,
               "boat2Rate": 40.48,
-              "boat3Rate": 54.76
+              "boat3Rate": 54.76,
+              "exhibitionTime": 6.76
             }
           ],
-          "result": null,
+          "result": {
+            "kimarite": "逃げ"
+          },
           "environment": {
             "airTemperature": 4.0,
             "waterTemperature": 12.0,
@@ -47170,10 +48772,12 @@
             "raceCardParsedRacers": 6,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=5",
             "raceCardFetchedAt": "2027-01-01T18:22:46.595903+09:00",
-            "preview": "official-beforeinfo-v4-partial",
-            "previewParsedRacers": 0,
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
             "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=5",
-            "previewFetchedAt": "2027-01-01T18:26:09.006525+09:00"
+            "previewFetchedAt": "2027-01-02T00:27:38.609219+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:47.059862+09:00"
           }
         },
         {
@@ -47203,7 +48807,8 @@
               "motor2Rate": 36.96,
               "motor3Rate": 53.62,
               "boat2Rate": 37.98,
-              "boat3Rate": 58.14
+              "boat3Rate": 58.14,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 2,
@@ -47227,7 +48832,8 @@
               "motor2Rate": 39.55,
               "motor3Rate": 58.21,
               "boat2Rate": 35.88,
-              "boat3Rate": 53.44
+              "boat3Rate": 53.44,
+              "exhibitionTime": 6.78
             },
             {
               "boatNumber": 3,
@@ -47251,7 +48857,8 @@
               "motor2Rate": 29.17,
               "motor3Rate": 46.53,
               "boat2Rate": 39.84,
-              "boat3Rate": 55.47
+              "boat3Rate": 55.47,
+              "exhibitionTime": 6.85
             },
             {
               "boatNumber": 4,
@@ -47275,7 +48882,8 @@
               "motor2Rate": 53.97,
               "motor3Rate": 69.84,
               "boat2Rate": 33.86,
-              "boat3Rate": 48.82
+              "boat3Rate": 48.82,
+              "exhibitionTime": 6.69
             },
             {
               "boatNumber": 5,
@@ -47299,7 +48907,8 @@
               "motor2Rate": 31.34,
               "motor3Rate": 41.04,
               "boat2Rate": 28.68,
-              "boat3Rate": 46.51
+              "boat3Rate": 46.51,
+              "exhibitionTime": 6.77
             },
             {
               "boatNumber": 6,
@@ -47310,16 +48919,32 @@
               "age": 20,
               "weight": 50.0,
               "motorNumber": 47,
-              "boatPart": 84
+              "boatPart": 84,
+              "exhibitionTime": 6.84
             }
           ],
-          "result": null,
-          "environment": {},
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 4.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 5.0,
+            "waveHeight": 4.0,
+            "weather": "晴",
+            "windDirection": "南"
+          },
           "carteSource": {
             "raceCard": "official-racelist-v4-partial",
             "raceCardParsedRacers": 5,
             "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=6",
-            "raceCardFetchedAt": "2027-01-01T18:24:12.071916+09:00"
+            "raceCardFetchedAt": "2027-01-01T18:24:12.071916+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=6",
+            "previewFetchedAt": "2027-01-02T00:26:30.918541+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:40.275803+09:00"
           }
         },
         {
@@ -47336,7 +48961,21 @@
               "age": 51,
               "weight": 52.0,
               "motorNumber": 29,
-              "boatPart": 20
+              "boatPart": 20,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.06,
+              "national2Rate": 26.39,
+              "national3Rate": 51.39,
+              "localWinRate": 6.24,
+              "local2Rate": 44.76,
+              "local3Rate": 62.24,
+              "motor2Rate": 39.39,
+              "motor3Rate": 56.06,
+              "boat2Rate": 34.11,
+              "boat3Rate": 55.81,
+              "exhibitionTime": 6.92
             },
             {
               "boatNumber": 2,
@@ -47347,7 +48986,21 @@
               "age": 49,
               "weight": 62.0,
               "motorNumber": 13,
-              "boatPart": 58
+              "boatPart": 58,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.21,
+              "nationalWinRate": 3.83,
+              "national2Rate": 21.05,
+              "national3Rate": 31.58,
+              "localWinRate": 4.16,
+              "local2Rate": 23.76,
+              "local3Rate": 39.6,
+              "motor2Rate": 42.31,
+              "motor3Rate": 56.15,
+              "boat2Rate": 26.09,
+              "boat3Rate": 41.74,
+              "exhibitionTime": 6.9
             },
             {
               "boatNumber": 3,
@@ -47358,7 +49011,21 @@
               "age": 40,
               "weight": 53.0,
               "motorNumber": 30,
-              "boatPart": 24
+              "boatPart": 24,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 7.15,
+              "national2Rate": 47.83,
+              "national3Rate": 73.91,
+              "localWinRate": 7.58,
+              "local2Rate": 61.15,
+              "local3Rate": 75.16,
+              "motor2Rate": 27.91,
+              "motor3Rate": 41.86,
+              "boat2Rate": 35.66,
+              "boat3Rate": 51.94,
+              "exhibitionTime": 6.86
             },
             {
               "boatNumber": 4,
@@ -47369,7 +49036,21 @@
               "age": 22,
               "weight": 52.0,
               "motorNumber": 24,
-              "boatPart": 17
+              "boatPart": 17,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.22,
+              "nationalWinRate": 1.86,
+              "national2Rate": 2.3,
+              "national3Rate": 4.6,
+              "localWinRate": 1.67,
+              "local2Rate": 1.28,
+              "local3Rate": 3.85,
+              "motor2Rate": 42.24,
+              "motor3Rate": 57.76,
+              "boat2Rate": 37.3,
+              "boat3Rate": 54.76,
+              "exhibitionTime": 6.96
             },
             {
               "boatNumber": 5,
@@ -47380,7 +49061,21 @@
               "age": 29,
               "weight": 53.0,
               "motorNumber": 62,
-              "boatPart": 18
+              "boatPart": 18,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 4.12,
+              "national2Rate": 20.62,
+              "national3Rate": 35.05,
+              "localWinRate": 4.36,
+              "local2Rate": 26.61,
+              "local3Rate": 35.78,
+              "motor2Rate": 33.58,
+              "motor3Rate": 58.21,
+              "boat2Rate": 25.0,
+              "boat3Rate": 43.1,
+              "exhibitionTime": 6.86
             },
             {
               "boatNumber": 6,
@@ -47391,12 +49086,33 @@
               "age": 24,
               "weight": 50.0,
               "motorNumber": 37,
-              "boatPart": 26
+              "boatPart": 26,
+              "exhibitionTime": 6.9
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 4.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 7.0,
+            "waveHeight": 6.0,
+            "weather": "晴",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=7",
+            "raceCardFetchedAt": "2027-01-02T00:26:21.831178+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=7",
+            "previewFetchedAt": "2027-01-02T00:26:32.186724+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:26:41.678126+09:00"
+          }
         },
         {
           "number": 8,
@@ -47412,7 +49128,21 @@
               "age": 46,
               "weight": 67.0,
               "motorNumber": 61,
-              "boatPart": 80
+              "boatPart": 80,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 3.72,
+              "national2Rate": 17.53,
+              "national3Rate": 28.87,
+              "localWinRate": 3.15,
+              "local2Rate": 7.69,
+              "local3Rate": 23.08,
+              "motor2Rate": 38.76,
+              "motor3Rate": 49.61,
+              "boat2Rate": 26.45,
+              "boat3Rate": 49.59,
+              "exhibitionTime": 6.94
             },
             {
               "boatNumber": 2,
@@ -47423,7 +49153,21 @@
               "age": 46,
               "weight": 53.0,
               "motorNumber": 63,
-              "boatPart": 15
+              "boatPart": 15,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 5.46,
+              "national2Rate": 35.29,
+              "national3Rate": 55.88,
+              "localWinRate": 5.5,
+              "local2Rate": 29.41,
+              "local3Rate": 61.76,
+              "motor2Rate": 33.83,
+              "motor3Rate": 53.38,
+              "boat2Rate": 30.08,
+              "boat3Rate": 46.34,
+              "exhibitionTime": 6.89
             },
             {
               "boatNumber": 3,
@@ -47434,7 +49178,21 @@
               "age": 44,
               "weight": 52.0,
               "motorNumber": 78,
-              "boatPart": 53
+              "boatPart": 53,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 4.54,
+              "national2Rate": 20.0,
+              "national3Rate": 44.44,
+              "localWinRate": 4.35,
+              "local2Rate": 20.77,
+              "local3Rate": 38.46,
+              "motor2Rate": 28.17,
+              "motor3Rate": 48.59,
+              "boat2Rate": 27.59,
+              "boat3Rate": 48.28,
+              "exhibitionTime": 6.9
             },
             {
               "boatNumber": 4,
@@ -47445,7 +49203,21 @@
               "age": 51,
               "weight": 52.0,
               "motorNumber": 20,
-              "boatPart": 75
+              "boatPart": 75,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.12,
+              "nationalWinRate": 6.52,
+              "national2Rate": 39.2,
+              "national3Rate": 54.4,
+              "localWinRate": 7.21,
+              "local2Rate": 48.18,
+              "local3Rate": 66.36,
+              "motor2Rate": 40.65,
+              "motor3Rate": 55.28,
+              "boat2Rate": 36.07,
+              "boat3Rate": 54.92,
+              "exhibitionTime": 6.84
             },
             {
               "boatNumber": 5,
@@ -47456,7 +49228,21 @@
               "age": 28,
               "weight": 53.0,
               "motorNumber": 14,
-              "boatPart": 36
+              "boatPart": 36,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.38,
+              "national2Rate": 26.6,
+              "national3Rate": 38.3,
+              "localWinRate": 2.31,
+              "local2Rate": 7.69,
+              "local3Rate": 12.82,
+              "motor2Rate": 35.0,
+              "motor3Rate": 57.86,
+              "boat2Rate": 31.67,
+              "boat3Rate": 57.5,
+              "exhibitionTime": 6.9
             },
             {
               "boatNumber": 6,
@@ -47467,12 +49253,45 @@
               "age": 48,
               "weight": 53.0,
               "motorNumber": 23,
-              "boatPart": 40
+              "boatPart": 40,
+              "flyingCount": 1,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 5.2,
+              "national2Rate": 31.75,
+              "national3Rate": 46.83,
+              "localWinRate": 5.14,
+              "local2Rate": 28.97,
+              "local3Rate": 49.66,
+              "motor2Rate": 30.94,
+              "motor3Rate": 52.52,
+              "boat2Rate": 29.27,
+              "boat3Rate": 48.78
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "抜き"
+          },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 6.0,
+            "waveHeight": 5.0,
+            "weather": "曇",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=8",
+            "raceCardFetchedAt": "2027-01-02T00:26:47.041784+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 5,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=8",
+            "previewFetchedAt": "2027-01-02T00:26:57.396046+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:06.725556+09:00"
+          }
         },
         {
           "number": 9,
@@ -47488,7 +49307,21 @@
               "age": 40,
               "weight": 48.0,
               "motorNumber": 58,
-              "boatPart": 81
+              "boatPart": 81,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 3.64,
+              "national2Rate": 20.0,
+              "national3Rate": 31.25,
+              "localWinRate": 4.37,
+              "local2Rate": 28.05,
+              "local3Rate": 41.46,
+              "motor2Rate": 33.86,
+              "motor3Rate": 48.82,
+              "boat2Rate": 40.0,
+              "boat3Rate": 60.77,
+              "exhibitionTime": 6.9
             },
             {
               "boatNumber": 2,
@@ -47499,7 +49332,21 @@
               "age": 34,
               "weight": 49.0,
               "motorNumber": 45,
-              "boatPart": 22
+              "boatPart": 22,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.27,
+              "national2Rate": 17.28,
+              "national3Rate": 38.27,
+              "localWinRate": 4.27,
+              "local2Rate": 18.32,
+              "local3Rate": 37.4,
+              "motor2Rate": 39.84,
+              "motor3Rate": 56.1,
+              "boat2Rate": 28.57,
+              "boat3Rate": 40.34,
+              "exhibitionTime": 6.98
             },
             {
               "boatNumber": 3,
@@ -47510,7 +49357,21 @@
               "age": 51,
               "weight": 45.0,
               "motorNumber": 39,
-              "boatPart": 61
+              "boatPart": 61,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.48,
+              "national2Rate": 21.67,
+              "national3Rate": 43.33,
+              "localWinRate": 4.57,
+              "local2Rate": 32.26,
+              "local3Rate": 38.71,
+              "motor2Rate": 29.5,
+              "motor3Rate": 47.48,
+              "boat2Rate": 25.62,
+              "boat3Rate": 40.5,
+              "exhibitionTime": 6.95
             },
             {
               "boatNumber": 4,
@@ -47521,7 +49382,21 @@
               "age": 24,
               "weight": 47.0,
               "motorNumber": 67,
-              "boatPart": 29
+              "boatPart": 29,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 1.51,
+              "national2Rate": 1.08,
+              "national3Rate": 4.3,
+              "localWinRate": 1.0,
+              "local2Rate": 0.0,
+              "local3Rate": 0.0,
+              "motor2Rate": 22.66,
+              "motor3Rate": 42.97,
+              "boat2Rate": 40.48,
+              "boat3Rate": 54.76,
+              "exhibitionTime": 6.85
             },
             {
               "boatNumber": 5,
@@ -47532,7 +49407,21 @@
               "age": 24,
               "weight": 46.0,
               "motorNumber": 74,
-              "boatPart": 47
+              "boatPart": 47,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.19,
+              "nationalWinRate": 4.86,
+              "national2Rate": 24.73,
+              "national3Rate": 44.09,
+              "localWinRate": 4.05,
+              "local2Rate": 21.26,
+              "local3Rate": 33.07,
+              "motor2Rate": 34.38,
+              "motor3Rate": 50.0,
+              "boat2Rate": 35.16,
+              "boat3Rate": 50.78,
+              "exhibitionTime": 6.94
             },
             {
               "boatNumber": 6,
@@ -47543,12 +49432,46 @@
               "age": 22,
               "weight": 46.0,
               "motorNumber": 12,
-              "boatPart": 78
+              "boatPart": 78,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.01,
+              "national2Rate": 28.0,
+              "national3Rate": 37.0,
+              "localWinRate": 3.05,
+              "local2Rate": 14.41,
+              "local3Rate": 23.73,
+              "motor2Rate": 34.53,
+              "motor3Rate": 50.36,
+              "boat2Rate": 32.03,
+              "boat3Rate": 47.66,
+              "exhibitionTime": 6.89
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 7.0,
+            "waveHeight": 6.0,
+            "weather": "曇",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=9",
+            "raceCardFetchedAt": "2027-01-02T00:26:46.975498+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=9",
+            "previewFetchedAt": "2027-01-02T00:26:55.338160+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:03.766379+09:00"
+          }
         },
         {
           "number": 10,
@@ -47564,7 +49487,21 @@
               "age": 47,
               "weight": 53.0,
               "motorNumber": 17,
-              "boatPart": 54
+              "boatPart": 54,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 6.4,
+              "national2Rate": 50.52,
+              "national3Rate": 61.86,
+              "localWinRate": 5.8,
+              "local2Rate": 40.65,
+              "local3Rate": 56.77,
+              "motor2Rate": 39.69,
+              "motor3Rate": 60.31,
+              "boat2Rate": 31.5,
+              "boat3Rate": 48.82,
+              "exhibitionTime": 6.88
             },
             {
               "boatNumber": 2,
@@ -47575,7 +49512,20 @@
               "age": 44,
               "weight": 55.0,
               "motorNumber": 34,
-              "boatPart": 32
+              "boatPart": 32,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 4.77,
+              "national2Rate": 27.52,
+              "national3Rate": 42.2,
+              "localWinRate": 4.39,
+              "local2Rate": 22.61,
+              "local3Rate": 36.52,
+              "motor2Rate": 31.91,
+              "motor3Rate": 47.52,
+              "boat2Rate": 39.2,
+              "boat3Rate": 48.0
             },
             {
               "boatNumber": 3,
@@ -47586,7 +49536,21 @@
               "age": 34,
               "weight": 51.0,
               "motorNumber": 75,
-              "boatPart": 86
+              "boatPart": 86,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 6.26,
+              "national2Rate": 46.09,
+              "national3Rate": 67.19,
+              "localWinRate": 5.81,
+              "local2Rate": 39.13,
+              "local3Rate": 56.52,
+              "motor2Rate": 28.89,
+              "motor3Rate": 42.22,
+              "boat2Rate": 23.73,
+              "boat3Rate": 39.83,
+              "exhibitionTime": 6.97
             },
             {
               "boatNumber": 4,
@@ -47597,7 +49561,21 @@
               "age": 54,
               "weight": 51.0,
               "motorNumber": 44,
-              "boatPart": 11
+              "boatPart": 11,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 6.17,
+              "national2Rate": 42.34,
+              "national3Rate": 64.23,
+              "localWinRate": 6.5,
+              "local2Rate": 46.15,
+              "local3Rate": 69.23,
+              "motor2Rate": 45.0,
+              "motor3Rate": 63.57,
+              "boat2Rate": 43.55,
+              "boat3Rate": 60.48,
+              "exhibitionTime": 6.91
             },
             {
               "boatNumber": 5,
@@ -47608,7 +49586,21 @@
               "age": 41,
               "weight": 51.0,
               "motorNumber": 16,
-              "boatPart": 57
+              "boatPart": 57,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.17,
+              "nationalWinRate": 6.03,
+              "national2Rate": 46.46,
+              "national3Rate": 61.42,
+              "localWinRate": 5.91,
+              "local2Rate": 41.99,
+              "local3Rate": 58.56,
+              "motor2Rate": 39.55,
+              "motor3Rate": 55.97,
+              "boat2Rate": 36.43,
+              "boat3Rate": 48.84,
+              "exhibitionTime": 6.96
             },
             {
               "boatNumber": 6,
@@ -47619,12 +49611,46 @@
               "age": 48,
               "weight": 54.0,
               "motorNumber": 60,
-              "boatPart": 38
+              "boatPart": 38,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.22,
+              "nationalWinRate": 3.92,
+              "national2Rate": 21.51,
+              "national3Rate": 29.03,
+              "localWinRate": 3.71,
+              "local2Rate": 14.29,
+              "local3Rate": 23.81,
+              "motor2Rate": 33.33,
+              "motor3Rate": 46.97,
+              "boat2Rate": 39.23,
+              "boat3Rate": 57.69,
+              "exhibitionTime": 6.99
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 7.0,
+            "waveHeight": 6.0,
+            "weather": "雪",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=10",
+            "raceCardFetchedAt": "2027-01-02T00:26:49.889958+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 5,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=10",
+            "previewFetchedAt": "2027-01-02T00:26:59.208279+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:07.591211+09:00"
+          }
         },
         {
           "number": 11,
@@ -47640,7 +49666,21 @@
               "age": 39,
               "weight": 52.0,
               "motorNumber": 68,
-              "boatPart": 41
+              "boatPart": 41,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.14,
+              "nationalWinRate": 6.85,
+              "national2Rate": 45.79,
+              "national3Rate": 66.36,
+              "localWinRate": 7.54,
+              "local2Rate": 57.49,
+              "local3Rate": 78.44,
+              "motor2Rate": 31.34,
+              "motor3Rate": 41.04,
+              "boat2Rate": 28.68,
+              "boat3Rate": 46.51,
+              "exhibitionTime": 6.86
             },
             {
               "boatNumber": 2,
@@ -47651,7 +49691,21 @@
               "age": 38,
               "weight": 53.0,
               "motorNumber": 19,
-              "boatPart": 19
+              "boatPart": 19,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.11,
+              "national2Rate": 38.79,
+              "national3Rate": 66.38,
+              "localWinRate": 5.55,
+              "local2Rate": 41.54,
+              "local3Rate": 56.92,
+              "motor2Rate": 32.61,
+              "motor3Rate": 50.0,
+              "boat2Rate": 30.16,
+              "boat3Rate": 52.38,
+              "exhibitionTime": 6.97
             },
             {
               "boatNumber": 3,
@@ -47662,7 +49716,21 @@
               "age": 42,
               "weight": 53.0,
               "motorNumber": 77,
-              "boatPart": 71
+              "boatPart": 71,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 5.72,
+              "national2Rate": 39.26,
+              "national3Rate": 56.3,
+              "localWinRate": 6.04,
+              "local2Rate": 43.72,
+              "local3Rate": 62.3,
+              "motor2Rate": 32.09,
+              "motor3Rate": 47.01,
+              "boat2Rate": 27.27,
+              "boat3Rate": 48.18,
+              "exhibitionTime": 6.91
             },
             {
               "boatNumber": 4,
@@ -47673,7 +49741,21 @@
               "age": 41,
               "weight": 56.0,
               "motorNumber": 27,
-              "boatPart": 64
+              "boatPart": 64,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 4.95,
+              "national2Rate": 28.35,
+              "national3Rate": 46.46,
+              "localWinRate": 5.64,
+              "local2Rate": 36.08,
+              "local3Rate": 58.23,
+              "motor2Rate": 29.5,
+              "motor3Rate": 43.17,
+              "boat2Rate": 41.09,
+              "boat3Rate": 58.14,
+              "exhibitionTime": 6.95
             },
             {
               "boatNumber": 5,
@@ -47684,7 +49766,20 @@
               "age": 42,
               "weight": 53.0,
               "motorNumber": 59,
-              "boatPart": 23
+              "boatPart": 23,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 3.85,
+              "national2Rate": 20.0,
+              "national3Rate": 33.68,
+              "localWinRate": 4.37,
+              "local2Rate": 26.67,
+              "local3Rate": 36.3,
+              "motor2Rate": 39.17,
+              "motor3Rate": 55.83,
+              "boat2Rate": 28.32,
+              "boat3Rate": 43.36
             },
             {
               "boatNumber": 6,
@@ -47695,12 +49790,46 @@
               "age": 35,
               "weight": 53.0,
               "motorNumber": 71,
-              "boatPart": 30
+              "boatPart": 30,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.18,
+              "nationalWinRate": 4.87,
+              "national2Rate": 27.63,
+              "national3Rate": 40.79,
+              "localWinRate": 4.37,
+              "local2Rate": 25.24,
+              "local3Rate": 34.95,
+              "motor2Rate": 23.7,
+              "motor3Rate": 40.74,
+              "boat2Rate": 21.82,
+              "boat3Rate": 35.45,
+              "exhibitionTime": 6.95
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 8.0,
+            "waveHeight": 7.0,
+            "weather": "曇",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-validated-cells",
+            "raceCardParsedRacers": 6,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=11",
+            "raceCardFetchedAt": "2027-01-02T00:26:49.021528+09:00",
+            "preview": "official-beforeinfo-v4-partial",
+            "previewParsedRacers": 5,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=11",
+            "previewFetchedAt": "2027-01-02T00:26:57.365604+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:07.831573+09:00"
+          }
         },
         {
           "number": 12,
@@ -47716,7 +49845,8 @@
               "age": 40,
               "weight": 53.0,
               "motorNumber": 30,
-              "boatPart": 24
+              "boatPart": 24,
+              "exhibitionTime": 6.89
             },
             {
               "boatNumber": 2,
@@ -47727,7 +49857,21 @@
               "age": 54,
               "weight": 54.0,
               "motorNumber": 54,
-              "boatPart": 79
+              "boatPart": 79,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 6.0,
+              "national2Rate": 44.95,
+              "national3Rate": 63.3,
+              "localWinRate": 5.84,
+              "local2Rate": 40.4,
+              "local3Rate": 58.59,
+              "motor2Rate": 29.41,
+              "motor3Rate": 47.79,
+              "boat2Rate": 25.0,
+              "boat3Rate": 38.79,
+              "exhibitionTime": 6.98
             },
             {
               "boatNumber": 3,
@@ -47738,7 +49882,21 @@
               "age": 37,
               "weight": 52.0,
               "motorNumber": 22,
-              "boatPart": 60
+              "boatPart": 60,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.16,
+              "nationalWinRate": 5.71,
+              "national2Rate": 35.34,
+              "national3Rate": 62.93,
+              "localWinRate": 6.29,
+              "local2Rate": 43.9,
+              "local3Rate": 65.24,
+              "motor2Rate": 32.35,
+              "motor3Rate": 52.21,
+              "boat2Rate": 32.8,
+              "boat3Rate": 48.0,
+              "exhibitionTime": 6.91
             },
             {
               "boatNumber": 4,
@@ -47749,7 +49907,21 @@
               "age": 47,
               "weight": 55.0,
               "motorNumber": 40,
-              "boatPart": 39
+              "boatPart": 39,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.2,
+              "nationalWinRate": 3.4,
+              "national2Rate": 12.15,
+              "national3Rate": 22.43,
+              "localWinRate": 4.53,
+              "local2Rate": 19.85,
+              "local3Rate": 38.17,
+              "motor2Rate": 28.89,
+              "motor3Rate": 42.96,
+              "boat2Rate": 27.34,
+              "boat3Rate": 42.97,
+              "exhibitionTime": 6.92
             },
             {
               "boatNumber": 5,
@@ -47760,7 +49932,21 @@
               "age": 44,
               "weight": 55.0,
               "motorNumber": 72,
-              "boatPart": 83
+              "boatPart": 83,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 5.01,
+              "national2Rate": 34.48,
+              "national3Rate": 48.28,
+              "localWinRate": 5.11,
+              "local2Rate": 32.77,
+              "local3Rate": 52.94,
+              "motor2Rate": 33.81,
+              "motor3Rate": 50.36,
+              "boat2Rate": 24.04,
+              "boat3Rate": 33.65,
+              "exhibitionTime": 6.95
             },
             {
               "boatNumber": 6,
@@ -47771,12 +49957,46 @@
               "age": 35,
               "weight": 50.0,
               "motorNumber": 38,
-              "boatPart": 74
+              "boatPart": 74,
+              "flyingCount": 0,
+              "lateCount": 0,
+              "averageStart": 0.15,
+              "nationalWinRate": 6.74,
+              "national2Rate": 49.62,
+              "national3Rate": 67.94,
+              "localWinRate": 7.67,
+              "local2Rate": 73.33,
+              "local3Rate": 73.33,
+              "motor2Rate": 39.55,
+              "motor3Rate": 58.21,
+              "boat2Rate": 35.88,
+              "boat3Rate": 53.44,
+              "exhibitionTime": 6.88
             }
           ],
-          "result": null,
-          "environment": {},
-          "carteSource": {}
+          "result": {
+            "kimarite": "逃げ"
+          },
+          "environment": {
+            "airTemperature": 5.0,
+            "waterTemperature": 12.0,
+            "windSpeed": 8.0,
+            "waveHeight": 7.0,
+            "weather": "曇",
+            "windDirection": "南"
+          },
+          "carteSource": {
+            "raceCard": "official-racelist-v4-partial",
+            "raceCardParsedRacers": 5,
+            "raceCardOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/racelist?hd=20270101&jcd=24&rno=12",
+            "raceCardFetchedAt": "2027-01-02T00:26:48.448650+09:00",
+            "preview": "official-beforeinfo-v4-validated-cells",
+            "previewParsedRacers": 6,
+            "previewOfficialUrl": "https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd=20270101&jcd=24&rno=12",
+            "previewFetchedAt": "2027-01-02T00:26:56.774429+09:00",
+            "resultDetail": "official-raceresult",
+            "resultDetailFetchedAt": "2027-01-02T00:27:07.189986+09:00"
+          }
         }
       ],
       "boatcast": "https://race.boatcast.jp/?jo=24"
@@ -47902,5 +50122,6 @@
     "oddsDebug": "cached=5 candidates=5 fetched=3 recent=0 requests=21 stored=7 entries=1484",
     "fastResultDebug": "cached=37 candidates=8 fetched=8 pending=0 requests=8 selection=venue-round-robin storedWeb=45 total=141"
   },
-  "raceCarteEnrichedAt": "2027-01-01T18:21:52.327764+09:00"
+  "raceCarteEnrichedAt": "2027-01-01T18:21:52.327764+09:00",
+  "raceCarteHistoryBackfilledAt": "2027-01-02T00:25:42.893143+09:00"
 }
