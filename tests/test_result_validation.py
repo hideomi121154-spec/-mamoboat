@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import unittest
 from copy import deepcopy
 from datetime import date
@@ -114,6 +115,21 @@ class ResultValidationTests(unittest.TestCase):
         )
         self.assertEqual(result["refundBoats"], [6])
         self.assertEqual(result["statuses"][-1]["status"], "欠")
+
+    def test_k0_refund_from_real_archive_statuses(self):
+        fixtures = json.loads((Path(__file__).parent / "k0_refund_fixtures.json").read_text())
+        for fixture in fixtures:
+            with self.subTest(race=fixture["officialUrl"]):
+                self.assertEqual(
+                    sync._refund_boats_from_statuses(fixture["statuses"]),
+                    fixture["refundBoats"],
+                )
+        statuses = [
+            {"boatNumber": 1, "status": "K0"}, {"boatNumber": 2, "status": "K1"},
+            {"boatNumber": 3, "status": "S1"}, {"boatNumber": 4, "status": "F"},
+            {"boatNumber": 5, "status": "L"}, {"boatNumber": 6, "status": "01"},
+        ]
+        self.assertEqual(sync._refund_boats_from_statuses(statuses), [1, 4, 5])
 
     def test_partial_not_established_types(self):
         rows = deepcopy(ALL_PAYOUTS)

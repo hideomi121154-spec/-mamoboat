@@ -2,6 +2,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const C = require("../core.js");
+require("./k0-refund.test.js");
 
 function resultDataset(payouts, payoutStatus = "paid") {
   return {

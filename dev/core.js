@@ -125,7 +125,12 @@
     const explicit = (result && result.refundBoats || [])
       .map(Number)
       .filter((boat) => Number.isInteger(boat) && boat >= 1 && boat <= 6);
-    if (explicit.length) return new Set(explicit);
+    // Kファイル旧版では欠場（K0）の返還艇が明示配列から欠落することがある。
+    const scratched = (result && result.statuses || [])
+      .filter((item) => String(item && item.status || "").trim() === "K0")
+      .map((item) => Number(item.boatNumber))
+      .filter((boat) => Number.isInteger(boat) && boat >= 1 && boat <= 6);
+    if (explicit.length) return new Set([...explicit, ...scratched]);
 
     // 旧JSONとの互換用。F/L/欠場など明確に返還となる状態だけ補助判定する。
     const derived = (result && result.statuses || [])
@@ -133,7 +138,7 @@
         const status = String(item && item.status || "").trim();
         return /^F\d?$/.test(status)
           || /^L\d?$/.test(status)
-          || ["欠", "欠場", "返", "返還", "除", "除外"].includes(status);
+          || ["K0", "欠", "欠場", "返", "返還", "除", "除外"].includes(status);
       })
       .map((item) => Number(item.boatNumber))
       .filter((boat) => Number.isInteger(boat) && boat >= 1 && boat <= 6);

@@ -125,6 +125,20 @@ assert paid["payouts"]["trio"][0]["combination"] == "1-2-3"
 assert paid["payoutStatus"] == "paid"
 assert paid["settleable"] is True
 
+# A K-file may contain a scratched boat even when the race itself is paid.
+scratched_performance = performance_text.replace("  06  6 5012", "  K0  6 5012", 1)
+assert scratched_performance != performance_text
+scratched_payload = sync.build_payload_from_files(
+    date(2026, 8, 9), {"B260809.TXT": schedule_text},
+    {"K260809.TXT": scratched_performance},
+)
+scratched_result = next(
+    venue for venue in scratched_payload["venues"] if venue["code"] == "24"
+)["races"][0]["result"]
+assert scratched_result["payoutStatus"] == "paid"
+assert scratched_result["refundBoats"] == [6]
+assert scratched_result["sanrensho"] == paid["sanrensho"]
+
 refunded = gamagori["races"][0]["result"]
 assert refunded["payoutStatus"] == "notEstablished"
 assert refunded["sanrensho"] == []

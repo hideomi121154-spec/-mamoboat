@@ -600,7 +600,7 @@ def _refund_boats_from_statuses(statuses: list[Mapping[str, Any]]):
     refund = []
     for item in statuses or []:
         status = normalized(item.get("status") or "").strip()
-        if status.startswith(("F", "L")) or status in {"欠", "欠場", "返", "返還", "除", "除外"}:
+        if status.startswith(("F", "L")) or status in {"K0", "欠", "欠場", "返", "返還", "除", "除外"}:
             boat = number(item.get("boatNumber"))
             if boat in range(1, 7):
                 refund.append(int(boat))
